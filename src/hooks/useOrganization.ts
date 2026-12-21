@@ -46,11 +46,12 @@ export const useOrganization = () => {
     fetchUserOrganizations();
   }, [user, authLoading]);
 
-  const fetchUserOrganizations = async () => {
+  // silent: refresh in place without the full-page loading state (e.g. after renaming the organization)
+  const fetchUserOrganizations = async ({ silent = false }: { silent?: boolean } = {}) => {
     if (!user) return;
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       console.log('Fetching organizations for user:', user.id);
       
       const { data, error } = await supabase
@@ -183,6 +184,6 @@ export const useOrganization = () => {
     hasNoOrganizations,
     switchOrganization,
     createOrganization,
-    refreshOrganizations: fetchUserOrganizations
+    refreshOrganizations: (options?: { silent?: boolean }) => fetchUserOrganizations(options)
   };
 };

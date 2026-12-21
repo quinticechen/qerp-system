@@ -6,13 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Settings, Bell, Shield, Database, Users, Mail, AlertTriangle } from 'lucide-react';
+import { Bell, Shield, Database, Mail, AlertTriangle } from 'lucide-react';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { useOrganizationPermissions } from '@/hooks/useOrganizationPermissions';
 import { DeleteOrganizationDialog } from '@/components/organization/DeleteOrganizationDialog';
 import { RecordAuditHistoryButton } from '@/components/common/RecordAuditHistoryButton';
 import { UnfinishedFeature } from '@/components/common/UnfinishedFeature';
 import { BillingCard } from '@/components/billing/BillingCard';
+import { OrganizationInfoCard } from '@/components/organization/OrganizationInfoCard';
 
 const SystemSettings = () => {
   const { organization, hasOrganization } = useCurrentOrganization();
@@ -43,6 +44,9 @@ const SystemSettings = () => {
         </div>
         <RecordAuditHistoryButton recordId={organization?.id} />
       </div>
+
+      {/* key: switching organization discards an unsaved edit */}
+      {organization && <OrganizationInfoCard key={organization.id} organizationId={organization.id} canEdit={canEdit} />}
 
       {organization && <BillingCard organizationId={organization.id} canEdit={canEdit} />}
 
@@ -219,62 +223,6 @@ const SystemSettings = () => {
           </Card>
         </UnfinishedFeature>
 
-        {/* 組織資訊 */}
-        <UnfinishedFeature className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Users className="mr-2" size={20} />
-                組織資訊
-              </CardTitle>
-              <CardDescription>
-                更新組織基本資訊
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="organization-name">組織名稱</Label>
-                  <Input
-                    id="organization-name"
-                    placeholder="請輸入組織名稱"
-                    defaultValue={organization?.name || ''}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="organization-phone">組織電話</Label>
-                  <Input
-                    id="organization-phone"
-                    placeholder="請輸入組織電話"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="organization-address">組織地址</Label>
-                <Input
-                  id="organization-address"
-                  placeholder="請輸入完整地址"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="tax-id">統一編號</Label>
-                  <Input
-                    id="tax-id"
-                    placeholder="請輸入統一編號"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="bank-account">銀行帳號</Label>
-                  <Input
-                    id="bank-account"
-                    placeholder="請輸入銀行帳號"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </UnfinishedFeature>
       </fieldset>
 
       {/* 危險區域：僅組織擁有者可見 */}

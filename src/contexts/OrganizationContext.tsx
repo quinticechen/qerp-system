@@ -9,7 +9,7 @@ interface OrganizationContextType {
   hasNoOrganizations: boolean;
   switchOrganization: (organizationId: string) => void;
   createOrganization: (name: string, description?: string) => Promise<any>;
-  refreshOrganizations: () => Promise<void>;
+  refreshOrganizations: (options?: { silent?: boolean }) => Promise<void>;
 }
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined);
