@@ -84,6 +84,7 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   address: '地址',
   tax_id: '統一編號',
   bank_account: '銀行帳號',
+  logo_path: '組織標誌',
   location: '位置',
   // People, roles and permissions
   full_name: '姓名',

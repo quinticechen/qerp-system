@@ -7,6 +7,8 @@ export interface Organization {
   id: string;
   name: string;
   description?: string;
+  // Logo in the organization-logos bucket; null shows the default icon
+  logo_path?: string | null;
   owner_id: string;
   is_active: boolean;
   created_at: string;
@@ -66,6 +68,7 @@ export const useOrganization = () => {
             id,
             name,
             description,
+            logo_path,
             owner_id,
             is_active,
             created_at,

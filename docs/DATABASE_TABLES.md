@@ -66,7 +66,7 @@ Shippings shippings (O) ── shipped rolls shipping_items ─┘
 
 | Table | Rows | Purpose and rules | Written by |
 |-------|------|-------------------|------------|
-| `organizations` organizations | 4 | Name, `description` (filled in when creating the organization), owner `owner_id`, `is_active`; organization information `address`, `phone`, `fax`, `tax_id` (統一編號, 8 digits), `bank_account`; on creation, a trigger adds the owner as a member | Create organization, `update_organization_info`, transfer ownership, delete organization (RPC) |
+| `organizations` organizations | 4 | Name, `description` (filled in when creating the organization), owner `owner_id`, `is_active`; organization information `address`, `phone`, `fax`, `tax_id` (統一編號, 8 digits), `bank_account`, `logo_path` (file in the Storage bucket `organization-logos`, shown in the header); on creation, a trigger adds the owner as a member | Create organization, `update_organization_info`, transfer ownership, delete organization (RPC) |
 | `user_organizations` members | 7 | A user's membership and `role` in an organization (admin / editor / viewer, one per person), invitation and acceptance times; the `protect_membership_columns` trigger prevents self-modification | Invite, accept, `set_member_role`, `set_member_active` (RPC) |
 | `role_permissions` role permissions | 65 | Which permission keys each of the three fixed roles has (global, not per organization); the owner gets the admin's permissions. `user_has_organization_permission()` reads this table, and RLS, APIs and the AI all decide through it | migration |
 | `profiles` user profiles | 6 | Name, phone, `is_active`; created by a trigger at sign-up | Personal settings, user management |

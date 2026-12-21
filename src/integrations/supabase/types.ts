@@ -503,6 +503,7 @@ export type Database = {
           fax: string | null
           id: string
           is_active: boolean
+          logo_path: string | null
           name: string
           owner_id: string
           phone: string | null
@@ -517,6 +518,7 @@ export type Database = {
           fax?: string | null
           id?: string
           is_active?: boolean
+          logo_path?: string | null
           name: string
           owner_id: string
           phone?: string | null
@@ -531,6 +533,7 @@ export type Database = {
           fax?: string | null
           id?: string
           is_active?: boolean
+          logo_path?: string | null
           name?: string
           owner_id?: string
           phone?: string | null

@@ -4,7 +4,7 @@
 
 | Service | Purpose | Configuration |
 |---------|---------|---------------|
-| Supabase | PostgreSQL database, Auth (email/password, Google OAuth), PostgREST API | Project `gyiyedvutcbwzpbcsmjc`; there is only one environment (production), and migrations are applied directly to the production database |
+| Supabase | PostgreSQL database, Auth (email/password, Google OAuth), PostgREST API, Storage (bucket `organization-logos`: public read, PNG/JPG up to 2 MB) | Project `gyiyedvutcbwzpbcsmjc`; there is only one environment (production), and migrations are applied directly to the production database |
 | Vercel | Frontend deployment: production and preview deployments | Environment variable `VITE_QUERY_API_URL` (AI server URL); at build time `APP_ENV` is set from `VERCEL_ENV`: production → production, preview → staging (`vite.config.ts`, `src/lib/appEnvironment.ts`) |
 | Google Cloud Run | AI server `query-ai-agent` (`asia-south1`, project `erp-system-463209`) | Continuously deployed from `mcp-server/Dockerfile`; environment variables `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OPENROUTER_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (optional `LANGFUSE_SAMPLE_RATE`, default 0.05). Traces are sent after the reply; when CPU is only allocated during requests, sending may be delayed until the next request, and everything is flushed before shutdown (SIGTERM) |
 | OpenRouter | AI model gateway | Default order: `google/gemini-2.5-flash-lite` → `google/gemini-2.5-flash` → `anthropic/claude-haiku-4.5` (`mcp-server/src/agent/ai-gateway.ts`) |

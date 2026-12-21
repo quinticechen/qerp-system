@@ -10,9 +10,11 @@ export interface OrganizationInfo {
   fax: string | null;
   tax_id: string | null;
   bank_account: string | null;
+  // Saved separately from the text fields (logo upload in the card)
+  logo_path: string | null;
 }
 
-export type OrganizationInfoKey = Exclude<keyof OrganizationInfo, 'id'>;
+export type OrganizationInfoKey = Exclude<keyof OrganizationInfo, 'id' | 'logo_path'>;
 export type OrganizationInfoForm = Record<OrganizationInfoKey, string>;
 
 export interface OrganizationInfoFieldDef {
