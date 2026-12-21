@@ -32,7 +32,7 @@ Details: [requirements/PRICING_AND_BILLING.md](./requirements/PRICING_AND_BILLIN
 | Accept invitation | `/accept-invitation`, invitation card on the dashboard | |
 | User management | `/user` | Invite members, change roles, deactivate (in the member's edit mode), resend invitations, view the activity log |
 | Permission guide | `/permission`, `/organization-roles` | The four fixed roles and what each can use |
-| Organization settings | `/system` | Transfer ownership, delete organization (owner). The other settings cards are not implemented yet and are hidden in production (CLAUDE.md "Unfinished Features") |
+| Organization settings | `/system` | 組織資訊 (organization information): name, address, phone, fax, 統一編號 (business ID), bank account, logo (PNG/JPG up to 2 MB, replaces the default icon next to the organization name in the header); owner and admin edit, others view. Plan and billing. Transfer ownership, delete organization (owner). The other settings cards are not implemented yet and are hidden in production (CLAUDE.md "Unfinished Features") |
 
 ## 2. Master data
 

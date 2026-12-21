@@ -7,6 +7,8 @@ export interface Organization {
   id: string;
   name: string;
   description?: string;
+  // Logo in the organization-logos bucket; null shows the default icon
+  logo_path?: string | null;
   owner_id: string;
   is_active: boolean;
   created_at: string;
@@ -46,11 +48,12 @@ export const useOrganization = () => {
     fetchUserOrganizations();
   }, [user, authLoading]);
 
-  const fetchUserOrganizations = async () => {
+  // silent: refresh in place without the full-page loading state (e.g. after renaming the organization)
+  const fetchUserOrganizations = async ({ silent = false }: { silent?: boolean } = {}) => {
     if (!user) return;
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       console.log('Fetching organizations for user:', user.id);
       
       const { data, error } = await supabase
@@ -65,6 +68,7 @@ export const useOrganization = () => {
             id,
             name,
             description,
+            logo_path,
             owner_id,
             is_active,
             created_at,
@@ -183,6 +187,6 @@ export const useOrganization = () => {
     hasNoOrganizations,
     switchOrganization,
     createOrganization,
-    refreshOrganizations: fetchUserOrganizations
+    refreshOrganizations: (options?: { silent?: boolean }) => fetchUserOrganizations(options)
   };
 };

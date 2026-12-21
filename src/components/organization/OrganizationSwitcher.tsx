@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { CreateOrganizationDialog } from './CreateOrganizationDialog';
+import { OrganizationLogo } from './OrganizationLogo';
 
 export const OrganizationSwitcher: React.FC = () => {
   const { 
@@ -37,7 +38,11 @@ export const OrganizationSwitcher: React.FC = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="flex items-center space-x-2 px-3 py-2">
-            <Building2 className="h-4 w-4" />
+            <OrganizationLogo
+              logoPath={currentOrganization.logo_path}
+              name={currentOrganization.name}
+              className="h-6 w-6 rounded-sm"
+            />
             <span className="font-medium">{currentOrganization.name}</span>
             <ChevronDown className="h-4 w-4" />
           </Button>
@@ -58,7 +63,11 @@ export const OrganizationSwitcher: React.FC = () => {
               className="flex items-center justify-between px-2 py-2"
             >
               <div className="flex items-center space-x-2">
-                <Building2 className="h-4 w-4" />
+                <OrganizationLogo
+                  logoPath={userOrg.organization.logo_path}
+                  name={userOrg.organization.name}
+                  className="h-5 w-5 rounded-sm"
+                />
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">
                     {userOrg.organization.name}

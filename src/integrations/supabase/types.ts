@@ -496,30 +496,48 @@ export type Database = {
       }
       organizations: {
         Row: {
+          address: string | null
+          bank_account: string | null
           created_at: string
           description: string | null
+          fax: string | null
           id: string
           is_active: boolean
+          logo_path: string | null
           name: string
           owner_id: string
+          phone: string | null
+          tax_id: string | null
           updated_at: string
         }
         Insert: {
+          address?: string | null
+          bank_account?: string | null
           created_at?: string
           description?: string | null
+          fax?: string | null
           id?: string
           is_active?: boolean
+          logo_path?: string | null
           name: string
           owner_id: string
+          phone?: string | null
+          tax_id?: string | null
           updated_at?: string
         }
         Update: {
+          address?: string | null
+          bank_account?: string | null
           created_at?: string
           description?: string | null
+          fax?: string | null
           id?: string
           is_active?: boolean
+          logo_path?: string | null
           name?: string
           owner_id?: string
+          phone?: string | null
+          tax_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1839,6 +1857,14 @@ export type Database = {
           p_changes: Json
           p_dry_run?: boolean
           p_factory_id: string
+          p_organization_id: string
+        }
+        Returns: Json
+      }
+      update_organization_info: {
+        Args: {
+          p_changes: Json
+          p_dry_run?: boolean
           p_organization_id: string
         }
         Returns: Json
