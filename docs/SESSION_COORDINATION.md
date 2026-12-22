@@ -1,6 +1,6 @@
 # Parallel Development Coordination (AI Session × RBAC Session)
 
-> Since 2026-10-07, this project has been developed by two Claude Code sessions at the same time, sharing one working directory, the `main` branch and one Supabase database. **Both sessions read this document before making any change**, and update §5 when the handoff status changes.
+> From 2026-10-07 to 2026-12-22, this project was developed by two Claude Code sessions at the same time, sharing one working directory, the `main` branch and one Supabase database. **Since 2026-12-22 one session works at a time** on a Session Branch with a PR into `main` (`../../AGENTS.md`, Git Workflow). This document stays as the record of the two areas' ownership, the contracts between them (§4) and the handoff history; update §5 when the handoff status changes.
 >
 > - **AI Session**: Query AI Agent architecture, wrapping APIs as tools, evals ([QUERY_AGENT_PHASE1.md](./requirements/QUERY_AGENT_PHASE1.md))
 > - **RBAC Session**: multi-tenant roles and permissions, plus Phase 1 packaging each feature as an API and moving the frontend onto the APIs ([MULTI_TENANT_RBAC.md](./requirements/MULTI_TENANT_RBAC.md))
@@ -32,11 +32,10 @@ Re-read any file before changing it (the other session may have just changed it)
 
 ## 3. Git
 
-- Both sessions share one working directory and the `main` branch, **without worktrees** (a new worktree has no `node_modules`, the project rules forbid installing them, and there is only one dev server and one database)
-- Commit only by explicit path: `git add <your files>`; `git add -A`, `git add .` and `git commit -a` are **forbidden**
-- When a shared file holds changes from both sides, stage only your own hunks (apply a patch with only your hunks via `git apply --cached`)
-- Commit in small, frequent steps; check with `git diff --cached --stat` before committing that only your files are staged
-- Commit only when the user asks
+- Each task gets a Session Branch (`<machine>/<session-name>`) from an up-to-date `main`; push it and open a PR into `main`, and the user merges after checking the Vercel Preview (`../../AGENTS.md`, Git Workflow). GitHub deletes the branch on merge
+- Work in this working directory, **without worktrees** (a new worktree has no `node_modules` and the project rules forbid installing them)
+- Stage by explicit path: `git add <files>`; check with `git diff --cached --stat` before committing
+- *(2026-10-07 – 2026-12-22, parallel sessions: both shared `main` and committed only when the user asked; no longer applies)*
 
 ## 4. Database
 
