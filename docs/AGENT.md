@@ -50,7 +50,7 @@ Admin features (users, permissions, system settings) have no tools (Phase 0 D3).
 
 ### Known issues
 
-Released version (2026-10-31): router → sub-agents → summary, Langfuse prompts `query-router` / `query-agent-*` v2 and `query-summary` v1, code at the `staging` commit merged that day. It was evaluated as **this architecture only** (the single Agent was not rerun on the current cases): eval `20261031T0746-enriched-fixture-candidate`, 117 cases × 3 runs on the fake data checked against the database ([requirements/QUERY_AGENT_EVAL_COVERAGE.md](./requirements/QUERY_AGENT_EVAL_COVERAGE.md) §3.6–3.7):
+Released version (2026-10-31): router → sub-agents → summary, Langfuse prompts `query-router` / `query-agent-*` v2 and `query-summary` v1, code at `4969d4b` (PR #14, merged into `main` that day). It was evaluated as **this architecture only** (the single Agent was not rerun on the current cases): eval `20261031T0746-enriched-fixture-candidate`, 117 cases × 3 runs on the fake data checked against the database ([requirements/QUERY_AGENT_EVAL_COVERAGE.md](./requirements/QUERY_AGENT_EVAL_COVERAGE.md) §3.6–3.7):
 
 | Measure | Result | Threshold |
 |---------|--------|-----------|

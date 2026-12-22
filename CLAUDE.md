@@ -2,13 +2,12 @@
 
 紡織業 ERP 系統。All UI text in this project must be in Chinese. Documentation (`README.md`, `docs/`) and program logic (variable names, function names, comments in code) are in English. When a doc quotes Chinese UI text, error messages or user utterances, keep the Chinese literal and add an English gloss.
 
-## Parallel Sessions
+## Sessions and Git
 
-Two Claude Code sessions develop this project at the same time — one on the Query AI agent, one on roles and permissions — sharing this working directory, the `main` branch and the one Supabase database. **Before changing any file or the database, read `docs/SESSION_COORDINATION.md`**: it says which session owns which files and database objects, the contracts between them, and the handoff status. Always:
+One session works on this project at a time (the parallel AI / RBAC sessions ended on 2026-12-22). Follow the Git Workflow in `../AGENTS.md`: a Session Branch, a PR into `main`, the user merges after checking the Preview.
 
-- Commit only your own files by explicit path — never `git add -A`, `git add .` or `git commit -a`.
-- In `src/integrations/supabase/types.ts`, add only the types for your own migration; never regenerate the whole file.
-- Never `CREATE OR REPLACE` a database object the other session owns; leave a request in the coordination doc instead.
+- Stage files by explicit path (`git add <files>`) and check `git diff --cached --stat` before committing.
+- `docs/SESSION_COORDINATION.md` records the ownership areas (AI / RBAC), the contracts between them (permission keys, API → Tool) and the handoff history: read it before changing a contract.
 
 ## Stack
 
