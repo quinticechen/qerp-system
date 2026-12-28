@@ -14,5 +14,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // Where Vitest runs on Bun (the VPS has no Node), importing zod directly leaves its `z` export undefined
+    server: { deps: { inline: ["zod"] } },
   },
 });

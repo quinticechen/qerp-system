@@ -13,7 +13,6 @@
     "deactivate": "Deactivate {{subject}}"
   },
   "header": {
-    "title": "Production Management",
     "userMenu": "User menu",
     "signedInAs": "Signed in",
     "personalSettings": "Personal settings",

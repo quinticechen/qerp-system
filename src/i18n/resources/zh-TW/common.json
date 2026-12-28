@@ -13,7 +13,6 @@
     "deactivate": "停用{{subject}}"
   },
   "header": {
-    "title": "生產管理系統",
     "userMenu": "使用者選單",
     "signedInAs": "登入帳號",
     "personalSettings": "個人設定",
