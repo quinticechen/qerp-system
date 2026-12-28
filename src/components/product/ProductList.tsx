@@ -12,6 +12,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { useProductCatalog, type CatalogColor, type CatalogProduct } from '@/hooks/useProductCatalog';
 import { PRODUCT_CATEGORIES, productCategoryLabel } from '@/lib/api/products';
 import { useFormat } from '@/hooks/useFormat';
+import { ROW_FOCUS, rowActivation } from '@/lib/rowActivation';
 import { cn } from '@/lib/utils';
 import { ProductGroupDialog } from './ProductGroupDialog';
 import { ProductColorDialog } from './ProductColorDialog';
@@ -133,6 +134,7 @@ const ProductList = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('list.search')}
+                aria-label={t('list.search')}
                 className="pl-9"
               />
             </div>
@@ -214,8 +216,9 @@ const ProductList = () => {
                   return (
                     <React.Fragment key={product.id}>
                       <TableRow
-                        className={cn('cursor-pointer bg-gray-50/60 hover:bg-gray-100', !product.isActive && 'text-gray-500')}
-                        onClick={() => toggle(product.id)}
+                        aria-expanded={open}
+                        className={cn(ROW_FOCUS, 'cursor-pointer bg-gray-50/60 hover:bg-gray-100', !product.isActive && 'text-gray-500')}
+                        {...rowActivation(() => toggle(product.id))}
                       >
                         <TableCell>
                           {open ? <ChevronDown className="h-4 w-4 text-gray-500" /> : <ChevronRight className="h-4 w-4 text-gray-500" />}
@@ -272,8 +275,8 @@ const ProductList = () => {
                         colors.map((color) => (
                           <TableRow
                             key={color.id}
-                            className={cn('cursor-pointer', (!color.isActive || !product.isActive) && 'text-gray-500')}
-                            onClick={() => setColorDialog({ productId: product.id, colorId: color.id })}
+                            className={cn(ROW_FOCUS, 'cursor-pointer', (!color.isActive || !product.isActive) && 'text-gray-500')}
+                            {...rowActivation(() => setColorDialog({ productId: product.id, colorId: color.id }))}
                           >
                             <TableCell />
                             <TableCell>

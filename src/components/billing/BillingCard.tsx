@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DetailField } from '@/components/common/DetailField';
-import { useOrganizationEntitlement } from '@/hooks/useOrganizationEntitlement';
+import { hasRenewingSubscription, useOrganizationEntitlement } from '@/hooks/useOrganizationEntitlement';
 import { openBillingPortal } from '@/lib/billingApi';
 import { billingPeriodLabel, planLabel } from '@/lib/billingLabels';
 import { useFormat } from '@/hooks/useFormat';
@@ -34,6 +34,7 @@ export function BillingCard({ organizationId, canEdit }: BillingCardProps) {
 
   if (isLoading || !entitlement) return null;
   const paid = entitlement.plan !== 'free';
+  const renews = hasRenewingSubscription(entitlement);
 
   const manage = async () => {
     setOpening(true);
@@ -85,6 +86,12 @@ export function BillingCard({ organizationId, canEdit }: BillingCardProps) {
             ) : (
               <Button asChild><Link to={publicPath('/pricing', toLocale(i18n.language) ?? DEFAULT_LOCALE)}>{t('card.upgrade')}</Link></Button>
             )}
+          </div>
+        )}
+        {canEdit && renews && (
+          <div className="space-y-1 border-t pt-4 text-sm">
+            <button type="button" onClick={manage} disabled={opening} className="font-medium text-red-700 underline underline-offset-2">{t('card.cancel')}</button>
+            <p className="text-muted-foreground">{t('card.cancelHint', { date: entitlement.current_period_end ? formatDate(entitlement.current_period_end) : '-' })}</p>
           </div>
         )}
         {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}

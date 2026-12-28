@@ -34,7 +34,9 @@
     "queryUsed": "{{used}} / {{limit}}",
     "pastDue": "The last payment failed. Update your payment method to keep your plan.",
     "manage": "Manage plan and payment",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "cancel": "Cancel subscription",
+    "cancelHint": "Confirm on the Stripe page. You will not be charged again and can use the plan until {{date}}."
   },
   "gate": {
     "title": "\"{{name}}\" is not activated yet",
@@ -63,10 +65,17 @@
     "organization": "Organization",
     "planSummary": "{{plan}} ({{members}} members, {{messages}} Query messages a month)",
     "amount": "Amount (tax included)",
-    "hint": "To subscribe for another organization, switch to it at the top of the left sidebar first. The subscription renews automatically; cancel any time under Organization settings.",
+    "hint": "To subscribe for another organization, switch to it at the top of the left sidebar first.",
     "pay": "Continue to payment",
     "noPermission": "Only the owner or an admin of the organization can subscribe.",
     "stripeNote": "Payments are handled securely by Stripe. QERP never sees your card number",
-    "back": "Back to plans and pricing"
+    "back": "Back to plans and pricing",
+    "renewal": "You pay {{price}} today. The subscription then renews and charges automatically every {{period}} until you cancel. Cancel any time under Organization settings.",
+    "fee": "Tax is included and QERP adds no other charge. Your card issuer may charge its own foreign transaction fee.",
+    "every": {
+      "month": "month",
+      "year": "year",
+      "two_years": "2 years"
+    }
   }
 }

@@ -44,4 +44,76 @@
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/login" />
   </url>
+  <url>
+    <loc>https://qerp.qwizai.com/privacy</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/privacy" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en/privacy</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/privacy" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/terms</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/terms" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en/terms</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/terms" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/refund</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/refund" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/refund" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/refund" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en/refund</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/refund" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/refund" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/refund" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/cookies</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/cookies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/cookies" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en/cookies</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/cookies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/cookies" />
+  </url>
 </urlset>

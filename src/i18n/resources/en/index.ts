@@ -5,6 +5,7 @@ import common from './common.json';
 import dashboard from './dashboard.json';
 import errors from './errors.json';
 import inventory from './inventory.json';
+import legal from './legal.json';
 import order from './order.json';
 import organization from './organization.json';
 import partner from './partner.json';
@@ -26,6 +27,7 @@ export default {
   dashboard,
   errors,
   inventory,
+  legal,
   order,
   organization,
   partner,

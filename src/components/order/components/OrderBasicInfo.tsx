@@ -67,6 +67,7 @@ export const OrderBasicInfo: React.FC<OrderBasicInfoProps> = ({
           </Button>
         </div>
         <Combobox
+          aria-label={t('terms:selectCustomer')}
           options={customerOptions}
           value={selectedCustomer}
           onValueChange={onCustomerChange}

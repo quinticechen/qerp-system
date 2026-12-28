@@ -43,7 +43,8 @@
     "confirmName": "請輸入組織名稱「<name>{{name}}</name>」以確認",
     "understood": "我了解此操作無法復原，組織將從介面中移除且無法自行找回",
     "pending": "刪除中...",
-    "confirm": "永久刪除組織"
+    "confirm": "永久刪除組織",
+    "subscribed": "這個組織的付費訂閱仍會自動續訂。請先在「方案與帳單」取消訂閱，再刪除組織，以免之後繼續扣款。"
   },
   "create": {
     "createdTitle": "組織創建成功",

@@ -1,3 +1,4 @@
+import { ROW_FOCUS, rowActivation } from '@/lib/rowActivation';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -55,7 +56,7 @@ export const ProductRollsDialog = ({ product, organizationId, onOpenChange, read
             </TableHeader>
             <TableBody>
               {rolls.map((roll) => (
-                <TableRow key={roll.id} className="cursor-pointer" onClick={() => setOpenRollId(roll.id)}>
+                <TableRow key={roll.id} className={`cursor-pointer ${ROW_FOCUS}`} {...rowActivation(() => setOpenRollId(roll.id))}>
                   <TableCell className="font-medium text-gray-900">{roll.roll_number}</TableCell>
                   <TableCell className="text-gray-700">{roll.inventories?.purchase_orders?.po_number ?? '-'}</TableCell>
                   <TableCell className="text-gray-700">

@@ -34,8 +34,10 @@ function renderPricing(path = '/pricing') {
 const card = (name: string) => screen.getByRole('article', { name: `${name}方案` });
 
 describe('PricingPage', () => {
-  it('shows yearly prices first and switches between periods', () => {
+  it('starts with the shortest commitment and switches between periods', () => {
     renderPricing();
+    expect(within(card('標準')).getByText('NT$1,490')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /^年繳/ }));
     expect(within(card('標準')).getByText('NT$14,900')).toBeTruthy();
     expect(within(card('專業')).getByText('NT$39,900')).toBeTruthy();
 
@@ -51,6 +53,7 @@ describe('PricingPage', () => {
     renderPricing();
     expect(screen.getByRole('radio', { name: /年繳.*省 17%/ })).toBeTruthy();
     expect(screen.getByRole('radio', { name: /兩年繳.*省 25%/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /^年繳/ }));
     expect(within(card('標準')).getByText('省 17%')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /月繳/ }));
     expect(within(card('標準')).queryByText(/省 \d+%/)).toBeNull();
@@ -78,7 +81,7 @@ describe('PricingPage', () => {
     renderPricing('/en/pricing');
     expect(screen.getByRole('heading', { level: 1, name: 'Choose your plan' })).toBeTruthy();
     const standard = screen.getByRole('article', { name: 'Standard plan' });
-    expect(within(standard).getByText('NT$14,900')).toBeTruthy();
+    expect(within(standard).getByText('NT$1,490')).toBeTruthy();
     expect(document.body.textContent?.replace('中文', '')).not.toMatch(/[\u4e00-\u9fff]/);
     fireEvent.click(screen.getByRole('button', { name: 'Request a free trial' }));
     expect(screen.getByRole('dialog', { name: 'Try QERP free' })).toBeTruthy();

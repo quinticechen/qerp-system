@@ -35,7 +35,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <div className="min-h-screen bg-white text-left text-slate-900">
         <HomeSeo />
         <HomeHeader page="/" />
-        <main>
+        <main id="main">
           <HomeHero />
           <HomeResultsSection />
           <HomeProblemSection />

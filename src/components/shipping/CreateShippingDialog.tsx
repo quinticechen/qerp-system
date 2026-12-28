@@ -410,7 +410,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label={t('terms:customerRequired')}
                     className={cn(
                       "w-full justify-between border-gray-300 text-gray-900 hover:bg-gray-50",
                       validationErrors.customerId && "border-red-500"
@@ -467,7 +467,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label={t('create.orderRequired')}
                     disabled={!customerId}
                     className={cn(
                       "w-full justify-between border-gray-300 text-gray-900 hover:bg-gray-50 disabled:opacity-50",
@@ -519,7 +519,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
 
             <div className="space-y-2">
               <Label className="text-gray-800">{t('create.dateRequired')}</Label>
-              <Input
+              <Input aria-label={t('create.dateRequired')}
                 type="date"
                 value={shippingDate}
                 onChange={(e) => setShippingDate(e.target.value)}
@@ -529,7 +529,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
 
             <div className="space-y-2">
               <Label className="text-gray-800">{t('terms:note')}</Label>
-              <Textarea
+              <Textarea aria-label={t('terms:note')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t('terms:notePlaceholder')}
@@ -620,7 +620,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                       <PopoverTrigger asChild>
                                         <Button
                                           variant="outline"
-                                          role="combobox"
+                                          role="combobox" aria-label={t('selectRoll')}
                                           className="w-full justify-between border-gray-300 text-gray-900 hover:bg-gray-50"
                                         >
                                           <span className="truncate">
@@ -679,7 +679,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                         </span>
                                       )}
                                     </Label>
-                                    <NumberInput
+                                    <NumberInput aria-label={t('create.quantityKg')}
                                       value={roll.shipped_quantity}
                                       onValueChange={(text) => {
                                         const inputValue = parseFloat(text) || 0;

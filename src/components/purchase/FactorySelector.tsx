@@ -40,6 +40,7 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
             variant="outline"
             role="combobox"
             aria-expanded={factoryOpen}
+            aria-label={t('terms:factoryRequired')}
             className="w-full justify-between"
           >
             {factoryId

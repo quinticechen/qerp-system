@@ -43,7 +43,7 @@ const PricingContent = () => {
   const { t, locale } = usePublicPage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [period, setPeriod] = useState<BillingPeriod>('year');
+  const [period, setPeriod] = useState<BillingPeriod>('month');
   const [trialOpen, setTrialOpen] = useState(false);
   const canceled = searchParams.get('canceled') === '1';
 
@@ -59,7 +59,7 @@ const PricingContent = () => {
         jsonLd={pricingJsonLd(t, locale)}
       />
       <HomeHeader page="/pricing" />
-      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <h1 className="text-balance text-4xl font-bold text-slate-900 sm:text-5xl">{t('pricing.title')}</h1>
           <p className="mt-4 text-lg text-slate-600">{t('pricing.body')}</p>

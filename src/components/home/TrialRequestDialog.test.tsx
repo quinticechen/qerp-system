@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TrialRequestDialog } from './TrialRequestDialog';
 
@@ -12,11 +13,12 @@ function renderDialog() {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <TrialRequestDialog open onOpenChange={() => {}} />
+      <MemoryRouter><TrialRequestDialog open onOpenChange={() => {}} /></MemoryRouter>
     </QueryClientProvider>,
   );
 }
 
+const agree = () => fireEvent.click(screen.getByRole('checkbox'));
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('TrialRequestDialog', () => {
@@ -33,6 +35,7 @@ describe('TrialRequestDialog', () => {
     fill('公司名稱 *', '永泰布行');
     fill('Email', 'wang@example.com');
     fill('備註', '下午方便');
+    agree();
     fireEvent.click(screen.getByRole('button', { name: '建立' }));
 
     await waitFor(() => expect(screen.getByText('已收到您的試用申請', { selector: 'h3' })).toBeTruthy());
@@ -61,12 +64,24 @@ describe('TrialRequestDialog', () => {
     expect(db.insert).not.toHaveBeenCalled();
   });
 
+  it('sends nothing until the person agrees to the privacy policy', async () => {
+    renderDialog();
+    fill('姓名 *', '王小明');
+    fill('電話 *', '0912345678');
+    fill('公司名稱 *', '永泰布行');
+    fireEvent.click(screen.getByRole('button', { name: '建立' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('請先勾選同意，才能繼續'));
+    expect(db.insert).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: '隱私權政策' }).getAttribute('href')).toBe('/privacy');
+  });
+
   it('shows the rate-limit message and keeps the form', async () => {
     db.insert.mockResolvedValueOnce({ error: { code: 'PT429', message: '申請太頻繁，請稍後再試' } });
     renderDialog();
     fill('姓名 *', '王小明');
     fill('電話 *', '0912345678');
     fill('公司名稱 *', '永泰布行');
+    agree();
     fireEvent.click(screen.getByRole('button', { name: '建立' }));
 
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('申請太頻繁，請稍後再試'));
@@ -78,6 +93,7 @@ describe('TrialRequestDialog', () => {
     fill('姓名 *', '王小明');
     fill('電話 *', '0912345678');
     fill('公司名稱 *', '永泰布行');
+    agree();
     fireEvent.change(screen.getByLabelText('網站'), { target: { value: 'spam.example' } });
     fireEvent.click(screen.getByRole('button', { name: '建立' }));
 

@@ -393,7 +393,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label={t('create.purchaseRequired')}
                     className={cn(
                       "w-full justify-between border-gray-300 text-gray-900 hover:bg-gray-50",
                       errors.purchaseOrder && "border-red-500"
@@ -457,7 +457,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
 
             <div className="space-y-2">
               <Label className="text-gray-800">{t('arrivalDateRequired')}</Label>
-              <Input
+              <Input aria-label={t('arrivalDateRequired')}
                 type="date"
                 value={arrivalDate}
                 onChange={(e) => setArrivalDate(e.target.value)}
@@ -473,7 +473,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
 
             <div className="space-y-2">
               <Label className="text-gray-800">{t('terms:note')}</Label>
-              <Textarea
+              <Textarea aria-label={t('terms:note')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t('terms:notePlaceholder')}
@@ -548,7 +548,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                 <div key={rollIndex} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 border border-gray-100 rounded">
                                   <div className="space-y-2">
                                     <Label className="text-gray-800">{t('create.weightRequired')}</Label>
-                                    <NumberInput
+                                    <NumberInput aria-label={t('create.weightRequired')}
                                       value={roll.quantity}
                                       onValueChange={(text) => {
                                         const value = parseFloat(text) || 0;
@@ -570,7 +570,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                       value={roll.quality}
                                       onValueChange={(value) => updateRoll(item.id, rollIndex, 'quality', value)}
                                     >
-                                      <SelectTrigger className="border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                                      <SelectTrigger aria-label={t('grade')} className="border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
@@ -587,7 +587,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                       value={roll.warehouseId}
                                       onValueChange={(value) => updateRoll(item.id, rollIndex, 'warehouseId', value)}
                                     >
-                                      <SelectTrigger className={cn(
+                                      <SelectTrigger aria-label={t('warehouseRequired')} className={cn(
                                         "border-gray-300 focus:border-blue-500 focus:ring-blue-500",
                                         warehouseError && "border-red-500"
                                       )}>
@@ -609,7 +609,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                   <div className="space-y-2">
                                     <Label className="text-gray-800">{t('shelfPosition')}</Label>
                                     <div className="flex space-x-2">
-                                      <Input
+                                      <Input aria-label={t('shelfPosition')}
                                         value={roll.shelf || ''}
                                         onChange={(e) => updateRoll(item.id, rollIndex, 'shelf', e.target.value)}
                                         placeholder={t('optional')}

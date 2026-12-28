@@ -22,6 +22,8 @@ interface ComboboxProps {
   emptyText?: string;
   className?: string;
   disabled?: boolean;
+  /** What the field is for, read out by screen readers. */
+  'aria-label'?: string;
 }
 
 export const Combobox: React.FC<ComboboxProps> = ({
@@ -33,6 +35,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
   emptyText,
   className,
   disabled = false,
+  'aria-label': ariaLabel,
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -46,6 +49,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label={ariaLabel}
           className={cn("w-full justify-between", className)}
           disabled={disabled}
         >

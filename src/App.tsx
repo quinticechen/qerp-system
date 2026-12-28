@@ -22,7 +22,11 @@ import SystemPage from '@/pages/SystemPage';
 import CreateOrganization from '@/pages/CreateOrganization';
 import AcceptInvitation from '@/pages/AcceptInvitation';
 import NotFound from '@/pages/NotFound';
+import LegalPage from '@/pages/LegalPage';
 import PricingPage from '@/pages/PricingPage';
+import { CookieNotice } from '@/components/legal/CookieNotice';
+import { SUPPORTED_LOCALES } from '@/i18n/locales';
+import { LEGAL_DOCUMENTS, publicPath } from '@/lib/publicPages';
 import CheckoutPage from '@/pages/CheckoutPage';
 import BillingSuccessPage from '@/pages/BillingSuccessPage';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
@@ -57,6 +61,15 @@ function App() {
                 <Route path="/en" element={<Index locale="en" />} />
                 <Route path="/pricing" element={<PricingPage key="zh-TW" />} />
                 <Route path="/en/pricing" element={<PricingPage key="en" locale="en" />} />
+                {SUPPORTED_LOCALES.flatMap((locale) =>
+                  LEGAL_DOCUMENTS.map((document) => (
+                    <Route
+                      key={`${locale}-${document}`}
+                      path={publicPath(`/${document}`, locale)}
+                      element={<LegalPage key={`${locale}-${document}`} document={document} locale={locale} />}
+                    />
+                  )),
+                )}
               
                 {/* 受保護路由 - 需要登入但不需要組織 */}
                 <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
@@ -217,6 +230,7 @@ function App() {
               </Routes>
               <Toaster />
               <QueryLayer />
+              <CookieNotice />
             </LocaleProvider>
           </OrganizationProvider>
         </Router>

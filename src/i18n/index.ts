@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LOCALE, type Locale } from './locales';
+import enLegal from './resources/en/legal.json';
 import enPublic from './resources/en/public.json';
 import zhTW from './resources/zh-TW';
 
@@ -15,7 +16,7 @@ void i18n.use(initReactI18next).init({
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: [DEFAULT_LOCALE, ...Object.keys(LOADERS)],
-  resources: { [DEFAULT_LOCALE]: zhTW, en: { public: enPublic } },
+  resources: { [DEFAULT_LOCALE]: zhTW, en: { public: enPublic, legal: enLegal } },
   ns: Object.keys(zhTW),
   defaultNS: 'common',
   // React escapes already

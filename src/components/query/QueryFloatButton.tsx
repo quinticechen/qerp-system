@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MantaRayIcon } from './MantaRayIcon';
 import { QueryChat, type QueryLayout } from './QueryChat';
@@ -85,6 +85,15 @@ export function QueryFloatButton() {
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
   }, []);
+
+  const resizeWithKeys = useCallback((event: ReactKeyboardEvent) => {
+    const step = { ArrowLeft: 24, ArrowRight: -24 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = clampWidth(width + step);
+    setWidth(next);
+    store(WIDTH_KEY, String(next));
+  }, [width]);
 
   // On mobile the chat is a page of its own: opening pushes a history entry, so the browser's
   // back button or edge-swipe returns to the ERP page instead of leaving it.
@@ -178,7 +187,10 @@ export function QueryFloatButton() {
           aria-label={t('resize')}
           title={t('resizeHint')}
           onPointerDown={startResize}
-          className="absolute left-0 top-0 h-full w-1.5 -translate-x-1/2 cursor-col-resize hover:bg-indigo-300/60 active:bg-indigo-400/60"
+          onKeyDown={resizeWithKeys}
+          tabIndex={0}
+          aria-valuenow={Math.round(width)}
+          className="focus-visible:bg-indigo-400/60 absolute left-0 top-0 h-full w-1.5 -translate-x-1/2 cursor-col-resize hover:bg-indigo-300/60 active:bg-indigo-400/60"
         />
         {chat}
       </aside>
@@ -202,7 +214,7 @@ export function QueryFloatButton() {
           'transition-all duration-300 origin-bottom-right',
           isOpen
             ? 'opacity-100 scale-100 pointer-events-auto'
-            : 'opacity-0 scale-95 pointer-events-none',
+            : 'invisible opacity-0 scale-95 pointer-events-none',
         ].join(' ')}
         style={{ background: 'white' }}
       >

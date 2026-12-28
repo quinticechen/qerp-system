@@ -13,6 +13,8 @@
 | GitHub Actions | `Query Agent Eval` (manually triggered eval), `Keep Supabase Active` | Repository secrets the eval needs: see [QUERY_AGENT_EVALS.md](./QUERY_AGENT_EVALS.md) §3.1 |
 | Google OAuth | Sign-in with a Google account | The Supabase Auth redirect allow list must include `http://localhost:8080/**` |
 
+QERP has no analytics, advertising or tracking service. A new service that receives personal data must also go into the privacy policy (`legal.json`, both languages) and [requirements/LEGAL_COMPLIANCE.md](./requirements/LEGAL_COMPLIANCE.md) §3.
+
 ## Environments
 
 | Environment | Frontend | Database | Features not yet implemented |

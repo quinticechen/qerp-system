@@ -141,7 +141,16 @@ Every signed-in page is available in `zh-TW` and `en` (`docs/requirements/MULTI_
 - Words used in several areas are in `terms.json`; the rest is in the file of its area.
 - What users typed and stored values are data and are not translated. For stored codes, show the label from its helper while rendering: `statusLabel()`, `qualityLabel()`, `roleLabel()`, `productCategoryLabel()`, `planLabel()`. Never save, compare or reset a form to a label.
 - Tests run in `zh-TW` and find elements by their Chinese text.
-- The public pages (home, pricing) take their language from the address (`/`, `/pricing` Chinese; `/en`, `/en/pricing` English), not from the interface. Their texts are in `public.json`; read them with `usePublicPage()`, link between them with its `path()`, and pass `publicPage` to `SEO` (`docs/requirements/HOME_PAGE.md` §2.1).
+- The public pages (home, pricing, the four policies) take their language from the address (`/`, `/pricing` Chinese; `/en`, `/en/pricing` English), not from the interface. Their texts are in `public.json`; read them with `usePublicPage()`, link between them with its `path()`, and pass `publicPage` to `SEO` (`docs/requirements/HOME_PAGE.md` §2.1).
+
+## Legal Pages and Personal Data
+
+Decisions and open points: `docs/requirements/LEGAL_COMPLIANCE.md`.
+
+- Policy texts are in `legal.json` (every language). When one changes, change `LEGAL_UPDATED` in `src/lib/companyInfo.ts` too: it is the version people agree to.
+- A production build fails while `COMPANY` in `companyInfo.ts` lacks the email or address. Never fill them in with a guess.
+- New personal data, a new service that receives it, or anything stored in the browser goes into the privacy and cookie policies in the same change. Analytics, ads and other optional storage first need a real accept / refuse choice in `CookieNotice`.
+- Consent boxes are required and never pre-ticked. Every control has a name (`Label` or `aria-label`) and works from the keyboard.
 
 ## Unfinished Features
 

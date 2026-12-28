@@ -34,7 +34,8 @@
     "customer": "客戶管理",
     "user": "用戶管理",
     "permission": "權限管理",
-    "system": "組織設定"
+    "system": "組織設定",
+    "skip": "跳到主要內容"
   },
   "organizationSwitcher": {
     "trigger": "切換組織：{{name}}",
@@ -66,7 +67,8 @@
     "loadMore": "載入更多",
     "previousPage": "上一頁",
     "nextPage": "下一頁",
-    "morePages": "更多頁面"
+    "morePages": "更多頁面",
+    "sortBy": "依「{{column}}」排序"
   },
   "combobox": {
     "placeholder": "選擇選項...",

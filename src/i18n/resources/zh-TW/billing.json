@@ -34,7 +34,9 @@
     "queryUsed": "{{used}} / {{limit}} 則",
     "pastDue": "最近一次扣款失敗，請更新付款方式，以免方案中斷。",
     "manage": "管理方案與付款",
-    "upgrade": "升級方案"
+    "upgrade": "升級方案",
+    "cancel": "取消訂閱",
+    "cancelHint": "在 Stripe 頁面確認取消後不會再扣款，並可用到 {{date}}。"
   },
   "gate": {
     "title": "「{{name}}」尚未開通",
@@ -62,10 +64,17 @@
     "organization": "組織",
     "planSummary": "{{plan}}（{{members}} 位成員・Query 每月 {{messages}} 則）",
     "amount": "金額（含稅）",
-    "hint": "要為其他組織訂閱，請先在 ERP 左側選單上方切換組織。訂閱會自動續訂，可隨時在「組織設定」取消。",
+    "hint": "要為其他組織訂閱，請先在 ERP 左側選單上方切換組織。",
     "pay": "前往付款",
     "noPermission": "只有組織的擁有者或管理員可以訂閱方案。",
     "stripeNote": "由 Stripe 安全處理付款，QERP 不會取得您的卡號",
-    "back": "返回方案與價格"
+    "back": "返回方案與價格",
+    "renewal": "今天付款 {{price}}，之後每{{period}}自動續訂並以同樣方式扣款，直到您取消。可隨時在「組織設定」取消。",
+    "fee": "金額已含稅，QERP 不另外加收費用。您的發卡銀行可能另收海外交易手續費。",
+    "every": {
+      "month": "月",
+      "year": "年",
+      "two_years": " 2 年"
+    }
   }
 }

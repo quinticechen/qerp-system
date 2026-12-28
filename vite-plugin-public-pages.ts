@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { SUPPORTED_LOCALES, type Locale } from './src/i18n/locales';
-import { publicPath, type PublicPath } from './src/lib/publicPages';
+import { missingCompanyInfo } from './src/lib/companyInfo';
+import { PUBLIC_PATHS, publicPath, type LegalDocument, type PublicPath } from './src/lib/publicPages';
 import { OG_IMAGES, SITE_NAME, canonicalUrl } from './src/lib/siteMeta';
 
 // Search engines and link previews that don't run JavaScript read only the HTML file. The app is one
@@ -10,10 +11,11 @@ import { OG_IMAGES, SITE_NAME, canonicalUrl } from './src/lib/siteMeta';
 // vercel.json serves them. src/main.tsx removes the tags at startup and SEO takes over.
 
 const MARKER = '<!-- public-page-seo -->';
-const PAGES: { path: PublicPath; texts: 'home' | 'pricing' }[] = [
-  { path: '/', texts: 'home' },
-  { path: '/pricing', texts: 'pricing' },
-];
+type PageKey = 'home' | 'pricing' | LegalDocument;
+const PAGES: { path: PublicPath; texts: PageKey }[] = PUBLIC_PATHS.map((address) => ({
+  path: address,
+  texts: address === '/' ? 'home' : (address.slice(1) as PageKey),
+}));
 const OG_LOCALES: Record<Locale, string> = { 'zh-TW': 'zh_TW', en: 'en_US' };
 
 interface PageTexts {
@@ -24,7 +26,7 @@ interface PageTexts {
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const readTexts = (locale: Locale): Record<'home' | 'pricing', PageTexts> =>
+const readTexts = (locale: Locale): Record<PageKey, PageTexts> =>
   JSON.parse(fs.readFileSync(path.resolve(__dirname, `src/i18n/resources/${locale}/public.json`), 'utf8')).seo;
 
 export const publicPageTags = (page: (typeof PAGES)[number], locale: Locale): string => {
@@ -75,6 +77,10 @@ export const publicPagesPlugin = (): Plugin => {
     enforce: 'post',
     configResolved(config) {
       building = config.command === 'build';
+      const missing = missingCompanyInfo();
+      if (building && process.env.VERCEL_ENV === 'production' && missing.length > 0) {
+        throw new Error(`src/lib/companyInfo.ts: fill in ${missing.join(', ')} before going live`);
+      }
     },
     // The dev server serves index.html for every address, so it gets the Home page's tags
     transformIndexHtml: (html) => (building ? html : html.replace(MARKER, publicPageTags(PAGES[0], 'zh-TW'))),

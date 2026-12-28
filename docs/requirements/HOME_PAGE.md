@@ -42,12 +42,12 @@ Header (logo, section links, language switch, sign in, free trial) → hero with
 
 ## 5. SEO
 
-- The build writes one HTML file per public page and language (`index.html`, `pricing.html`, `en.html`, `en/pricing.html`; `vite-plugin-public-pages.ts`, texts from `public.json`) with its own `lang`, title, description, canonical URL, language alternates, Open Graph and Twitter tags, and JSON-LD, for crawlers and link previews that don't run JavaScript. `vercel.json` serves them at their addresses. At startup the app removes these static tags, so `react-helmet-async` (`SEO`) is the only source on each page.
+- The build writes one HTML file per public page and language (`index.html`, `pricing.html`, `en.html`, `en/pricing.html`, and the four policies of [LEGAL_COMPLIANCE.md](./LEGAL_COMPLIANCE.md); `vite-plugin-public-pages.ts`, texts from `public.json`) with its own `lang`, title, description, canonical URL, language alternates, Open Graph and Twitter tags, and JSON-LD, for crawlers and link previews that don't run JavaScript. `vercel.json` serves them at their addresses. At startup the app removes these static tags, so `react-helmet-async` (`SEO`) is the only source on each page.
 - The Home page adds JSON-LD `SoftwareApplication`, `Organization`, `WebSite` and `FAQPage` (from the same FAQ the page shows).
 - Each language is canonical to its own address, and both list each other (`hreflang` `zh-TW`, `en`, and `x-default` = Chinese).
 - Canonical URLs always use `https://qerp.qwizai.com` plus the path, so Vercel preview URLs don't compete with production.
 - Share images (1200×630): `public/og-image.png` (Chinese) and `public/og-image-en.png` (English).
-- `sitemap.xml` lists only the public pages (`/`, `/en`, `/pricing`, `/en/pricing`, `/login`); `robots.txt` keeps crawlers out of the signed-in app pages.
+- `sitemap.xml` lists only the public pages (home, pricing and the four policies in both languages, `/login`); `robots.txt` keeps crawlers out of the signed-in app pages.
 
 ## 6. Out of scope
 

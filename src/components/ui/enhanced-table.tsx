@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { ROW_FOCUS, rowActivation } from '@/lib/rowActivation';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export interface TableColumn {
@@ -135,6 +136,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
         <form onSubmit={handleSearchSubmit} className="flex-1">
           <Input
             placeholder={searchPlaceholder ?? t('table.search')}
+            aria-label={searchPlaceholder ?? t('table.search')}
             value={localSearchTerm}
             onChange={(e) => setLocalSearchTerm(e.target.value)}
             className="w-full"
@@ -148,7 +150,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
               value={filters[column.key] || 'all'}
               onValueChange={(value) => handleFilter(column.key, value)}
             >
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-32" aria-label={column.title}>
                 <SelectValue placeholder={column.title} />
               </SelectTrigger>
               <SelectContent>
@@ -179,6 +181,8 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                         size="sm"
                         className="h-4 w-4 p-0"
                         onClick={() => handleSort(column.key)}
+                        aria-label={t('table.sortBy', { column: column.title })}
+                        title={t('table.sortBy', { column: column.title })}
                       >
                         {sortColumn === column.key ? (
                           sortDirection === 'asc' ? (
@@ -200,8 +204,8 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
             {processedData.map((row, index) => (
               <TableRow
                 key={index}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : undefined}
+                {...(onRowClick && rowActivation(() => onRowClick(row)))}
+                className={onRowClick ? `cursor-pointer hover:bg-gray-50 ${ROW_FOCUS}` : undefined}
               >
                 {columns.map((column) => (
                   <TableCell key={column.key}>

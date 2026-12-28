@@ -112,7 +112,7 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
           <div className="space-y-2">
             <Label htmlFor="new_owner_id">{t('transfer.newOwner')}</Label>
             <Select onValueChange={(value) => setValue('new_owner_id', value)} value={selectedUserId}>
-              <SelectTrigger>
+              <SelectTrigger id="new_owner_id">
                 <SelectValue placeholder={t('transfer.selectMember')} />
               </SelectTrigger>
               <SelectContent>

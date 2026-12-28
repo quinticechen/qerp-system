@@ -77,6 +77,7 @@ export function HomeResultsSection() {
             </div>
           ))}
         </dl>
+        <p className="mt-10 text-sm text-slate-400">{t('results.disclaimer')}</p>
       </div>
     </section>
   );
