@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { DEFAULT_LOCALE, LOCALE_NAMES, SUPPORTED_LOCALES, toLocale, type Locale } from '@/i18n/locales';
-import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { apiErrorMessage } from '@/lib/api/client';
 import { useOrganizationInfo, useUpdateOrganizationInfo, type LogoEdit } from '@/hooks/useOrganizationInfo';
 import { LOGO_ACCEPT, validateLogoFile } from '@/lib/organizationLogo';
@@ -107,7 +106,7 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
     if (Object.keys(nextErrors).length > 0) return;
 
     const changes = organizationInfoChanges(info, form);
-    if (MULTI_LANGUAGE_ENABLED && locale !== info.default_locale) changes.default_locale = locale;
+    if (locale !== info.default_locale) changes.default_locale = locale;
     if (Object.keys(changes).length === 0 && logo.kind === 'keep') {
       cancelEdit();
       return;
@@ -150,11 +149,9 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                   {info[field.key]}
                 </DetailField>
               ))}
-              {MULTI_LANGUAGE_ENABLED && (
-                <DetailField label={t('settings:defaultLocale.label')}>
-                  {LOCALE_NAMES[toLocale(info.default_locale) ?? DEFAULT_LOCALE]}
-                </DetailField>
-              )}
+              <DetailField label={t('settings:defaultLocale.label')}>
+                {LOCALE_NAMES[toLocale(info.default_locale) ?? DEFAULT_LOCALE]}
+              </DetailField>
             </dl>
             {canEdit && (
               <div className="flex justify-end border-t pt-4">
@@ -233,22 +230,20 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                   </FormField>
                 );
               })}
-              {MULTI_LANGUAGE_ENABLED && (
-                <FormField label={t('settings:defaultLocale.label')} htmlFor="organization-default-locale" hint={t('settings:defaultLocale.hint')}>
-                  <Select value={locale} onValueChange={(value) => setLocale(toLocale(value) ?? DEFAULT_LOCALE)}>
-                    <SelectTrigger id="organization-default-locale">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SUPPORTED_LOCALES.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {LOCALE_NAMES[option]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormField>
-              )}
+              <FormField label={t('settings:defaultLocale.label')} htmlFor="organization-default-locale" hint={t('settings:defaultLocale.hint')}>
+                <Select value={locale} onValueChange={(value) => setLocale(toLocale(value) ?? DEFAULT_LOCALE)}>
+                  <SelectTrigger id="organization-default-locale">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SUPPORTED_LOCALES.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {LOCALE_NAMES[option]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
             </div>
             {saveError && (
               <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">

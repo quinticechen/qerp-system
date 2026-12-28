@@ -13,7 +13,3 @@ export const APP_ENV: AppEnvironment =
 
 // Features that are on screen but not implemented yet are hidden in production and shown greyed out elsewhere
 export const SHOW_UNFINISHED_FEATURES = APP_ENV !== 'production';
-
-// The language settings stay out of production until every signed-in page is translated
-// (docs/requirements/MULTI_LANGUAGE.md, Delivery); production shows zh-TW until then
-export const MULTI_LANGUAGE_ENABLED = APP_ENV !== 'production';

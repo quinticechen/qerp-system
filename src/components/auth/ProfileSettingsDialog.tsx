@@ -14,7 +14,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { useAuth } from '@/hooks/useAuth';
 import {
   MIN_PASSWORD_LENGTH,
@@ -108,7 +107,7 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
           )}
         </div>
 
-        {MULTI_LANGUAGE_ENABLED && user && <PreferredLocaleField user={user} />}
+        {user && <PreferredLocaleField user={user} />}
 
         <Separator />
 

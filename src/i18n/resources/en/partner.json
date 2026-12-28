@@ -1,12 +1,12 @@
 {
-  "contactPerson": "Contact",
+  "contactPerson": "Contact person",
   "phone": "Mobile",
   "landlinePhone": "Landline",
   "fax": "Fax",
   "email": "Email",
   "address": "Address",
   "phoneHint": "Enter a mobile or landline number",
-  "missingContactPerson": "Enter a contact",
+  "missingContactPerson": "Enter a contact person",
   "missingPhone": "Enter at least one phone number",
   "customer": {
     "subject": "customer",
@@ -23,7 +23,7 @@
     "deactivated": "Customer deactivated",
     "statusError": "Could not change the customer status: {{message}}",
     "list": "Customer list",
-    "search": "Search by customer, contact or phone...",
+    "search": "Search by customer, contact person or phone...",
     "empty": "No customers found",
     "seoDescription": "Manage customer records and follow their order history.",
     "seoKeywords": "customers, customer records, CRM"
@@ -43,7 +43,7 @@
     "deactivated": "Factory deactivated",
     "statusError": "Could not change the factory status: {{message}}",
     "list": "Factory list",
-    "search": "Search by factory, contact or phone...",
+    "search": "Search by factory, contact person or phone...",
     "empty": "No factories found",
     "seoDescription": "Manage the factories you work with and follow their production.",
     "seoKeywords": "factories, production, manufacturing schedule"

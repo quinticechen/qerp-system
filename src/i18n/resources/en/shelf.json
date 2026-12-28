@@ -12,7 +12,7 @@
   "createError": "Could not add the shelf",
   "createDescription": "You can then choose this shelf when receiving rolls",
   "updated": "Shelf saved",
-  "updatedHint": "Receiving records and the warehouse list show the new name",
+  "updatedHint": "Receiving records and the shelf options for receiving show the new name",
   "deactivated": "Shelf deactivated",
   "activated": "Shelf activated",
   "deactivatedHint": "\"{{name}}\" no longer takes new rolls; the rolls on it are not affected",

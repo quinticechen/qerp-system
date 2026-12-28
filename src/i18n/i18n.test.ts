@@ -8,7 +8,6 @@ import zhTW from './resources/zh-TW';
 // docs/requirements/MULTI_LANGUAGE.md
 
 const sources = (overrides: Partial<LocaleSources>): LocaleSources => ({
-  enabled: true,
   signedIn: true,
   preferredLocale: null,
   organizationLocale: null,
@@ -34,10 +33,6 @@ describe('resolveLocale', () => {
     expect(resolveLocale(sources({ ...signedOut, browserLanguages: ['ja', 'en-GB', 'zh-TW'] }))).toBe('en');
     expect(resolveLocale(sources({ ...signedOut, browserLanguages: ['zh-CN'] }))).toBe('zh-TW');
     expect(resolveLocale(sources({ ...signedOut, browserLanguages: ['ja'] }))).toBe('zh-TW');
-  });
-
-  it('is always zh-TW while the languages are not released', () => {
-    expect(resolveLocale(sources({ enabled: false, preferredLocale: 'en', deviceLocale: 'en', browserLanguages: ['en'] }))).toBe('zh-TW');
   });
 });
 

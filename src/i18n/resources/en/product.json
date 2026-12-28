@@ -32,7 +32,7 @@
     "description": "A product can have several colors. If a product with this name exists, add the color to it in the product list",
     "submit_one": "Add product ({{count}} color)",
     "submit_other": "Add product ({{count}} colors)",
-    "safetyStockKg": "Safety stock (KG)",
+    "safetyStockKg": "Safety stock (kg)",
     "addColor": "Add color",
     "colorCell": "Color {{position}}",
     "colorNumberCell": "Color code {{position}}",

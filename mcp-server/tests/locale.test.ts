@@ -92,7 +92,7 @@ test("a card is translated except for what people typed", () => {
     "Receive goods", "Product 1: 棉布 × 1 roll, 25.5 kg", "Total: 3 rolls, 80 kg", "Over the ordered quantity: 棉布: 80 kg received, 50 kg ordered",
   ]);
   assert.deepEqual(values(card("修改布卷 R1", ["進貨單", "I1"], ["修改布卷", "R1 棉布 - 白 50 公斤（A 級，倉庫 一號架 上層） → R1 棉布 - 白 45 公斤（瑕疵，倉庫 一號架）"], ["新增布卷", "R2 棉布 10 公斤"])), [
-    "Edit roll R1", "Receipt: I1", "Changed roll: R1 棉布 - 白 50 kg (Grade A, shelf 一號架 上層) → R1 棉布 - 白 45 kg (Defective, shelf 一號架)", "Added roll: R2 棉布 10 kg",
+    "Edit roll R1", "Receiving record: I1", "Changed roll: R1 棉布 - 白 50 kg (Grade A, shelf 一號架 上層) → R1 棉布 - 白 45 kg (Defective, shelf 一號架)", "Added roll: R2 棉布 10 kg",
   ]);
   assert.deepEqual(values(card("新增顏色到「棉布」", ["顏色", "白"], ["安全庫存", "50 公斤"])), ["Add a color to “棉布”", "Color: 白", "Safety stock: 50 kg"]);
   assert.deepEqual(values(card("建立產品", ["類別", "布料"], ["顏色 1", "白（色號 W01），安全庫存 50 公斤"])), ["Create product", "Category: Fabric", "Color 1: 白 (color code W01), safety stock 50 kg"]);

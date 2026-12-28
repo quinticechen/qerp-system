@@ -1,14 +1,14 @@
 {
-  "receive": "New receiving",
+  "receive": "Receive goods",
   "tabs": {
     "summary": "Stock summary",
     "records": "Receiving records"
   },
-  "warehouse": "Warehouse",
-  "warehouseRequired": "Warehouse *",
-  "selectWarehouse": "Select a warehouse",
-  "missingWarehouse": "Select a warehouse",
-  "shelf": "Shelf",
+  "warehouse": "Shelf",
+  "warehouseRequired": "Shelf *",
+  "selectWarehouse": "Select a shelf",
+  "missingWarehouse": "Select a shelf",
+  "shelf": "Position",
   "shelfPosition": "Shelf position",
   "shelfExample": "e.g. A-01",
   "optional": "Optional",
@@ -30,7 +30,7 @@
   "create": {
     "missingSelection": "Select a purchase order and add at least one product",
     "purchaseNotFound": "The selected purchase order was not found",
-    "incompleteRolls": "Every roll needs a warehouse and a weight",
+    "incompleteRolls": "Every roll needs a shelf and a weight",
     "success": "Received",
     "created": "Receiving record {{number}} created",
     "error": "Could not receive the goods",
@@ -63,7 +63,7 @@
   "record": {
     "missingArrivalDate": "Enter the arrival date",
     "missingRolls": "A receiving record needs at least one roll",
-    "missingRollFields": "Select a product and warehouse for every roll",
+    "missingRollFields": "Select a product and shelf for every roll",
     "invalidWeight": "Enter a valid received weight",
     "missingRollNumber": "New rolls need a roll no.",
     "updated": "Receiving record saved",
@@ -81,8 +81,8 @@
   "rollCell": {
     "rollNumber": "Roll {{position}}: roll no.",
     "product": "Roll {{position}}: product",
-    "warehouse": "Roll {{position}}: warehouse",
-    "shelf": "Roll {{position}}: shelf",
+    "warehouse": "Roll {{position}}: shelf",
+    "shelf": "Roll {{position}}: position",
     "quality": "Roll {{position}}: quality",
     "weight": "Roll {{position}}: received weight (kg)",
     "shippedLocked": "Shipped rolls cannot be removed"

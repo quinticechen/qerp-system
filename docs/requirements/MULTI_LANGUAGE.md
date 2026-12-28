@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 built (2026-12-28; Query server in review, email templates drafted but not in Supabase yet), phase 4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: built, release in review. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 built (2026-12-28; email templates drafted but not in Supabase yet), phase 4 built (2026-12-28; the language settings reach production when its PR is merged). Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
@@ -185,6 +185,13 @@ What people type into QERP (names, notes, addresses) is never translated.
 - Cards and errors are translated by recognising the Chinese the business APIs return, like the frontend's errors. An unknown text stays in Chinese.
 - The false-draft check covers Chinese and English; the evals use the same rule. There are no English eval cases yet, and no eval has been run for this change.
 
+**Phase 4 notes (2026-12-28).**
+
+- The switch that hid the language settings in production is removed, so they appear for everyone once this is deployed. Existing organizations keep `zh-TW` as their default, and nothing changes for their members until someone picks a language.
+- Term review: one English word per thing across pages, errors, edit history and Query cards. 入庫紀錄 and 進貨單 were "Receipt" in errors and cards and "Receiving record" on the pages; now always "Receiving record", because a receipt is also a proof of payment. The field 倉庫 of a roll lists the shelves of shelf management, so it is "Shelf" and the free-text field beside it is "Position". The Chinese wording is unchanged.
+- Checked in a browser with the production build and made-up data: every signed-in page, the create dialogs, record dialogs of six pages and an edit history, in both languages. No Chinese was left on an English screen. Longer English labels made some pages wider than the window; the page column in `Layout` can now shrink, so a wide table scrolls inside its own frame.
+- Not checked: signed in with a real account, and Query answering in English with the real model.
+
 ### English terms
 
 Proposed for review by the user or a colleague in the trade **(proposed)**:
@@ -192,7 +199,9 @@ Proposed for review by the user or a colleague in the trade **(proposed)**:
 | Chinese | English | Chinese | English |
 |---------|---------|---------|---------|
 | 布卷 | Roll | 採購單 | Purchase order |
-| 入庫 | Receiving | 訂單 | Order |
+| 入庫（動作） | Receive goods | 訂單 | Order |
+| 入庫紀錄、進貨單 | Receiving record | 安全庫存 | Safety stock |
+| 倉庫（布卷所在貨架） | Shelf | 貨架（布卷的位置欄位） | Position |
 | 出貨單 | Shipment | 貨架 | Shelf |
 | 工廠 | Factory | 瑕疵 | Defective |
 | A級 | Grade A | 統一編號 | Tax ID |

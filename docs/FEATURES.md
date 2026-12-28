@@ -27,7 +27,7 @@ Details: [requirements/PRICING_AND_BILLING.md](./requirements/PRICING_AND_BILLIN
 | Feature | Page | Description |
 |---------|------|-------------|
 | Sign in, sign up, forgot password | `/login`, `/reset-password` | Email/password or Google sign-in |
-| Personal settings | Top-right menu | Email, name, change password; interface language (not in production yet) |
+| Personal settings | Top-right menu | Email, name, change password; interface language |
 | Create organization, switch organization | `/create-organization`, top-right menu | The creator becomes the owner; one account can belong to several organizations |
 | Accept invitation | `/accept-invitation`, invitation card on the dashboard | |
 | User management | `/user` | Invite members, change roles, deactivate (in the member's edit mode), resend invitations, view the activity log |
