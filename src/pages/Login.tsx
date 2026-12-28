@@ -13,6 +13,7 @@ import { Eye, EyeOff, LogIn, User, Mail, UserPlus, AlertCircle } from 'lucide-re
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog';
+import { BrandIcon } from '@/components/common/BrandIcon';
 import { SEO } from '@/components/SEO';
 import { MIN_PASSWORD_LENGTH } from '@/lib/authService';
 
@@ -224,13 +225,7 @@ const Login = () => {
         {/* Logo 和標題區域 - 保持不變 */}
         <div className="text-center space-y-6">
           <div className="flex justify-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl flex items-center justify-center shadow-2xl shadow-blue-500/30 ring-4 ring-white/20">
-              <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center shadow-lg">
-                  <div className="w-4 h-4 bg-gradient-to-br from-blue-600 to-indigo-600 rounded"></div>
-                </div>
-              </div>
-            </div>
+            <BrandIcon className="h-20 w-20 rounded-3xl shadow-2xl shadow-blue-500/30 ring-4 ring-white/20" />
           </div>
           <div className="space-y-3">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-blue-800 to-indigo-800 bg-clip-text text-transparent">

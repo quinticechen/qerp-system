@@ -23,7 +23,7 @@
 |----------|----------|
 | Languages | Traditional Chinese keeps its addresses (`/`, `/pricing`); English is at `/en` and `/en/pricing`. The **address** decides the language of a public page, not the Interface Locale. The header has a language switch; visitors are never redirected by browser language |
 | Reference | [B2B landing page examples](https://www.flowtrix.co/blogs/12-b2b-landing-page-design-examples): one benefit in the headline, one repeated call to action, key results near the top, motion that explains the product |
-| Key result | The user reported that processing one order went from "5~6" to 30 minutes. The page says **5–6 hours → 30 minutes, 90% less** (worked out from the shorter 5 hours, so it is not overstated). **The unit (hours) and the source of the figure await the user's confirmation; do not publish before that** |
+| Key result | The user reported that processing one order went from "5~6" to 30 minutes. The page says **5–6 hours → 30 minutes, 90% less** (worked out from the shorter 5 hours, so it is not overstated). The user was asked to confirm the unit (hours) and that the figure may be published, and approved it (2026-12-28) |
 | Other numbers | Only what the product guarantees (one order record, no AI change without confirmation). No invented customers, logos or quotes. The Standard plan is marked 推薦 (recommended) instead of 最多人選擇 (most chosen), which had no data behind it |
 | Motion | Short, plays once, CSS and `IntersectionObserver` only (no animation library). With "reduce motion" on, or without `IntersectionObserver`, everything is shown at once |
 | Prices | Stay in TWD in both languages |
