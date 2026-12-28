@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, KeyboardEvent, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { X, Send, Trash2, Loader2, ChevronLeft, Pin, Plus, Trash, PanelRight, PictureInPicture2, Maximize2, History } from 'lucide-react';
 import { MantaRayIcon } from './MantaRayIcon';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ActionCard } from './ActionCard';
 import { MessageFeedback } from './MessageFeedback';
-import { useQueryChat, QuerySession } from '@/hooks/useQueryChat';
+import { useQueryChat, TITLE_PLACEHOLDER, type QuerySession } from '@/hooks/useQueryChat';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   AlertDialog,
@@ -20,10 +22,10 @@ import {
 /** Desktop layouts (docs/requirements/QUERY_UI_LAYOUT_AND_RECORD_NAV.md §2). */
 export type QueryLayout = 'floating' | 'sidebar' | 'fullscreen';
 
-const LAYOUTS: { value: QueryLayout; label: string; Icon: typeof PanelRight }[] = [
-  { value: 'floating', label: '浮動視窗', Icon: PictureInPicture2 },
-  { value: 'sidebar', label: '側邊欄', Icon: PanelRight },
-  { value: 'fullscreen', label: '全螢幕', Icon: Maximize2 },
+const LAYOUTS: { value: QueryLayout; Icon: typeof PanelRight }[] = [
+  { value: 'floating', Icon: PictureInPicture2 },
+  { value: 'sidebar', Icon: PanelRight },
+  { value: 'fullscreen', Icon: Maximize2 },
 ];
 
 interface QueryChatProps {
@@ -39,17 +41,8 @@ interface QueryChatProps {
 
 const HEADER_BUTTON = 'p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors';
 
-const WELCOME_MESSAGE = `你好！我是 **Query**，你的 ERP 智慧助理 🐟
-
-我可以幫你：
-- 建立客戶、訂單和產品資訊
-- 查詢低庫存警示
-- 建立採購單和出貨記錄
-- 查詢客戶或合作工廠資訊
-
-有什麼需要幫忙的嗎？`;
-
 export function QueryChat({ onClose, fullScreen = false, layout = 'floating', onLayoutChange, onOpenRecord }: QueryChatProps) {
+  const { t } = useTranslation(['query', 'common']);
   // Only the floating panel has rounded corners.
   const rounded = !fullScreen && layout === 'floating';
   const {
@@ -73,6 +66,7 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
   // The conversation waiting for the user to confirm its deletion (it cannot be undone).
   const [pendingDelete, setPendingDelete] = useState<QuerySession | null>(null);
   const currentLayout = LAYOUTS.find((l) => l.value === layout) ?? LAYOUTS[0];
+  const layoutLabel = t('layoutButton', { layout: t(`layouts.${currentLayout.value}`) });
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -113,8 +107,8 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
         {fullScreen && (
           <button
             onClick={onClose}
-            aria-label="返回 ERP"
-            title="返回 ERP"
+            aria-label={t('back')}
+            title={t('back')}
             className="p-1.5 rounded-lg text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <ChevronLeft size={22} />
@@ -127,14 +121,14 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
           <div className="flex-1 min-w-0">
             <p className="text-white font-semibold text-sm leading-none">Query</p>
             <p className="text-white/70 text-xs mt-0.5 truncate">
-              {activeSession?.title && messages.length > 0 ? activeSession.title : 'ERP 智慧助理'}
+              {activeSession?.title && messages.length > 0 ? sessionTitle(activeSession.title, t) : t('tagline')}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <Popover open={historyOpen} onOpenChange={setHistoryOpen}>
             <PopoverTrigger asChild>
-              <button aria-label="歷史紀錄" title="歷史紀錄" className={HEADER_BUTTON}>
+              <button aria-label={t('history')} title={t('history')} className={HEADER_BUTTON}>
                 <History size={15} />
               </button>
             </PopoverTrigger>
@@ -152,18 +146,18 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
           {onLayoutChange && (
             <Popover open={layoutOpen} onOpenChange={setLayoutOpen}>
               <PopoverTrigger asChild>
-                <button aria-label={`顯示方式：${currentLayout.label}`} title={`顯示方式：${currentLayout.label}`} className={HEADER_BUTTON}>
+                <button aria-label={layoutLabel} title={layoutLabel} className={HEADER_BUTTON}>
                   <currentLayout.Icon size={15} />
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" sideOffset={8} className="w-auto p-1 flex gap-1">
-                {LAYOUTS.map(({ value, label, Icon }) => (
+                {LAYOUTS.map(({ value, Icon }) => (
                   <button
                     key={value}
                     onClick={() => { onLayoutChange(value); setLayoutOpen(false); }}
-                    aria-label={label}
+                    aria-label={t(`layouts.${value}`)}
                     aria-pressed={layout === value}
-                    title={label}
+                    title={t(`layouts.${value}`)}
                     className={`p-2 rounded-md transition-colors ${
                       layout === value ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800'
                     }`}
@@ -174,20 +168,20 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
               </PopoverContent>
             </Popover>
           )}
-          <button onClick={() => createSession()} aria-label="新增對話" title="新增對話" className={HEADER_BUTTON}>
+          <button onClick={() => createSession()} aria-label={t('addConversation')} title={t('addConversation')} className={HEADER_BUTTON}>
             <Plus size={15} />
           </button>
           <button
             onClick={() => setPendingDelete(activeSession)}
             disabled={!activeSession}
-            aria-label="刪除對話"
-            title="刪除對話"
+            aria-label={t('deleteConversation')}
+            title={t('deleteConversation')}
             className={`${HEADER_BUTTON} disabled:opacity-40 disabled:pointer-events-none`}
           >
             <Trash2 size={15} />
           </button>
           {!fullScreen && (
-            <button onClick={onClose} aria-label="關閉 Query" title="關閉 Query" className={HEADER_BUTTON}>
+            <button onClick={onClose} aria-label={t('close')} title={t('close')} className={HEADER_BUTTON}>
               <X size={15} />
             </button>
           )}
@@ -197,18 +191,18 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
       <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>刪除這段對話？</AlertDialogTitle>
+            <AlertDialogTitle>{t('deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              「{pendingDelete?.title}」的所有訊息都會刪除，無法復原。
+              {t('deleteHint', { title: sessionTitle(pendingDelete?.title ?? '', t) })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t('common:actions.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700"
               onClick={() => { if (pendingDelete) deleteSession(pendingDelete.id); setPendingDelete(null); }}
             >
-              刪除
+              {t('delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -218,7 +212,7 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 bg-gray-50/80">
         {/* Welcome bubble */}
         <AssistantBubble>
-          <MarkdownMessage content={WELCOME_MESSAGE} />
+          <MarkdownMessage content={t('welcome')} />
         </AssistantBubble>
 
         {messages.map((msg) =>
@@ -244,7 +238,7 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
       {/* Suggestions (shown when no messages) */}
       {messages.length === 0 && (
         <div className="px-4 pb-3 bg-gray-50/80 flex flex-wrap gap-2 shrink-0">
-          {['幫我新增一張訂單', '查詢低庫存的產品', '查詢工廠或客戶資料'].map((s) => (
+          {[t('suggestions.newOrder'), t('suggestions.lowStock'), t('suggestions.lookup')].map((s) => (
             <button
               key={s}
               onClick={() => { sendMessage(s); }}
@@ -270,7 +264,7 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
               el.style.height = Math.min(el.scrollHeight, 112) + 'px';
             }}
             onKeyDown={handleKeyDown}
-            placeholder="輸入訊息… (Enter 送出，Shift+Enter 換行)"
+            placeholder={t('placeholder')}
             rows={1}
             className="flex-1 bg-transparent resize-none text-sm text-gray-800 placeholder:text-gray-400 outline-none leading-relaxed"
             style={{ height: 'auto', maxHeight: '112px' }}
@@ -278,6 +272,8 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
           <button
             onClick={handleSend}
             disabled={!hasInput || isLoading}
+            aria-label={t('send')}
+            title={t('send')}
             className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-700 transition-colors"
           >
             {isLoading ? (
@@ -309,21 +305,22 @@ function SessionHistoryPanel({
   onDelete,
   onTogglePin,
 }: SessionHistoryPanelProps) {
+  const { t } = useTranslation('query');
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-gray-100">
-        <p className="text-sm font-semibold text-gray-800">對話紀錄</p>
+        <p className="text-sm font-semibold text-gray-800">{t('historyTitle')}</p>
         <button
           onClick={onCreate}
           className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 px-2 py-1 rounded-md hover:bg-indigo-50 transition-colors"
         >
           <Plus size={13} />
-          新對話
+          {t('newConversation')}
         </button>
       </div>
 
       {sessions.length === 0 ? (
-        <p className="px-3 py-6 text-center text-xs text-gray-400">還沒有對話紀錄</p>
+        <p className="px-3 py-6 text-center text-xs text-gray-400">{t('historyEmpty')}</p>
       ) : (
         <div className="max-h-80 overflow-y-auto overscroll-contain">
           <div className="py-1">
@@ -357,6 +354,7 @@ function SessionRow({
   onDelete: () => void;
   onTogglePin: () => void;
 }) {
+  const { t, i18n } = useTranslation('query');
   return (
     <div
       className={`group flex items-center gap-2 px-3 py-2 cursor-pointer transition-colors ${
@@ -366,9 +364,9 @@ function SessionRow({
     >
       <div className="flex-1 min-w-0">
         <p className={`text-sm truncate ${isActive ? 'text-indigo-700 font-medium' : 'text-gray-700'}`}>
-          {session.title}
+          {sessionTitle(session.title, t)}
         </p>
-        <p className="text-[11px] text-gray-400 mt-0.5">{formatSessionTime(session.updatedAt)}</p>
+        <p className="text-[11px] text-gray-400 mt-0.5">{formatSessionTime(session.updatedAt, i18n.language)}</p>
       </div>
       <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 data-[pinned=true]:opacity-100" data-pinned={session.pinned}>
         <button
@@ -376,14 +374,14 @@ function SessionRow({
           className={`p-1.5 rounded-md transition-colors ${
             session.pinned ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
           }`}
-          title={session.pinned ? '取消釘選' : '釘選對話'}
+          title={session.pinned ? t('unpin') : t('pin')}
         >
           <Pin size={13} fill={session.pinned ? 'currentColor' : 'none'} />
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
           className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-          title="刪除對話"
+          title={t('deleteConversation')}
         >
           <Trash size={13} />
         </button>
@@ -392,14 +390,19 @@ function SessionRow({
   );
 }
 
-function formatSessionTime(date: Date): string {
+/** A conversation without a title yet is stored under a fixed marker. */
+function sessionTitle(title: string, t: TFunction<'query'>): string {
+  return title === TITLE_PLACEHOLDER ? t('newConversation') : title;
+}
+
+function formatSessionTime(date: Date, locale: string): string {
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
   if (isToday) {
-    return date.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   }
   const isThisYear = date.getFullYear() === now.getFullYear();
-  return date.toLocaleDateString('zh-TW', {
+  return date.toLocaleDateString(locale, {
     month: 'numeric',
     day: 'numeric',
     year: isThisYear ? undefined : 'numeric',

@@ -53,7 +53,7 @@ Every write API returns the same `jsonb`:
 
 ### 2.3 Errors
 
-Errors are raised with `PERFORM public.api_fail('<class>', '<code>', '<Chinese message for the user>')` (since 2026-10-09; previously `RAISE ... USING ERRCODE, HINT`). Through PostgREST (the frontend's `supabase.rpc`, AI tools) the error arrives as `{ code: class, message: Chinese message, hint: code }`; the frontend and AI show `message` as is and use `hint` to tell cases apart, never showing the raw database error.
+Errors are raised with `PERFORM public.api_fail('<class>', '<code>', '<Chinese message for the user>')` (since 2026-10-09; previously `RAISE ... USING ERRCODE, HINT`). Through PostgREST (the frontend's `supabase.rpc`, AI tools) the error arrives as `{ code: class, message: Chinese message, hint: code }`; the AI shows `message` as is, the frontend shows it in the interface language (recognised by its Chinese wording, `src/lib/serverMessages.ts`), and both use `hint` to tell cases apart, never showing the raw database error.
 
 | Class (`code`) | HTTP status | Meaning | Example codes |
 |----------------|-------------|---------|---------------|

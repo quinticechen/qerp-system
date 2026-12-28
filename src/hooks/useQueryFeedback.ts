@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import i18n from '@/i18n';
 import { postQueryApi } from '@/lib/queryApi';
 
 export type QueryFeedback = 'up' | 'down';
@@ -14,7 +15,7 @@ export function useQueryFeedback(messageId: string, saved: QueryFeedback | null)
   const mutation = useMutation({
     mutationFn: (value: QueryFeedback | null) =>
       postQueryApi<{ feedback: { value: QueryFeedback } | null }>(`/query/messages/${messageId}/feedback`, { value }),
-    onError: () => toast.error('回饋沒有送出，請稍後再試'),
+    onError: () => toast.error(i18n.t('query:feedback.error')),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['query-messages'] }),
   });
 

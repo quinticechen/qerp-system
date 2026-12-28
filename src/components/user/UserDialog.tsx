@@ -16,6 +16,7 @@ import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { ActiveToggleButton } from '@/components/common/ActiveToggleButton';
 import { useFormat } from '@/hooks/useFormat';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface UserDialogProps {
   // Pass the row from the latest list data so the view shows saved changes
@@ -102,7 +103,7 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
       toast.success(t('dialog.updated'));
       setEditing(false);
     } catch (error) {
-      toast.error(t('dialog.updateError', { message: (error as { message?: string }).message ?? t('unknownError') }));
+      toast.error(t('dialog.updateError', { message: apiErrorMessage(error, t('unknownError')) }));
     } finally {
       setSaving(false);
     }

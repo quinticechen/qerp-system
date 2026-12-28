@@ -4,13 +4,15 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { useCurrentOrganization } from './useCurrentOrganization';
+import i18n from '@/i18n';
 import { postQueryApi } from '@/lib/queryApi';
 
 // Purely a per-browser convenience (which session to reopen) — the actual
 // conversation data lives in Supabase (query_sessions / query_messages), not here.
 const ACTIVE_SESSION_KEY = 'query-chat-active-session-id';
 const TITLE_MAX_LENGTH = 24;
-const TITLE_PLACEHOLDER = '新對話';
+// The database default and stored marker of a conversation without a title; translated only when shown
+export const TITLE_PLACEHOLDER = '新對話';
 
 export interface ChatMessage {
   id: string;
@@ -246,7 +248,7 @@ export function useQueryChat() {
       const trimmed = text.trim();
       if (!trimmed || sendingRef.current || !user) return;
       if (!organizationId) {
-        toast.error('請先選擇組織');
+        toast.error(i18n.t('query:errors.selectOrganization'));
         return;
       }
       sendingRef.current = true;
@@ -260,7 +262,7 @@ export function useQueryChat() {
         if (!sessionId) {
           sessionId = await createSession();
           if (!sessionId) {
-            toast.error('無法建立對話，請稍後再試');
+            toast.error(i18n.t('query:errors.createConversation'));
             return;
           }
         }
@@ -279,7 +281,7 @@ export function useQueryChat() {
           .single();
         if (userMsgError) {
           console.error('Error saving user message:', userMsgError);
-          toast.error('訊息傳送失敗，請稍後再試');
+          toast.error(i18n.t('query:errors.send'));
           return;
         }
         invalidateMessages(sessionId);
@@ -298,13 +300,13 @@ export function useQueryChat() {
             // The server could not save the reply — keep it so the conversation stays complete.
             await supabase
               .from('query_messages')
-              .insert({ session_id: sessionId, role: 'assistant', content: data.reply ?? '已完成。' });
+              .insert({ session_id: sessionId, role: 'assistant', content: data.reply ?? i18n.t('query:done') });
           }
         } catch (err: unknown) {
-          const message = err instanceof Error ? err.message : '未知錯誤';
+          const message = err instanceof Error ? err.message : i18n.t('query:errors.unknown');
           await supabase
             .from('query_messages')
-            .insert({ session_id: sessionId, role: 'assistant', content: `⚠️ 發生錯誤：${message}` });
+            .insert({ session_id: sessionId, role: 'assistant', content: i18n.t('query:errors.reply', { message }) });
         }
       } finally {
         sendingRef.current = false;

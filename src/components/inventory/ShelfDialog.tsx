@@ -135,7 +135,7 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
             {isLoading ? (
               <p className="py-8 text-center text-gray-500">{t('common:loading')}</p>
             ) : error ? (
-              <p className="py-8 text-center text-red-600">{t('loadError', { message: (error as Error).message })}</p>
+              <p className="py-8 text-center text-red-600">{t('loadError', { message: apiErrorMessage(error) })}</p>
             ) : !products || products.length === 0 ? (
               <p className="py-8 text-center text-gray-500">{t('noProducts')}</p>
             ) : (

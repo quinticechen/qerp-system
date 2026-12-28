@@ -10,6 +10,7 @@ import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { useFormat } from '@/hooks/useFormat';
 import { useAcceptInvitation, usePendingInvitations } from '@/hooks/useInvitations';
 import { roleNameLabel } from '@/lib/roles';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface PendingInvitationsCardProps {
   /** Show an empty-state message instead of rendering nothing when there are no invitations. */
@@ -34,7 +35,7 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
         navigate('/dashboard', { replace: true });
       },
       onError: (error: Error) => {
-        toast.error(t('invitations.acceptError', { message: error.message }));
+        toast.error(t('invitations.acceptError', { message: apiErrorMessage(error) }));
       },
     });
   };

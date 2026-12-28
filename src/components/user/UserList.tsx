@@ -16,6 +16,7 @@ import { getInvitationRedirectUrl, sendExistingUserInvitationEmail } from '@/hoo
 import { MEMBER_ROLES, ROLE_BADGE_CLASSES, isMemberRole, roleLabel } from '@/lib/roles';
 import type { OrganizationMember } from '@/types/organizationMember';
 import { useFormat } from '@/hooks/useFormat';
+import { apiErrorMessage } from '@/lib/api/client';
 
 // 邀請啟用有效期限：7 天，超過後邀請視為已過期，需由有新增使用者權限的角色重新發送
 const INVITATION_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
@@ -148,7 +149,7 @@ export const UserList = () => {
       queryClient.invalidateQueries({ queryKey: ['organization_users'] });
       toast.success(currentStatus ? t('list.deactivated') : t('list.activated'));
     } catch (error) {
-      toast.error(t('list.actionError', { message: (error as { message?: string }).message ?? t('unknownError') }));
+      toast.error(t('list.actionError', { message: apiErrorMessage(error, t('unknownError')) }));
       throw error;
     }
   };
@@ -184,7 +185,7 @@ export const UserList = () => {
       toast.success(t('list.resent'));
     } catch (error) {
       console.error('Error resending invitation:', error);
-      toast.error(t('list.resendError', { message: (error as { message?: string }).message ?? t('unknownError') }));
+      toast.error(t('list.resendError', { message: apiErrorMessage(error, t('unknownError')) }));
     }
   };
 

@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { translateServerMessage } from '@/lib/serverMessages';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
@@ -46,8 +47,11 @@ export const callApi = async <F extends ApiFunction>(fn: F, args: ApiArgs<F>): P
   return data as unknown as ApiResult;
 };
 
-// The message to show for a failed call; business-API messages are already written for users
-export const apiErrorMessage = (error: unknown, fallback = i18n.t('common:errors.actionFailed')): string =>
-  error instanceof ApiError || error instanceof Error ? error.message || fallback : fallback;
+// The message to show for a failed call, in the Interface Locale; business-API messages are already
+// written for users. Supabase also throws plain objects that only look like errors.
+export const apiErrorMessage = (error: unknown, fallback = i18n.t('common:errors.actionFailed')): string => {
+  const message = (error as { message?: unknown } | null | undefined)?.message;
+  return typeof message === 'string' && message ? translateServerMessage(message) : fallback;
+};
 
 export type ApiChanges = Record<string, Json>;

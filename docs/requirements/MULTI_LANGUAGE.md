@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28, in review), phases 3–4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 in progress (frontend in review; Query server next; email templates drafted), phase 4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
@@ -128,8 +128,8 @@ What people type into QERP (names, notes, addresses) is never translated.
 ### Text that comes from the database
 
 - Business APIs already return a stable code with each error (about 70 codes). The frontend translates by code and falls back to the server's Chinese message for an unknown code. **(user)**
-- Errors whose message contains values also return those values as structured parameters in an additive way, so existing clients keep working. **(proposed)**
-- User-reachable errors raised without a code get one. Which are still reachable is established at the start of phase 3, because old migrations contain superseded functions. **(proposed)**
+- Errors whose message contains values also return those values as structured parameters in an additive way, so existing clients keep working. **(proposed; not needed, see the phase 3 notes)**
+- User-reachable errors raised without a code get one. Which are still reachable is established at the start of phase 3, because old migrations contain superseded functions. **(proposed; not needed, see the phase 3 notes)**
 - Stored values that happen to be Chinese stay as data: the default product category `布料` is not translated. The default conversation title `新對話` stays the stored marker, because the code compares against it, and is translated only when displayed. **(proposed)**
 
 ### Query AI
@@ -171,6 +171,13 @@ What people type into QERP (names, notes, addresses) is never translated.
 - Small wording and list changes in Chinese: the shelf dialog and the receiving form now say 瑕疵 instead of 瑕疵品, like the other screens. The order list no longer offers the filter 生產中, a status that does not exist, and the purchase list now offers 部分到貨, which does.
 - Still in Chinese in an English interface until phase 3: database error messages, the edit history, Query AI and system emails.
 
+**Phase 3 notes, frontend (2026-12-28).**
+
+- **Changed from the plan:** errors are translated without a database change. The database sends the finished Chinese sentence, and the frontend recognises it, takes out the names and numbers, and shows its own sentence in the Interface Locale. This also covers the older errors without a code, so no structured parameters and no new codes are needed. The cost: when the Chinese wording changes, `errors.json` must change with it. A test compares it with every message in the migrations. An unknown message is shown as the server wrote it.
+- The edit history is translated when shown, so old entries follow the language too.
+- Every request to the Query server carries the Interface Locale. The server ignores it until its own part of phase 3; until then its replies, cards and errors stay in Chinese.
+- Sign-up records `signup_locale` in the user metadata. The templates that read it are drafted in [EMAIL_TEMPLATES.md](../EMAIL_TEMPLATES.md) and must be pasted into the Supabase dashboard. Supabase documents both the metadata and the template language.
+
 ### English terms
 
 Proposed for review by the user or a colleague in the trade **(proposed)**:
@@ -199,7 +206,7 @@ Good tests check what a user or API caller can observe: the text on screen, the 
 
 - Existing frontend tests find elements by Chinese text (about 130 places). The shared test setup fixes the locale to `zh-TW`, so they stay valid and prove that Chinese wording did not change by accident.
 - A test compares the translation files: every language has the same keys and placeholders as `zh-TW`.
-- A test fails when a component or helper holds Chinese text, except on the public pages and in the parts left for phase 3.
+- A test fails when a component or helper holds Chinese text, except on the public pages and for stored Chinese values.
 - The browser verification script runs in `zh-TW` after every frontend change, as the project requires. It does not cover business pages, so each phase 2 PR also records a manual check in both languages, including long English text in tables, buttons and dialogs.
 
 ## Out of Scope

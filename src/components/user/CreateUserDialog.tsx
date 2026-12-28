@@ -13,6 +13,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { getInvitationRedirectUrl, sendExistingUserInvitationEmail } from '@/hooks/useInvitations';
 import { MEMBER_ROLES, roleDescription, roleLabel, type MemberRole } from '@/lib/roles';
+import { apiErrorMessage } from '@/lib/api/client';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -33,7 +35,7 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
   const { t } = useTranslation(['user', 'terms', 'common']);
   const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<CreateUserForm>({ defaultValues: DEFAULT_VALUES });
   const queryClient = useQueryClient();
-  const { organizationId } = useCurrentOrganization();
+  const { organizationId, organization } = useCurrentOrganization();
 
   const selectedRole = watch('role');
 
@@ -69,7 +71,7 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
         } catch (emailError) {
           console.error('Error sending invitation email:', emailError);
           toast.warning(
-            t('invite.emailError', { message: (emailError as { message?: string }).message ?? t('unknownError') })
+            t('invite.emailError', { message: apiErrorMessage(emailError, t('unknownError')) })
           );
         }
         reset(DEFAULT_VALUES);
@@ -88,7 +90,9 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
             full_name: data.full_name,
             phone: data.phone,
             organization_id: organizationId,
-            role: data.role
+            role: data.role,
+            // System emails to someone without a Preferred Locale (docs/requirements/MULTI_LANGUAGE.md)
+            signup_locale: organization?.default_locale ?? DEFAULT_LOCALE,
           },
           // 使用者確認信箱後進入接受邀請頁面，接受後才成為組織成員
           emailRedirectTo: getInvitationRedirectUrl()
@@ -130,7 +134,7 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
       onOpenChange(false);
     } catch (error) {
       console.error('Error creating user:', error);
-      toast.error(t('invite.error', { message: (error as { message?: string }).message ?? t('unknownError') }));
+      toast.error(t('invite.error', { message: apiErrorMessage(error, t('unknownError')) }));
     }
   };
 

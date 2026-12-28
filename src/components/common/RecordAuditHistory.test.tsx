@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createFakeSupabase } from "@/test/fakeSupabase";
+import { applyLocale } from "@/i18n";
 import { RecordAuditHistoryButton } from "./RecordAuditHistoryButton";
 
 const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof createFakeSupabase> | null }));
@@ -125,6 +126,21 @@ describe("RecordAuditHistoryButton", () => {
     expect(within(added).getByText("王小明")).toBeInTheDocument();
     expect(within(added).getByText("12")).toBeInTheDocument();
     expect(within(added).queryByText("出貨重量")).not.toBeInTheDocument();
+  });
+
+  it("shows old entries in the interface language, with names as typed", async () => {
+    await applyLocale("en");
+    try {
+      renderButton();
+      await userEvent.setup().click(screen.getByRole("button", { name: "Edit history" }));
+      const entries = await within(await screen.findByRole("dialog")).findAllByRole("listitem");
+
+      expect(within(entries[0]).getByText("Deleted order item “棉布 - 白”")).toBeInTheDocument();
+      expect(within(entries[1]).getByText("Quantity")).toBeInTheDocument();
+      expect(within(entries[3]).getByText("Added order")).toBeInTheDocument();
+    } finally {
+      await applyLocale("zh-TW");
+    }
   });
 
   it("shows who created a document that predates the edit log", async () => {

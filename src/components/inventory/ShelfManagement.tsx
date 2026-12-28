@@ -11,6 +11,7 @@ import { CreateShelfDialog } from './CreateShelfDialog';
 import { ShelfDialog } from './ShelfDialog';
 import { PermissionGate } from '@/components/PermissionGate';
 import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
+import { apiErrorMessage } from '@/lib/api/client';
 
 export const ShelfManagement: React.FC = () => {
   const { t } = useTranslation(['shelf', 'terms', 'common']);
@@ -88,7 +89,7 @@ export const ShelfManagement: React.FC = () => {
         </CardHeader>
         <CardContent>
           {error ? (
-            <p className="text-red-600">{t('list.loadError', { message: (error as Error).message })}</p>
+            <p className="text-red-600">{t('list.loadError', { message: apiErrorMessage(error) })}</p>
           ) : (
             <EnhancedTable
               columns={columns}

@@ -59,7 +59,7 @@ Common to all:
 - Number fields accept digits only and are empty by default.
 - Document numbers are "letter + date + sequence number": orders B, purchase orders P, receipts I, shippings O ([API.md](./API.md) §2.5).
 - Every document and master record has an "Edit history" showing who changed what and when.
-- Actions blocked by a rule show the reason in Chinese (for example 「已有入庫紀錄，不能取消」, "already received, can't cancel").
+- Actions blocked by a rule show the reason in the interface language (for example 「已有入庫紀錄，不能取消」, "already received, can't cancel").
 
 ## 4. Dashboard (`/dashboard`)
 

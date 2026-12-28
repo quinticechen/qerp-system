@@ -12,6 +12,7 @@ import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { NumberInput } from '@/components/common/NumberInput';
 import { useFormat } from '@/hooks/useFormat';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface RollDialogProps {
   // Pass the row from the latest list data so the view shows saved changes
@@ -84,7 +85,7 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
           toast({ title: t('roll.updated'), description: roll.roll_number });
           setEditing(false);
         },
-        onError: (error: Error) => setSaveError(error.message),
+        onError: (error: Error) => setSaveError(apiErrorMessage(error)),
       },
     );
   };

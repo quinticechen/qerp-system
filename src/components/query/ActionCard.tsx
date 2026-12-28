@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,15 +9,6 @@ interface ActionCardProps {
   /** Called with the record's page after a confirmed write. */
   onOpenRecord?: (path: string) => void;
 }
-
-const STATUS_LABELS: Record<QueryActionStatus, string> = {
-  pending: '待確認',
-  executing: '處理中',
-  confirmed: '已完成',
-  cancelled: '已取消',
-  expired: '已過期',
-  failed: '失敗',
-};
 
 const STATUS_CLASSES: Record<QueryActionStatus, string> = {
   pending: 'bg-amber-100 text-amber-800 hover:bg-amber-100',
@@ -29,13 +21,14 @@ const STATUS_CLASSES: Record<QueryActionStatus, string> = {
 
 /** Confirmation card for a write the Query assistant drafted — nothing is saved until 確認. */
 export function ActionCard({ actionId, onOpenRecord }: ActionCardProps) {
+  const { t } = useTranslation('query');
   const { action, isLoading, confirm, cancel, isDeciding } = useQueryAction(actionId, onOpenRecord);
 
   if (isLoading || !action) {
     return (
       <div className="flex items-center gap-2 text-xs text-gray-400">
         <Loader2 size={12} className="animate-spin" />
-        載入操作內容…
+        {t('card.loading')}
       </div>
     );
   }
@@ -48,7 +41,7 @@ export function ActionCard({ actionId, onOpenRecord }: ActionCardProps) {
     <div className="space-y-3" data-testid="query-action-card">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-gray-800">{action.summary.title}</p>
-        <Badge className={STATUS_CLASSES[status]}>{STATUS_LABELS[status]}</Badge>
+        <Badge className={STATUS_CLASSES[status]}>{t(`card.status.${status}`)}</Badge>
       </div>
 
       <dl className="space-y-1.5 text-sm">
@@ -66,14 +59,14 @@ export function ActionCard({ actionId, onOpenRecord }: ActionCardProps) {
         <div className="flex gap-2 pt-1">
           <Button size="sm" onClick={confirm} disabled={isDeciding} className="bg-indigo-600 hover:bg-indigo-700">
             {isDeciding && <Loader2 size={14} className="mr-1 animate-spin" />}
-            確認
+            {t('card.confirm')}
           </Button>
           <Button size="sm" variant="outline" onClick={cancel} disabled={isDeciding}>
-            取消
+            {t('card.cancel')}
           </Button>
         </div>
       ) : (
-        status === 'expired' && <p className="text-xs text-gray-500">草稿已過期，如仍需要請重新提出要求。</p>
+        status === 'expired' && <p className="text-xs text-gray-500">{t('card.expiredHint')}</p>
       )}
     </div>
   );
