@@ -1,6 +1,6 @@
 # Legal and Compliance Basics
 
-> Status: built 2026-12-28 (branch `vps/legal-compliance`); going live waits for the open points in §4.
+> Status: done 2026-12-28 (branch `vps/legal-compliance`); open points in §4.
 > This lowers risk. It is not legal advice, and the texts have not been reviewed by a lawyer.
 
 The user asked for 20 points to be in place in QERP. This document records what was decided for each one and what is still open.
@@ -27,8 +27,8 @@ The user asked for 20 points to be in place in QERP. This document records what 
 
 ## 2. Decisions
 
-- **A production build fails while the company email or address is missing** (`vite-plugin-public-pages.ts`): policies that name no contact would be worse than none. Previews show 「（待補…）」 (to be added).
-- **An organization with a subscription that still renews can't be deleted** in the interface. Deleting is a soft delete that does not touch Stripe, so the customer would have kept being charged. Migration `20261228150000_block_deleting_subscribed_organization.sql` makes the database refuse it too (`55000`, `subscription_renews`), also when the owner updates the table directly.
+- **A production build fails while the company email is missing** (`vite-plugin-public-pages.ts`): policies that name no contact would be worse than none. Previews show 「（待補…）」 (to be added).
+- **An organization with a subscription that still renews can't be deleted** in the interface. Deleting is a soft delete that does not touch Stripe, so the customer would have kept being charged. Migration `20261228150000_block_deleting_subscribed_organization.sql` makes the database refuse it too (`55000`, `subscription_renews`), also when the owner updates the table directly (applied in the SQL Editor on 2026-12-28).
 - Adding anything optional (analytics, ads, chat widgets) first needs a real choice in the cookie notice, and the privacy and cookie policies updated.
 - Changing a policy: edit both `legal.json` files and `LEGAL_UPDATED`, the version people agree to.
 - The user confirmed (2026-12-28) QWIZ AI LLC as the operator, the public contact email and these terms, drafted by the AI from how the system works: refund in full within 7 days of the first purchase, no pro-rata refund afterwards, reply in 5 working days, data requests handled within 30 days, Taiwan law, liability capped at the fees of the last 12 months.
@@ -39,13 +39,12 @@ Supabase (database and sign-in, Mumbai), Google Cloud Run (AI server, Mumbai), V
 
 ## 4. Open points
 
-1. The company address: a production build fails without it.
+1. The company address is not shown (user decision, 2026-12-28). Consumer law may require a business address for online sales to consumers (Taiwan: Consumer Protection Act, Article 18); ask the lawyer.
 2. A lawyer reviews the texts.
 3. The manta ray icon was generated with Gemini (user, 2026-12-28). An AI-generated image may have no copyright protection, so others might copy it; a trademark search and registration would protect it better.
 4. Known vulnerabilities in packages: updated in a separate PR (branch `vps/update-packages`).
-5. The migration in §2 awaits the user (applied in the SQL Editor).
-6. Google sign-up records no `terms_version`; the consent is only enforced on screen.
-7. Uniform invoices (統一發票) are not covered.
+5. Google sign-up records no `terms_version`; the consent is only enforced on screen.
+6. Uniform invoices (統一發票) are not covered.
 
 ## 5. Verification
 

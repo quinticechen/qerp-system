@@ -5,7 +5,6 @@
 export const COMPANY = {
   legalName: 'QWIZ AI LLC',
   email: 'quinticechen@gmail.com',
-  address: '',
 };
 
 /** The version people agree to. Change it when the terms or the privacy policy change. */

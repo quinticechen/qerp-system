@@ -10,7 +10,7 @@ Signed-out visitors see the QERP Home page: the key result (time to process one 
 - 「登入」 (sign in) opens `/login`, where self sign-up still works.
 - Search and sharing: title 「QERP｜紡織業 ERP 與 AI 助理」, description, canonical URL on `https://qerp.qwizai.com`, Open Graph and Twitter cards with `public/og-image.png`, and JSON-LD (`SoftwareApplication`, `Organization`, `WebSite`, `FAQPage`). `sitemap.xml` lists the public pages and `/login`; `robots.txt` keeps crawlers out of the signed-in pages ([requirements/HOME_PAGE.md](./requirements/HOME_PAGE.md)).
 
-- Policies: privacy, terms, refund and cookies (`/privacy`, `/terms`, `/refund`, `/cookies`, English under `/en`), linked from the footer, sign-in and checkout. The footer shows the company's name, address and email. First-time visitors see a cookie notice. The trial form and sign-up need consent to the policies ([requirements/LEGAL_COMPLIANCE.md](./requirements/LEGAL_COMPLIANCE.md)).
+- Policies: privacy, terms, refund and cookies (`/privacy`, `/terms`, `/refund`, `/cookies`, English under `/en`), linked from the footer, sign-in and checkout. The footer shows the company's name and email. First-time visitors see a cookie notice. The trial form and sign-up need consent to the policies ([requirements/LEGAL_COMPLIANCE.md](./requirements/LEGAL_COMPLIANCE.md)).
 
 ## 0.1 Pricing and subscriptions (`/pricing`, English `/en/pricing`)
 

@@ -2,13 +2,11 @@
   "updated": "最後更新：{{date}}",
   "label": "法律資訊",
   "missing": {
-    "email": "（待補：聯絡 Email）",
-    "address": "（待補：公司地址）"
+    "email": "（待補：聯絡 Email）"
   },
   "company": {
     "title": "公司資訊",
     "name": "公司名稱",
-    "address": "地址",
     "email": "聯絡 Email"
   },
   "nav": {

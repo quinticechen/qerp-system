@@ -2,13 +2,11 @@
   "updated": "Last updated: {{date}}",
   "label": "Legal",
   "missing": {
-    "email": "(to be added: contact email)",
-    "address": "(to be added: company address)"
+    "email": "(to be added: contact email)"
   },
   "company": {
     "title": "Company information",
     "name": "Company",
-    "address": "Address",
     "email": "Contact email"
   },
   "nav": {

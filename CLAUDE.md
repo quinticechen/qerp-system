@@ -148,7 +148,7 @@ Every signed-in page is available in `zh-TW` and `en` (`docs/requirements/MULTI_
 Decisions and open points: `docs/requirements/LEGAL_COMPLIANCE.md`.
 
 - Policy texts are in `legal.json` (every language). When one changes, change `LEGAL_UPDATED` in `src/lib/companyInfo.ts` too: it is the version people agree to.
-- A production build fails while `COMPANY` in `companyInfo.ts` lacks the email or address. Never fill them in with a guess.
+- A production build fails while `COMPANY` in `companyInfo.ts` lacks the email. The company address is left out on purpose (user decision).
 - New personal data, a new service that receives it, or anything stored in the browser goes into the privacy and cookie policies in the same change. Analytics, ads and other optional storage first need a real accept / refuse choice in `CookieNotice`.
 - Consent boxes are required and never pre-ticked. Every control has a name (`Label` or `aria-label`) and works from the keyboard.
 
