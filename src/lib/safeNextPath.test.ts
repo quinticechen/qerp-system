@@ -6,6 +6,8 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/checkout?plan=pro&period=year')).toBe('/checkout?plan=pro&period=year');
     expect(safeNextPath('//evil.example')).toBeNull();
     expect(safeNextPath('/\\evil.example')).toBeNull();
+    expect(safeNextPath('/\t/evil.example')).toBeNull();
+    expect(safeNextPath('/\n/evil.example')).toBeNull();
     expect(safeNextPath('https://evil.example')).toBeNull();
     expect(safeNextPath(null)).toBeNull();
   });
