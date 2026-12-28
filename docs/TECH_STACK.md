@@ -36,7 +36,7 @@
 | Routing | React Router 6 |
 | Server state | TanStack Query (React Query) |
 | Forms and validation | react-hook-form, zod |
-| Languages | i18next, react-i18next; texts in `src/i18n/resources/` (`zh-TW` bundled, others loaded on demand). `LocaleProvider` picks the language: the user's `preferred_locale` (Auth user metadata), then the organization's `default_locale`, then `zh-TW`. Off in production until every page is translated |
+| Languages | i18next, react-i18next; texts in `src/i18n/resources/` (`zh-TW` bundled, others loaded on demand). `LocaleProvider` picks the language: the user's `preferred_locale` (Auth user metadata), then the organization's `default_locale`, then `zh-TW` |
 | Data access | `@supabase/supabase-js`; business writes are wrapped in `src/lib/api/*.ts` |
 | Tests | Vitest, Testing Library (jsdom); `scripts/verify-query-ui.py` (Playwright) checks the AI query screen |
 | Package manager | Bun |

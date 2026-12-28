@@ -15,7 +15,7 @@
     "purchase_orders": "purchase order",
     "purchase_order_items": "purchase order item",
     "purchase_order_relations": "related order of purchase order",
-    "inventories": "receipt",
+    "inventories": "receiving record",
     "inventory_rolls": "roll",
     "shippings": "shipment",
     "shipping_items": "shipped roll",

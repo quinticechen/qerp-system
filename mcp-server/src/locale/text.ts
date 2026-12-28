@@ -110,7 +110,7 @@ const TITLES = templates([
   ["建立訂單", "Create order"], ["建立採購單", "Create purchase order"], ["建立出貨單", "Create shipment"], ["入庫", "Receive goods"],
   ["新增顏色到「{{name}}」", "Add a color to “{{name}}”"],
   ["修改訂單 {{number}}", "Edit order {{number}}"], ["修改採購單 {{number}}", "Edit purchase order {{number}}"],
-  ["修改出貨單 {{number}}", "Edit shipment {{number}}"], ["修改進貨單 {{number}}", "Edit receipt {{number}}"], ["修改布卷 {{number}}", "Edit roll {{number}}"],
+  ["修改出貨單 {{number}}", "Edit shipment {{number}}"], ["修改進貨單 {{number}}", "Edit receiving record {{number}}"], ["修改布卷 {{number}}", "Edit roll {{number}}"],
   ["取消訂單 {{number}}", "Cancel order {{number}}"], ["取消採購單 {{number}}", "Cancel purchase order {{number}}"], ["取消出貨單 {{number}}", "Cancel shipment {{number}}"],
   ...Object.entries(RECORDS).flatMap(([zh, en]): [string, string][] => [
     [`修改${zh}「{{name}}」`, `Edit ${en} “{{name}}”`],
@@ -159,7 +159,7 @@ const FIELDS: Record<string, [label: string, value: ValueText]> = {
   名稱: ["Name", asTyped], 聯絡人: ["Contact person", asTyped], 手機: ["Mobile", asTyped], 市話: ["Landline", asTyped],
   傳真: ["Fax", asTyped], 電子郵件: ["Email", asTyped], 地址: ["Address", asTyped], 備註: ["Note", asTyped],
   客戶: ["Customer", asTyped], 工廠: ["Factory", asTyped], 指定工廠: ["Factories", asTyped], 訂單: ["Order", asTyped],
-  採購單: ["Purchase order", asTyped], 進貨單: ["Receipt", asTyped], 關聯訂單: ["Related orders", asTyped], 取消原因: ["Reason", asTyped],
+  採購單: ["Purchase order", asTyped], 進貨單: ["Receiving record", asTyped], 關聯訂單: ["Related orders", asTyped], 取消原因: ["Reason", asTyped],
   產品名稱: ["Product name", asTyped], 類別: ["Category", lookup(CATEGORIES)], 單位: ["Unit", asTyped], 色號: ["Color code", asTyped], 色值: ["Color value", asTyped],
   顏色: ["Color", colorLine], 安全庫存: ["Safety stock", weight], 貨架名稱: ["Shelf name", asTyped], 位置: ["Location", asTyped],
   狀態: ["Status", lookup(STATUSES)], 訂單狀態: ["Order status", lookup(STATUSES)], 付款狀態: ["Payment status", lookup(STATUSES)], 出貨狀態: ["Shipping status", lookup(STATUSES)],

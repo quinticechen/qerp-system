@@ -3,7 +3,6 @@ import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { useAuth } from '@/hooks/useAuth';
-import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { applyLocale } from '.';
 import { readDeviceLocale, saveDeviceLocale } from './deviceLocale';
 import { resolveLocale, toLocale } from './locales';
@@ -20,7 +19,6 @@ export const LocaleProvider = ({ children }: { children: React.ReactNode }) => {
   const target = waiting
     ? null
     : resolveLocale({
-        enabled: MULTI_LANGUAGE_ENABLED,
         signedIn: !!user,
         preferredLocale,
         organizationLocale: currentOrganization?.default_locale,
@@ -31,9 +29,7 @@ export const LocaleProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!target) return;
     applyLocale(target)
-      .then(() => {
-        if (MULTI_LANGUAGE_ENABLED) saveDeviceLocale(target);
-      })
+      .then(() => saveDeviceLocale(target))
       // The texts could not be downloaded: stay in the current language
       .catch((error: unknown) => console.error('Error loading language:', error));
   }, [target]);

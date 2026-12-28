@@ -21,8 +21,6 @@ export const matchBrowserLocale = (languages: readonly string[]): Locale | null 
 };
 
 export interface LocaleSources {
-  // False until the whole product is translated: everyone gets the default language
-  enabled: boolean;
   signedIn: boolean;
   preferredLocale: unknown;
   // Of the current organization; null or undefined when there is none
@@ -34,7 +32,6 @@ export interface LocaleSources {
 
 /** The Interface Locale: Preferred Locale, then Default Locale, then what the device tells us. */
 export const resolveLocale = (sources: LocaleSources): Locale => {
-  if (!sources.enabled) return DEFAULT_LOCALE;
   if (sources.signedIn) {
     const chosen = toLocale(sources.preferredLocale) ?? toLocale(sources.organizationLocale);
     if (chosen) return chosen;

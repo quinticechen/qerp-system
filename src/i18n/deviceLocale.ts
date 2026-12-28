@@ -1,4 +1,3 @@
-import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { resolveLocale, type Locale } from './locales';
 
 // The last Interface Locale on this device: used before sign-in and while settings load, never instead of them
@@ -22,7 +21,6 @@ export const saveDeviceLocale = (locale: Locale): void => {
 
 export const initialLocale = (): Locale =>
   resolveLocale({
-    enabled: MULTI_LANGUAGE_ENABLED,
     signedIn: false,
     preferredLocale: null,
     organizationLocale: null,

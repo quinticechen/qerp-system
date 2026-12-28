@@ -62,7 +62,7 @@
     "organization": "組織",
     "planSummary": "{{plan}}（{{members}} 位成員・Query 每月 {{messages}} 則）",
     "amount": "金額（含稅）",
-    "hint": "要為其他組織訂閱，請先在 ERP 右上角切換組織。訂閱會自動續訂，可隨時在「組織設定」取消。",
+    "hint": "要為其他組織訂閱，請先在 ERP 左側選單上方切換組織。訂閱會自動續訂，可隨時在「組織設定」取消。",
     "pay": "前往付款",
     "noPermission": "只有組織的擁有者或管理員可以訂閱方案。",
     "stripeNote": "由 Stripe 安全處理付款，QERP 不會取得您的卡號",

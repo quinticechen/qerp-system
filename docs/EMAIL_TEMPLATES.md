@@ -1,6 +1,6 @@
 # System Email Templates
 
-> Status: **drafts, not yet in the dashboard**, and no email has been sent with them. Compare each with the current template before replacing it.
+> Status: in the Supabase dashboard since 2026-12-28 (pasted by the user). Change a template here and in the dashboard together.
 
 Supabase Auth sends QERP's emails. The templates are kept in the Supabase dashboard (Authentication → Emails); this file is the reviewed copy. They are Go HTML templates, and `.Data` is the recipient's user metadata ([Supabase documentation](https://supabase.com/docs/guides/auth/auth-email-templates)).
 
