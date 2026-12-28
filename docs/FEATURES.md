@@ -4,7 +4,7 @@
 
 ## 0. Public Home page (`/`, English `/en`)
 
-Signed-out visitors see the QERP Home page: the key result (time to process one order), the problem it solves, the order-to-shipping flow, a sample Query conversation, features, the four roles and an FAQ. The address decides the language, and a switch in the header opens the same page in the other one. Animations are short and are off when the device asks for reduced motion. Signed-in members still go straight to `/dashboard` (or `/create-organization`).
+Signed-out visitors see the QERP Home page: the key result (time to process one order), the problem it solves, the order-to-shipping flow, a sample Query conversation, features, the four roles and an FAQ. The address decides the language, and a switch in the header opens the same page in the other one. Animations are short and are off when the device asks for reduced motion. The logo on the public, checkout and sign-in pages is the browser tab icon (`public/favicon.ico`, shown by `BrandIcon`). Signed-in members still go straight to `/dashboard` (or `/create-organization`).
 
 - 「免費試用」 (free trial, in the header, the hero and the closing section) goes to the pricing page (below). Its free plan opens a form: name, phone and company name are required; email, company size and note are optional. After 「建立」 (create), the form is replaced by 「我們會盡快致電給您，並為您開通 QERP 帳號。感謝您的耐心等候！」 (we'll call you and open your account as soon as possible; thanks for waiting). The request is saved to `trial_requests` for the team to follow up; it doesn't create an account. Repeat requests from the same phone within 10 minutes show 「申請太頻繁，請稍後再試」 (too many requests, try again later).
 - 「登入」 (sign in) opens `/login`, where self sign-up still works.
