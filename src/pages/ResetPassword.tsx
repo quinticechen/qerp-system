@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AlertCircle, KeyRound } from 'lucide-react';
@@ -22,6 +23,7 @@ const hasLinkError = (): boolean => {
 };
 
 const ResetPassword = () => {
+  const { t } = useTranslation(['auth', 'common']);
   const { session, loading } = useAuth();
   const navigate = useNavigate();
   const [newPassword, setNewPassword] = useState('');
@@ -40,7 +42,7 @@ const ResetPassword = () => {
     setIsSaving(true);
     try {
       await updatePassword(newPassword);
-      toast.success('密碼已重設，歡迎回來');
+      toast.success(t('reset.success'));
       navigate('/dashboard', { replace: true });
     } catch (error) {
       console.error('Password reset error:', error);
@@ -52,7 +54,7 @@ const ResetPassword = () => {
 
   const renderContent = () => {
     if (loading) {
-      return <p className="text-center text-slate-600">驗證連結中...</p>;
+      return <p className="text-center text-slate-600">{t('reset.verifying')}</p>;
     }
 
     if (linkError || !session) {
@@ -61,11 +63,11 @@ const ResetPassword = () => {
           <Alert className="border-amber-200 bg-amber-50">
             <AlertCircle className="h-4 w-4 text-amber-600" />
             <AlertDescription className="text-amber-800">
-              重設密碼連結無效或已過期，請回到登入頁重新申請。
+              {t('reset.invalidLink')}
             </AlertDescription>
           </Alert>
           <Button className="w-full" onClick={() => navigate('/login', { replace: true })}>
-            返回登入頁
+            {t('reset.backToLogin')}
           </Button>
         </div>
       );
@@ -74,15 +76,20 @@ const ResetPassword = () => {
     return (
       <form onSubmit={handleSubmit} className="space-y-4">
         <p className="text-sm text-slate-600">
-          帳號：<span className="font-semibold">{session.user.email}</span>
+          <Trans
+            t={t}
+            i18nKey="reset.account"
+            values={{ email: session.user.email }}
+            components={{ strong: <span className="font-semibold" /> }}
+          />
         </p>
         <div className="space-y-2">
-          <Label htmlFor="reset-new-password">新密碼</Label>
+          <Label htmlFor="reset-new-password">{t('fields.newPassword')}</Label>
           <Input
             id="reset-new-password"
             type="password"
             autoComplete="new-password"
-            placeholder={`至少 ${MIN_PASSWORD_LENGTH} 個字元`}
+            placeholder={t('fields.minLength', { min: MIN_PASSWORD_LENGTH })}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             minLength={MIN_PASSWORD_LENGTH}
@@ -91,7 +98,7 @@ const ResetPassword = () => {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="reset-confirm-password">確認新密碼</Label>
+          <Label htmlFor="reset-confirm-password">{t('fields.confirmNewPassword')}</Label>
           <Input
             id="reset-confirm-password"
             type="password"
@@ -103,7 +110,7 @@ const ResetPassword = () => {
           />
         </div>
         <Button type="submit" className="w-full" disabled={isSaving}>
-          {isSaving ? '更新中...' : '設定新密碼'}
+          {isSaving ? t('common:actions.updating') : t('reset.submit')}
         </Button>
       </form>
     );
@@ -115,9 +122,9 @@ const ResetPassword = () => {
         <CardHeader className="text-center space-y-2">
           <CardTitle className="flex items-center justify-center gap-3 text-2xl font-bold text-slate-800">
             <KeyRound className="h-6 w-6 text-blue-600" />
-            重設密碼
+            {t('reset.title')}
           </CardTitle>
-          <CardDescription>請為您的帳號設定新的登入密碼</CardDescription>
+          <CardDescription>{t('reset.description')}</CardDescription>
         </CardHeader>
         <CardContent>{renderContent()}</CardContent>
       </Card>

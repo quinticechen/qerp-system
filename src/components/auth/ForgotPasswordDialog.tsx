@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ interface ForgotPasswordDialogProps {
 }
 
 const ForgotPasswordDialog = ({ open, onOpenChange, defaultEmail = '' }: ForgotPasswordDialogProps) => {
+  const { t } = useTranslation(['auth', 'common']);
   const [email, setEmail] = useState(defaultEmail);
   const [isSending, setIsSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -41,7 +43,7 @@ const ForgotPasswordDialog = ({ open, onOpenChange, defaultEmail = '' }: ForgotP
     e.preventDefault();
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      toast.error('請輸入電子郵件');
+      toast.error(t('forgot.missingEmail'));
       return;
     }
 
@@ -49,7 +51,7 @@ const ForgotPasswordDialog = ({ open, onOpenChange, defaultEmail = '' }: ForgotP
     try {
       await sendPasswordResetEmail(trimmedEmail);
       setSent(true);
-      toast.success('重設密碼信已寄出，請檢查您的收件箱');
+      toast.success(t('forgot.sentToast'));
     } catch (error) {
       console.error('Password reset email error:', error);
       toast.error(getPasswordErrorMessage(error));
@@ -62,30 +64,34 @@ const ForgotPasswordDialog = ({ open, onOpenChange, defaultEmail = '' }: ForgotP
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>重設密碼</DialogTitle>
+          <DialogTitle>{t('forgot.title')}</DialogTitle>
           <DialogDescription>
-            輸入您註冊時使用的電子郵件，我們會寄送重設密碼連結給您。
+            {t('forgot.description')}
           </DialogDescription>
         </DialogHeader>
 
         {sent ? (
           <div className="space-y-4">
             <p className="text-sm text-slate-600">
-              若 <span className="font-semibold">{email.trim()}</span> 已註冊，您將在幾分鐘內收到重設密碼信。
-              請點擊信中連結設定新密碼（也請檢查垃圾郵件匣）。
+              <Trans
+                t={t}
+                i18nKey="forgot.sent"
+                values={{ email: email.trim() }}
+                components={{ strong: <span className="font-semibold" /> }}
+              />
             </p>
             <DialogFooter>
-              <Button onClick={() => handleOpenChange(false)}>關閉</Button>
+              <Button onClick={() => handleOpenChange(false)}>{t('common:actions.close')}</Button>
             </DialogFooter>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="reset-email">電子郵件</Label>
+              <Label htmlFor="reset-email">{t('fields.email')}</Label>
               <Input
                 id="reset-email"
                 type="email"
-                placeholder="請輸入您的電子郵件"
+                placeholder={t('fields.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -94,11 +100,11 @@ const ForgotPasswordDialog = ({ open, onOpenChange, defaultEmail = '' }: ForgotP
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-                取消
+                {t('common:actions.cancel')}
               </Button>
               <Button type="submit" disabled={isSending}>
                 <Mail className="mr-2 h-4 w-4" />
-                {isSending ? '寄送中...' : '寄送重設連結'}
+                {isSending ? t('forgot.submitting') : t('forgot.submit')}
               </Button>
             </DialogFooter>
           </form>

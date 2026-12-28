@@ -47,6 +47,7 @@ const PricingPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 text-left text-slate-900">
       <SEO
+        locale="zh-TW"
         title="方案與價格"
         description="QERP 紡織業 ERP 方案與價格：免費方案專人開通；標準、專業方案可月繳、年繳或兩年繳，付款後立即開通。"
         keywords="紡織業 ERP 價格, ERP 訂閱, 布行管理系統 價格, QERP 方案"

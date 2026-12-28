@@ -5,6 +5,7 @@ import {
   PURCHASE_STATUS_LABELS,
   SHIPPING_STATUS_LABELS,
 } from './statusLabels';
+import { LOCALE_NAMES } from '@/i18n/locales';
 
 // Display labels for record_audit_logs entries
 
@@ -85,6 +86,7 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   tax_id: '統一編號',
   bank_account: '銀行帳號',
   logo_path: '組織標誌',
+  default_locale: '預設語言',
   location: '位置',
   // People, roles and permissions
   full_name: '姓名',
@@ -117,6 +119,7 @@ export const AUDIT_VALUE_LABELS: Record<string, Record<string, string>> = {
   'shippings.status': SHIPPING_STATUS_LABELS,
   'products_new.status': { Available: '可用', Unavailable: '停用' },
   'inventory_rolls.quality': QUALITY_LABELS,
+  'organizations.default_locale': LOCALE_NAMES,
 };
 
 // Bookkeeping columns left out when showing the contents of an added or removed row

@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { usePermissions, Permission } from '@/hooks/usePermissions';
 
 interface PermissionGuardProps {
@@ -13,10 +14,11 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({
   children,
   fallback = null,
 }) => {
+  const { t } = useTranslation();
   const { hasPermission, loading } = usePermissions();
 
   if (loading) {
-    return <div className="text-center py-4 text-gray-500">載入中...</div>;
+    return <div className="text-center py-4 text-gray-500">{t('loading')}</div>;
   }
 
   if (!hasPermission(permission)) {
@@ -24,8 +26,8 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({
       <>{fallback}</>
     ) : (
       <div className="text-center py-8">
-        <h3 className="text-lg font-semibold text-gray-700 mb-2">權限不足</h3>
-        <p className="text-gray-500">您沒有權限存取此功能</p>
+        <h3 className="text-lg font-semibold text-gray-700 mb-2">{t('permissionDenied.title')}</h3>
+        <p className="text-gray-500">{t('permissionDenied.description')}</p>
       </div>
     );
   }

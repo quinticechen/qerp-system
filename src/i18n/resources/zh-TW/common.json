@@ -1,0 +1,110 @@
+{
+  "loading": "載入中...",
+  "actions": {
+    "edit": "編輯",
+    "cancel": "取消",
+    "close": "關閉",
+    "create": "建立",
+    "creating": "建立中...",
+    "update": "更新",
+    "updating": "更新中...",
+    "submitting": "{{label}}中...",
+    "activate": "啟用{{subject}}",
+    "deactivate": "停用{{subject}}"
+  },
+  "header": {
+    "title": "生產管理系統",
+    "userMenu": "使用者選單",
+    "signedInAs": "登入帳號",
+    "personalSettings": "個人設定",
+    "signOut": "登出"
+  },
+  "nav": {
+    "title": "管理系統",
+    "group": "主要功能",
+    "dashboard": "儀表板",
+    "product": "產品管理",
+    "order": "訂單管理",
+    "purchase": "採購管理",
+    "shelf": "貨架管理",
+    "inventory": "庫存管理",
+    "shipping": "出貨管理",
+    "factory": "工廠管理",
+    "customer": "客戶管理",
+    "user": "用戶管理",
+    "permission": "權限管理",
+    "system": "組織設定"
+  },
+  "organizationSwitcher": {
+    "title": "切換組織",
+    "hint": "選擇要工作的組織",
+    "current": "目前",
+    "owner": "擁有者",
+    "create": "新增組織"
+  },
+  "organizationGuard": {
+    "loading": "載入組織資料中...",
+    "preparing": "設定組織環境中..."
+  },
+  "permissionDenied": {
+    "title": "權限不足",
+    "description": "您沒有權限存取此功能"
+  },
+  "notFound": {
+    "title": "頁面不存在",
+    "message": "抱歉，您要尋找的頁面無法找到",
+    "home": "返回首頁",
+    "seoDescription": "抱歉，您要尋找的頁面不存在。請檢查網址或返回首頁繼續瀏覽我們的紡織業 ERP 系統。",
+    "seoKeywords": "404錯誤, 頁面不存在, 紡織業ERP"
+  },
+  "table": {
+    "search": "搜尋...",
+    "empty": "暫無資料",
+    "all": "所有{{column}}",
+    "loadMore": "載入更多",
+    "previousPage": "上一頁",
+    "nextPage": "下一頁",
+    "morePages": "更多頁面"
+  },
+  "combobox": {
+    "placeholder": "選擇選項...",
+    "search": "搜尋...",
+    "empty": "未找到選項"
+  },
+  "cancelRecord": {
+    "title": "{{action}} {{subject}}？",
+    "reason": "取消原因",
+    "optional": "選填",
+    "back": "返回",
+    "confirm": "確認取消",
+    "pending": "取消中..."
+  },
+  "history": {
+    "title": "編輯紀錄",
+    "description": "此資料與相關項目的新增、修改、刪除紀錄",
+    "loadError": "無法載入編輯紀錄",
+    "empty": "尚無編輯紀錄",
+    "system": "系統",
+    "recordId": "記錄 ID：{{id}}",
+    "copied": "已複製記錄 ID",
+    "copyError": "無法複製記錄 ID"
+  },
+  "productLines": {
+    "product": "產品",
+    "rolls": "卷數",
+    "unitPrice": "單價",
+    "subtotal": "小計",
+    "total": "{{label}}：${{amount}}",
+    "empty": "沒有產品",
+    "selectProduct": "選擇產品",
+    "add": "新增產品",
+    "cell": "第 {{position}} 項{{field}}",
+    "remove": "刪除第 {{position}} 項",
+    "locked": "{{reasons}}，不可刪除",
+    "reasonSeparator": "、"
+  },
+  "unfinished": {
+    "label": "尚未實作",
+    "description": "尚未實作的功能"
+  }
+}

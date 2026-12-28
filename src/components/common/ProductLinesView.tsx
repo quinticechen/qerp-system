@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/useFormat';
 
 export interface ProductLineView {
   key: string;
@@ -21,6 +23,8 @@ interface ProductLinesViewProps {
 
 // The read-only counterpart of ProductLineItemsEditor, for the view mode of orders and purchase orders
 export const ProductLinesView = ({ lines, quantityLabel, totalLabel, showRolls = false }: ProductLinesViewProps) => {
+  const { t } = useTranslation();
+  const { formatNumber } = useFormat();
   const total = lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
 
   return (
@@ -28,18 +32,18 @@ export const ProductLinesView = ({ lines, quantityLabel, totalLabel, showRolls =
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[40%]">產品</TableHead>
+            <TableHead className="w-[40%]">{t('productLines.product')}</TableHead>
             <TableHead className="text-right">{quantityLabel}</TableHead>
-            {showRolls && <TableHead className="text-right">卷數</TableHead>}
-            <TableHead className="text-right">單價</TableHead>
-            <TableHead className="text-right">小計</TableHead>
+            {showRolls && <TableHead className="text-right">{t('productLines.rolls')}</TableHead>}
+            <TableHead className="text-right">{t('productLines.unitPrice')}</TableHead>
+            <TableHead className="text-right">{t('productLines.subtotal')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {lines.length === 0 ? (
             <TableRow>
               <TableCell colSpan={showRolls ? 5 : 4} className="text-center text-gray-500">
-                沒有產品
+                {t('productLines.empty')}
               </TableCell>
             </TableRow>
           ) : (
@@ -57,17 +61,17 @@ export const ProductLinesView = ({ lines, quantityLabel, totalLabel, showRolls =
                     </div>
                   )}
                 </TableCell>
-                <TableCell className="text-right text-gray-900">{line.quantity.toLocaleString()}</TableCell>
+                <TableCell className="text-right text-gray-900">{formatNumber(line.quantity)}</TableCell>
                 {showRolls && <TableCell className="text-right text-gray-900">{line.rolls ?? '-'}</TableCell>}
-                <TableCell className="text-right text-gray-900">${line.unitPrice.toLocaleString()}</TableCell>
-                <TableCell className="text-right text-gray-900">${(line.quantity * line.unitPrice).toLocaleString()}</TableCell>
+                <TableCell className="text-right text-gray-900">${formatNumber(line.unitPrice)}</TableCell>
+                <TableCell className="text-right text-gray-900">${formatNumber(line.quantity * line.unitPrice)}</TableCell>
               </TableRow>
             ))
           )}
         </TableBody>
       </Table>
       <div className="text-right text-sm font-medium text-gray-900">
-        {totalLabel}：${total.toLocaleString()}
+        {t('productLines.total', { label: totalLabel, amount: formatNumber(total) })}
       </div>
     </div>
   );

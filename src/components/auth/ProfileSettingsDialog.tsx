@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { useAuth } from '@/hooks/useAuth';
 import {
   MIN_PASSWORD_LENGTH,
@@ -22,6 +24,7 @@ import {
   validateNewPassword,
   verifyCurrentPassword,
 } from '@/lib/authService';
+import { PreferredLocaleField } from './PreferredLocaleField';
 
 interface ProfileSettingsDialogProps {
   open: boolean;
@@ -29,6 +32,7 @@ interface ProfileSettingsDialogProps {
 }
 
 const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProps) => {
+  const { t } = useTranslation(['settings', 'auth', 'common']);
   const { user } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -54,7 +58,7 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
     if (!user?.email) return;
 
     if (requiresCurrentPassword && !currentPassword) {
-      toast.error('請輸入目前密碼');
+      toast.error(t('profile.missingCurrentPassword'));
       return;
     }
     const validationError = validateNewPassword(newPassword, confirmPassword);
@@ -68,12 +72,12 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
       if (requiresCurrentPassword) {
         const isValid = await verifyCurrentPassword(user.email, currentPassword);
         if (!isValid) {
-          toast.error('目前密碼不正確');
+          toast.error(t('profile.wrongCurrentPassword'));
           return;
         }
       }
       await updatePassword(newPassword);
-      toast.success('密碼已更新');
+      toast.success(t('profile.passwordUpdated'));
       handleOpenChange(false);
     } catch (error) {
       console.error('Password update error:', error);
@@ -87,39 +91,41 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>個人設定</DialogTitle>
-          <DialogDescription>檢視帳號資訊並變更登入密碼。</DialogDescription>
+          <DialogTitle>{t('profile.title')}</DialogTitle>
+          <DialogDescription>{t('profile.description')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1 text-sm">
           <p>
-            <span className="text-muted-foreground">電子郵件：</span>
+            <span className="text-muted-foreground">{t('profile.email')}</span>
             {user?.email}
           </p>
           {fullName && (
             <p>
-              <span className="text-muted-foreground">姓名：</span>
+              <span className="text-muted-foreground">{t('profile.fullName')}</span>
               {fullName}
             </p>
           )}
         </div>
+
+        {MULTI_LANGUAGE_ENABLED && user && <PreferredLocaleField user={user} />}
 
         <Separator />
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <KeyRound className="h-4 w-4" />
-            {requiresCurrentPassword ? '變更密碼' : '設定密碼'}
+            {requiresCurrentPassword ? t('profile.changePassword') : t('profile.setPassword')}
           </h3>
           {!requiresCurrentPassword && (
             <p className="text-xs text-muted-foreground">
-              您目前使用第三方帳號登入，設定密碼後也可以使用電子郵件與密碼登入。
+              {t('profile.thirdPartyHint')}
             </p>
           )}
 
           {requiresCurrentPassword && (
             <div className="space-y-2">
-              <Label htmlFor="current-password">目前密碼</Label>
+              <Label htmlFor="current-password">{t('profile.currentPassword')}</Label>
               <Input
                 id="current-password"
                 type="password"
@@ -131,12 +137,12 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="new-password">新密碼</Label>
+            <Label htmlFor="new-password">{t('auth:fields.newPassword')}</Label>
             <Input
               id="new-password"
               type="password"
               autoComplete="new-password"
-              placeholder={`至少 ${MIN_PASSWORD_LENGTH} 個字元`}
+              placeholder={t('auth:fields.minLength', { min: MIN_PASSWORD_LENGTH })}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               minLength={MIN_PASSWORD_LENGTH}
@@ -144,7 +150,7 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm-new-password">確認新密碼</Label>
+            <Label htmlFor="confirm-new-password">{t('auth:fields.confirmNewPassword')}</Label>
             <Input
               id="confirm-new-password"
               type="password"
@@ -158,10 +164,10 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-              取消
+              {t('common:actions.cancel')}
             </Button>
             <Button type="submit" disabled={isSaving}>
-              {isSaving ? '更新中...' : '更新密碼'}
+              {isSaving ? t('common:actions.updating') : t('profile.submitPassword')}
             </Button>
           </DialogFooter>
         </form>

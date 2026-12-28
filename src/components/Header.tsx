@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import {
@@ -16,6 +17,7 @@ import { OrganizationSwitcher } from './organization/OrganizationSwitcher';
 import ProfileSettingsDialog from './auth/ProfileSettingsDialog';
 
 const Header = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -33,7 +35,7 @@ const Header = () => {
     <header className="bg-white border-b border-gray-200 px-6 py-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <h1 className="text-xl font-semibold text-gray-900">生產管理系統</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{t('header.title')}</h1>
         </div>
         
         <div className="flex items-center space-x-4">
@@ -43,7 +45,7 @@ const Header = () => {
           {/* 使用者選單 */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+              <Button variant="ghost" className="relative h-8 w-8 rounded-full" aria-label={t('header.userMenu')}>
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-blue-600 text-white">
                     {user?.email ? getInitials(user.email) : 'U'}
@@ -55,13 +57,13 @@ const Header = () => {
               <div className="flex flex-col space-y-1 p-2">
                 <p className="text-sm font-medium leading-none">{user?.email}</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  登入帳號
+                  {t('header.signedInAs')}
                 </p>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="cursor-pointer" onSelect={() => setProfileOpen(true)}>
                 <User className="mr-2 h-4 w-4" />
-                <span>個人設定</span>
+                <span>{t('header.personalSettings')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem 
@@ -69,7 +71,7 @@ const Header = () => {
                 onClick={handleLogout}
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>登出</span>
+                <span>{t('header.signOut')}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

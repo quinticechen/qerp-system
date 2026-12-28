@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "title": "Personal settings",
+    "description": "View your account, choose your language and change your password.",
+    "email": "Email: ",
+    "fullName": "Full name: ",
+    "changePassword": "Change password",
+    "setPassword": "Set a password",
+    "thirdPartyHint": "You sign in with a third-party account. Set a password to also sign in with email and password.",
+    "currentPassword": "Current password",
+    "submitPassword": "Update password",
+    "missingCurrentPassword": "Enter your current password",
+    "wrongCurrentPassword": "The current password is incorrect",
+    "passwordUpdated": "Password updated"
+  },
+  "preferredLocale": {
+    "label": "Language",
+    "followOrganization": "Organization default ({{language}})",
+    "followWithoutOrganization": "Organization default",
+    "hint": "Changes only what you see, as soon as you choose.",
+    "saveError": "Could not save your language. Try again later"
+  },
+  "defaultLocale": {
+    "label": "Default language",
+    "hint": "Used for members who have not chosen a language themselves"
+  }
+}

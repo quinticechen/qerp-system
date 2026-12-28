@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Json } from '@/integrations/supabase/types';
 import { REFERENCE_FIELDS, RecordAuditEntry, RecordCreation, useRecordAuditLogs } from '@/hooks/useRecordAuditLogs';
 import {
@@ -9,6 +10,7 @@ import {
   AUDIT_VALUE_LABELS,
   formatAuditValue,
 } from '@/lib/auditLabels';
+import { useFormat } from '@/hooks/useFormat';
 import { ROLE_LABELS } from '@/lib/roles';
 import { RecordIdButton } from './RecordIdButton';
 
@@ -73,11 +75,13 @@ const entryFields = (entry: RecordAuditEntry, names: Names) => {
 };
 
 export const RecordAuditHistory = ({ recordId, creation }: RecordAuditHistoryProps) => {
+  const { t } = useTranslation();
+  const { formatDateTime } = useFormat();
   const { data, isLoading, error } = useRecordAuditLogs(recordId, creation);
 
-  if (isLoading) return <div className="py-4 text-center text-gray-500">載入中...</div>;
-  if (error) return <div className="py-4 text-center text-red-600">無法載入編輯紀錄</div>;
-  if (!data || data.entries.length === 0) return <div className="py-4 text-center text-gray-500">尚無編輯紀錄</div>;
+  if (isLoading) return <div className="py-4 text-center text-gray-500">{t('loading')}</div>;
+  if (error) return <div className="py-4 text-center text-red-600">{t('history.loadError')}</div>;
+  if (!data || data.entries.length === 0) return <div className="py-4 text-center text-gray-500">{t('history.empty')}</div>;
 
   const names = data.referenceNames;
 
@@ -92,9 +96,9 @@ export const RecordAuditHistory = ({ recordId, creation }: RecordAuditHistoryPro
               {`${AUDIT_ACTION_LABELS[entry.action] ?? entry.action}${AUDIT_TABLE_LABELS[entry.table_name] ?? entry.table_name}${subject ? `「${subject}」` : ''}`}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-600">
-              <span>{entry.editorName ?? '系統'}</span>
+              <span>{entry.editorName ?? t('history.system')}</span>
               <span>·</span>
-              <time dateTime={entry.changed_at}>{new Date(entry.changed_at).toLocaleString('zh-TW')}</time>
+              <time dateTime={entry.changed_at}>{formatDateTime(entry.changed_at)}</time>
             </div>
             <FieldList rows={entryFields(entry, names)} />
           </li>

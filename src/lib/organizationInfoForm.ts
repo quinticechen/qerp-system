@@ -12,9 +12,11 @@ export interface OrganizationInfo {
   bank_account: string | null;
   // Saved separately from the text fields (logo upload in the card)
   logo_path: string | null;
+  // Default Locale, chosen from a list in the card
+  default_locale: string;
 }
 
-export type OrganizationInfoKey = Exclude<keyof OrganizationInfo, 'id' | 'logo_path'>;
+export type OrganizationInfoKey = Exclude<keyof OrganizationInfo, 'id' | 'logo_path' | 'default_locale'>;
 export type OrganizationInfoForm = Record<OrganizationInfoKey, string>;
 
 export interface OrganizationInfoFieldDef {

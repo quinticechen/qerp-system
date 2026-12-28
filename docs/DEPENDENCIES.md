@@ -11,6 +11,7 @@
 | UI components | `@radix-ui/react-*` (the base of shadcn/ui), `cmdk` (search menu), `sonner` (toasts), `vaul`, `embla-carousel-react`, `react-day-picker`, `input-otp`, `react-resizable-panels`, `recharts` |
 | Styling | `tailwind-merge`, `class-variance-authority`, `clsx`, `tailwindcss-animate`, `lucide-react` (icons), `next-themes` |
 | Forms | `react-hook-form`, `@hookform/resolvers`, `zod` |
+| Languages | `i18next`, `react-i18next` |
 | Other | `date-fns`, `react-helmet-async` (page titles and SEO) |
 
 Development: `vite`, `@vitejs/plugin-react-swc`, `typescript`, `eslint` (with react-hooks, react-refresh), `tailwindcss`, `postcss`, `autoprefixer`, `vitest`, `jsdom`, `@testing-library/*`, `lovable-tagger` (development mode only).

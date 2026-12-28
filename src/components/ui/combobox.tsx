@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -27,12 +28,13 @@ export const Combobox: React.FC<ComboboxProps> = ({
   options,
   value,
   onValueChange,
-  placeholder = "選擇選項...",
-  searchPlaceholder = "搜尋...",
-  emptyText = "未找到選項",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   className,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const selectedOption = options.find(option => option.value === value);
@@ -47,15 +49,15 @@ export const Combobox: React.FC<ComboboxProps> = ({
           className={cn("w-full justify-between", className)}
           disabled={disabled}
         >
-          {selectedOption ? selectedOption.label : placeholder}
+          {selectedOption ? selectedOption.label : placeholder ?? t('combobox.placeholder')}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={searchPlaceholder ?? t('combobox.search')} />
           <CommandList>
-            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandEmpty>{emptyText ?? t('combobox.empty')}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem

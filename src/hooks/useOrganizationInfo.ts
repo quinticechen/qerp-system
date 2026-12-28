@@ -17,7 +17,7 @@ export interface OrganizationInfoUpdate {
   previousLogoPath: string | null;
 }
 
-/** The organization's name, address, phone, fax, tax ID, bank account and logo. */
+/** The organization's name, address, phone, fax, tax ID, bank account, logo and Default Locale. */
 export const useOrganizationInfo = (organizationId: string | undefined) =>
   useQuery({
     queryKey: organizationInfoQueryKey(organizationId),
@@ -25,7 +25,7 @@ export const useOrganizationInfo = (organizationId: string | undefined) =>
     queryFn: async (): Promise<OrganizationInfo> => {
       const { data, error } = await supabase
         .from('organizations')
-        .select('id, name, address, phone, fax, tax_id, bank_account, logo_path')
+        .select('id, name, address, phone, fax, tax_id, bank_account, logo_path, default_locale')
         .eq('id', organizationId!)
         .single();
       if (error) throw error;
@@ -64,8 +64,8 @@ export const useUpdateOrganizationInfo = (organizationId: string | undefined) =>
     },
     onSuccess: async (allChanges) => {
       await queryClient.invalidateQueries({ queryKey: organizationInfoQueryKey(organizationId) });
-      // The name and logo also show in the header's organization switcher
-      if ('name' in allChanges || 'logo_path' in allChanges) await refreshOrganizations({ silent: true });
+      // The name and logo also show in the header's organization switcher; the Default Locale changes the interface
+      if (['name', 'logo_path', 'default_locale'].some((key) => key in allChanges)) await refreshOrganizations({ silent: true });
     },
   });
 };

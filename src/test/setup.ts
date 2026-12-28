@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+// Starts in zh-TW, so tests find elements by their Chinese text
+import "@/i18n";
 
 afterEach(() => {
   cleanup();

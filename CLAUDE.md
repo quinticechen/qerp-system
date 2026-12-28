@@ -1,6 +1,6 @@
 # weave-flow-erp-system — Project Guide
 
-紡織業 ERP 系統。All UI text in this project must be in Chinese. Documentation (`README.md`, `docs/`) and program logic (variable names, function names, comments in code) are in English. When a doc quotes Chinese UI text, error messages or user utterances, keep the Chinese literal and add an English gloss.
+紡織業 ERP 系統。All UI text comes from the translation files in `src/i18n/resources/`, with Traditional Chinese (`zh-TW`) as the source language (see [UI Text and Languages](#ui-text-and-languages)). Documentation (`README.md`, `docs/`) and program logic (variable names, function names, comments in code) are in English. When a doc quotes Chinese UI text, error messages or user utterances, keep the Chinese literal and add an English gloss.
 
 ## Sessions and Git
 
@@ -128,6 +128,18 @@ Every record a page lists (customers, factories, products, colors, shelves, orde
 - **Create mode.** Top right: close. Bottom right: 取消 + 建立. Use the same fields as edit mode.
 - Lay out content with `DetailSection`, `DetailField` and `FormField`; never `CardTitle` inside a dialog (its size is a page title). Number fields use `NumberInput`.
 - Confirmation steps (transfer ownership, delete organization), forgot password and password change are not records and keep plain dialogs.
+
+## UI Text and Languages
+
+QERP is being translated in phases (`docs/requirements/MULTI_LANGUAGE.md`); language terms are defined in `CONTEXT.md`.
+
+- **New or changed UI text goes into `src/i18n/resources/<locale>/<area>.json`** for every language, never into a component. Read it with `useTranslation()`; outside React use `i18n.t()` at the moment the text is needed, not in a module constant. Pages not yet migrated still hold Chinese text: move a component's text when you change it.
+- Keys describe meaning, not wording. Use named placeholders (`{{name}}`) for values; never join translated fragments. `src/i18n/i18n.test.ts` fails when a language lacks a text or a placeholder.
+- Dates and numbers: `useFormat()` (`src/hooks/useFormat.ts`), never `toLocaleString('zh-TW')`. Time zone (Taiwan) and currency (TWD) do not follow the language.
+- What users typed and stored values are data and are not translated.
+- Tests run in `zh-TW` and find elements by their Chinese text.
+- Until every signed-in page is translated, `MULTI_LANGUAGE_ENABLED` (`src/lib/appEnvironment.ts`) hides the language settings in production, which always shows `zh-TW`.
+- The public pages (home, pricing) stay in Chinese and pass `locale="zh-TW"` to `SEO`.
 
 ## Unfinished Features
 
