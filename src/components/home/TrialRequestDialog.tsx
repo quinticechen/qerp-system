@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { usePublicPage } from '@/hooks/usePublicPage';
 import { TrialRequestForm } from './TrialRequestForm';
 import { TrialRequestThanks } from './TrialRequestThanks';
 
@@ -8,8 +9,9 @@ interface TrialRequestDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/** 免費試用: request form first, then the thank-you message in the same dialog. */
+/** Free trial: request form first, then the thank-you message in the same dialog. */
 export function TrialRequestDialog({ open, onOpenChange }: TrialRequestDialogProps) {
+  const { t } = usePublicPage();
   const [submitted, setSubmitted] = useState(false);
 
   const handleOpenChange = (next: boolean) => {
@@ -23,16 +25,16 @@ export function TrialRequestDialog({ open, onOpenChange }: TrialRequestDialogPro
         {submitted ? (
           <>
             <DialogHeader className="sr-only">
-              <DialogTitle>已收到您的試用申請</DialogTitle>
-              <DialogDescription>我們會盡快致電給您並開通帳號</DialogDescription>
+              <DialogTitle>{t('trial.thanksTitle')}</DialogTitle>
+              <DialogDescription>{t('trial.thanksBody')}</DialogDescription>
             </DialogHeader>
             <TrialRequestThanks onClose={() => handleOpenChange(false)} />
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">免費試用 QERP</DialogTitle>
-              <DialogDescription>留下聯絡方式，我們會致電了解您的需求，並為您開通試用帳號。</DialogDescription>
+              <DialogTitle className="text-xl">{t('trial.title')}</DialogTitle>
+              <DialogDescription>{t('trial.body')}</DialogDescription>
             </DialogHeader>
             <TrialRequestForm onSubmitted={() => setSubmitted(true)} />
           </>

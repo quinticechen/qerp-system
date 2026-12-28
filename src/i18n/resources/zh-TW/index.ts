@@ -9,6 +9,7 @@ import order from './order.json';
 import organization from './organization.json';
 import partner from './partner.json';
 import product from './product.json';
+import publicPages from './public.json';
 import purchase from './purchase.json';
 import query from './query.json';
 import settings from './settings.json';
@@ -29,6 +30,7 @@ export default {
   organization,
   partner,
   product,
+  public: publicPages,
   purchase,
   query,
   settings,

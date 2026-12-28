@@ -36,7 +36,7 @@
 | Routing | React Router 6 |
 | Server state | TanStack Query (React Query) |
 | Forms and validation | react-hook-form, zod |
-| Languages | i18next, react-i18next; texts in `src/i18n/resources/` (`zh-TW` bundled, others loaded on demand). `LocaleProvider` picks the language: the user's `preferred_locale` (Auth user metadata), then the organization's `default_locale`, then `zh-TW` |
+| Languages | i18next, react-i18next; texts in `src/i18n/resources/` (`zh-TW` bundled, others loaded on demand). `LocaleProvider` picks the language: the user's `preferred_locale` (Auth user metadata), then the organization's `default_locale`, then `zh-TW`. The public pages take it from their address instead (`src/lib/publicPages.ts`), and the build writes one HTML file per public page and language (`vite-plugin-public-pages.ts`, served through `vercel.json`) |
 | Data access | `@supabase/supabase-js`; business writes are wrapped in `src/lib/api/*.ts` |
 | Tests | Vitest, Testing Library (jsdom); `scripts/verify-query-ui.py` (Playwright) checks the AI query screen |
 | Package manager | Bun |

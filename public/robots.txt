@@ -3,6 +3,7 @@ User-agent: *
 Allow: /$
 Allow: /login
 Allow: /pricing
+Allow: /en
 Disallow: /dashboard
 Disallow: /product
 Disallow: /customer

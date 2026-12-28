@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, toLocale } from '@/i18n/locales';
+import { publicPath } from '@/lib/publicPages';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,7 +26,7 @@ interface BillingCardProps {
 
 /** 方案與帳單 in organization settings: plan, usage, and Stripe's billing portal for paid plans. */
 export function BillingCard({ organizationId, canEdit }: BillingCardProps) {
-  const { t } = useTranslation('billing');
+  const { t, i18n } = useTranslation('billing');
   const { formatDate } = useFormat();
   const { data: entitlement, isLoading } = useOrganizationEntitlement(organizationId);
   const [opening, setOpening] = useState(false);
@@ -81,7 +83,7 @@ export function BillingCard({ organizationId, canEdit }: BillingCardProps) {
                 {t('card.manage')}
               </Button>
             ) : (
-              <Button asChild><Link to="/pricing">{t('card.upgrade')}</Link></Button>
+              <Button asChild><Link to={publicPath('/pricing', toLocale(i18n.language) ?? DEFAULT_LOCALE)}>{t('card.upgrade')}</Link></Button>
             )}
           </div>
         )}

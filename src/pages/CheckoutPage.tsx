@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, toLocale } from '@/i18n/locales';
+import { publicPath } from '@/lib/publicPages';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,7 +18,7 @@ import { findPlan, formatTwd, isBillingPeriod, isPaidPlanCode } from '@/lib/bill
  * Signed-out visitors arrive here after signing in; people without an organization create one first.
  */
 const CheckoutPage = () => {
-  const { t } = useTranslation('billing');
+  const { t, i18n } = useTranslation('billing');
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -33,7 +35,7 @@ const CheckoutPage = () => {
     if (!loading && hasNoOrganizations) navigate(`/create-organization?next=${encodeURIComponent(here)}`, { replace: true });
   }, [loading, hasNoOrganizations, navigate, here]);
 
-  if (!isPaidPlanCode(planCode) || !isBillingPeriod(period)) return <Navigate to="/pricing" replace />;
+  if (!isPaidPlanCode(planCode) || !isBillingPeriod(period)) return <Navigate to={publicPath('/pricing', toLocale(i18n.language) ?? DEFAULT_LOCALE)} replace />;
 
   const plan = findPlan(planCode);
   const price = plan.prices![period];
@@ -87,7 +89,7 @@ const CheckoutPage = () => {
             </>
           )}
         </div>
-        <Link to="/pricing" className="mt-6 block text-center text-sm text-slate-500 hover:text-indigo-600">{t('checkout.back')}</Link>
+        <Link to={publicPath('/pricing', toLocale(i18n.language) ?? DEFAULT_LOCALE)} className="mt-6 block text-center text-sm text-slate-500 hover:text-indigo-600">{t('checkout.back')}</Link>
       </div>
     </div>
   );

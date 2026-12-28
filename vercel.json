@@ -2,6 +2,18 @@
 {
   "rewrites": [
     {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/en.html"
+    },
+    {
+      "source": "/en/pricing",
+      "destination": "/en/pricing.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

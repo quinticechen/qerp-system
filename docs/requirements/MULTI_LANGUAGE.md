@@ -105,7 +105,7 @@ What people type into QERP (names, notes, addresses) is never translated.
 - Signed out: last locale used on the device → browser language if supported → `zh-TW`. Any Chinese browser language maps to `zh-TW`, any English one to `en`. **(proposed)**
 - Signed in without an organization (creating one or accepting an invitation): Preferred Locale, otherwise the signed-out rule. **(proposed)**
 - The device value is a cache of the last Interface Locale. It is used during loading to avoid a flash and never overrides a resolved setting. **(proposed)**
-- The page's declared language follows the Interface Locale; the public pages stay `zh-TW`. **(proposed)**
+- The page's declared language follows the Interface Locale; the public pages follow their address (`/` Chinese, `/en` English) since 2026-12-28 ([HOME_PAGE.md](./HOME_PAGE.md) §2.1).
 
 ### Default Locale
 
@@ -222,7 +222,7 @@ Good tests check what a user or API caller can observe: the text on screen, the 
 
 - Existing frontend tests find elements by Chinese text (about 130 places). The shared test setup fixes the locale to `zh-TW`, so they stay valid and prove that Chinese wording did not change by accident.
 - A test compares the translation files: every language has the same keys and placeholders as `zh-TW`.
-- A test fails when a component or helper holds Chinese text, except on the public pages and for stored Chinese values.
+- A test fails when a component or helper holds Chinese text, except for stored Chinese values.
 - The browser verification script runs in `zh-TW` after every frontend change, as the project requires. It does not cover business pages, so each phase 2 PR also records a manual check in both languages, including long English text in tables, buttons and dialogs.
 
 ## Out of Scope

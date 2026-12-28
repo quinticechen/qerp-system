@@ -3,21 +3,43 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://qerp.qwizai.com/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/" />
   </url>
   <url>
     <loc>https://qerp.qwizai.com/pricing</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/pricing" />
+  </url>
+  <url>
+    <loc>https://qerp.qwizai.com/en/pricing</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://qerp.qwizai.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qerp.qwizai.com/pricing" />
   </url>
   <url>
     <loc>https://qerp.qwizai.com/login</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://qerp.qwizai.com/login" />
