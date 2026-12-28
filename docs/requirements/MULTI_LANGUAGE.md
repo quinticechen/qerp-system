@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 in progress (frontend in review; Query server next; email templates drafted), phase 4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 built (2026-12-28; Query server in review, email templates drafted but not in Supabase yet), phase 4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
@@ -177,6 +177,13 @@ What people type into QERP (names, notes, addresses) is never translated.
 - The edit history is translated when shown, so old entries follow the language too.
 - Every request to the Query server carries the Interface Locale. The server ignores it until its own part of phase 3; until then its replies, cards and errors stay in Chinese.
 - Sign-up records `signup_locale` in the user metadata. The templates that read it are drafted in [EMAIL_TEMPLATES.md](../EMAIL_TEMPLATES.md) and must be pasted into the Supabase dashboard. Supabase documents both the metadata and the template language.
+
+**Phase 3 notes, Query server (2026-12-28).**
+
+- **Changed from the plan:** the reply-language rule is not in the system prompts. The server decides the language from the words of the message and, only for an English reply, adds a language note to the prompt. Chinese requests keep the prompts they were evaluated with, and nothing needs to be pushed to Langfuse.
+- English replies do not wait for phase 4: once the server is deployed, a question asked in English is answered in English in production too. Cards there stay in Chinese, because the Interface Locale is still `zh-TW`.
+- Cards and errors are translated by recognising the Chinese the business APIs return, like the frontend's errors. An unknown text stays in Chinese.
+- The false-draft check covers Chinese and English; the evals use the same rule. There are no English eval cases yet, and no eval has been run for this change.
 
 ### English terms
 

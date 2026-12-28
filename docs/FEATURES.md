@@ -67,7 +67,7 @@ Stat cards (orders, products in stock, customers, awaiting shipment), recent ord
 
 ## 5. AI query assistant
 
-The Query button at the bottom right: ask about and operate on customers, factories, products, shelves, orders, purchasing, receiving, inventory and shipping in Chinese. For any create, edit, deactivate or cancel, the AI first shows a confirmation card, and nothing is written until the user presses "Confirm"; after the write, the ERP switches to that record's page and opens it (for example, after creating an order it opens that order on `/order`). For the architecture and planning, see [AGENT.md](./AGENT.md).
+The Query button at the bottom right: ask about and operate on customers, factories, products, shelves, orders, purchasing, receiving, inventory and shipping in Chinese or English; it answers in the language of the question. For any create, edit, deactivate or cancel, the AI first shows a confirmation card, and nothing is written until the user presses "Confirm"; after the write, the ERP switches to that record's page and opens it (for example, after creating an order it opens that order on `/order`). For the architecture and planning, see [AGENT.md](./AGENT.md).
 
 Each AI reply has thumbs-up and thumbs-down icon buttons beneath it; pressing again undoes it. The feedback is used to improve Query ([AGENT.md](./AGENT.md)).
 

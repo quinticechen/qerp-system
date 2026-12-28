@@ -21,12 +21,14 @@ mcp-server (Cloud Run)
    ├─ tools: query Supabase with the user's JWT, always limited to the current organization
    ├─ write tools: only create pending actions (query_pending_actions), which run after the user confirms
    ├─ gateway: falls back through models in order when one fails (an attempt is limited to 30 seconds, 8 for the router; 90 seconds for the whole request); when a model calls a tool it doesn't have, replies "沒有權限" (no permission) or "Query 現在還沒有這個功能" (Query can't do this yet) (TPM §3.4) instead of failing the request
-   ├─ on failure: an Agent error never returns 500; it replies with a friendly Chinese message and records the error in the trace (TPM §3.4)
+   ├─ on failure: an Agent error never returns 500; it replies with a friendly message and records the error in the trace (TPM §3.4)
    ├─ trace: each reply's models, tool calls and latency are written to query_traces
    └─ Langfuse: a trace of the same request (PII removed, sampled; see below)
 ```
 
 Models are called through OpenRouter and fall back in order ([SERVICES.md](./SERVICES.md)). The router and sub-agent system prompts are read from the `production` label in Prompt Management through the Langfuse SDK (cached for 60 seconds), falling back to the in-code version when they can't be read; for the release process see [requirements/QUERY_AGENT_EVAL_REDESIGN.md](./requirements/QUERY_AGENT_EVAL_REDESIGN.md) §5.2.
+
+**Language** (`mcp-server/src/locale/`): the app sends the Interface Locale with every request; missing or unknown means `zh-TW`. Fixed replies, confirmation cards, result lines and errors are written in it, and a card keeps the language it was created in. The AI's reply follows the user's message instead; a message that does not tell (a name, a document number) is answered in the Interface Locale. The system prompts stay in Chinese and ask for Chinese; for an English reply the server adds a language note to the prompt of the agent that answers, so Chinese requests use unchanged prompts.
 
 **Langfuse tracing** (`mcp-server/src/agent/langfuse.ts`, [QUERY_AGENT_LANGFUSE.md](./requirements/QUERY_AGENT_LANGFUSE.md)): each `/query` is one trace (user; the Query conversation as the session; nodes as tags), and the trace id is derived from `query_traces.id`. Each node is one observation (`router` and `summary` as chains, each sub-agent `agent:<group>` as an agent; `ai-gateway.ts`), so Langfuse draws router → sub-agents → summary; inside it, each model attempt is named after its model and each call is recorded as a generation by the AI SDK's telemetry, linked to the prompt version that produced it. Production content is de-identified first: phone numbers and emails become `[電話]` and `[Email]`, `contact_person` and `address` in tool results become `[聯絡人]` and `[地址]`, and the same values are also replaced wherever they appear in replies within the same request. Sampling: every failed or degraded request is sent, and 5% of the rest by trace id (adjustable with `LANGFUSE_SAMPLE_RATE`). Without Langfuse configured, it doesn't start and replies are unaffected.
 

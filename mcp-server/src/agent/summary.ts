@@ -11,6 +11,8 @@ import { aiGenerateText } from "./ai-gateway.js";
 import { GROUP_LABELS } from "./permissions.js";
 import { PROMPT_NAMES, systemPrompt } from "./prompts.js";
 import { CLAIMS_DRAFT, type ConversationMessage, type SubAgentResult } from "./sub-agents.js";
+import { DEFAULT_LOCALE, languageNote, type Locale } from "../locale/locale.js";
+import { localizeFixed } from "../locale/text.js";
 import type { QueryRun } from "./observer.js";
 
 export const SUMMARY_SYSTEM_PROMPT = `你是 Query ERP 助理的回覆彙整者。使用者的一則訊息由多個助理分工處理，你會看到使用者的訊息、最近的對話，以及每個助理的結果：負責的部分、查到的事實、缺少的必填欄位、建立的草稿與工具回傳的錯誤。請根據這些結果，寫一則給使用者的回覆。
@@ -57,7 +59,7 @@ export async function summarize(
   const content = `使用者的訊息：${message}\n\n各助理的結果：\n${JSON.stringify(results.map(describe), null, 2)}`;
   try {
     const result = await aiGenerateText({
-      system: base.text,
+      system: base.text + languageNote(run.replyLocale),
       messages: [...history.slice(-6).map((m) => ({ role: m.role, content: m.content })), { role: "user" as const, content }],
     } as never, {
       ...run,
@@ -69,13 +71,13 @@ export async function summarize(
   } catch (err) {
     // The drafts exist already; keep them and fall back to the reports rather than fail the request.
     console.error("[Summary] 彙整失敗，改用各助理的回報:", err);
-    return fallbackReply(results);
+    return fallbackReply(results, run.replyLocale);
   }
 }
 
 /** Each sub-agent's report under its label — what the user saw before the summary step. */
-export function fallbackReply(results: (SubAgentResult | FailedSubAgent)[]): string {
+export function fallbackReply(results: (SubAgentResult | FailedSubAgent)[], locale: Locale = DEFAULT_LOCALE): string {
   return results
-    .map((r) => `**${label(r.group)}**\n${"failed" in r ? "⚠️ 這部分處理時發生錯誤，請稍後再試或換個方式描述。" : r.report}`)
+    .map((r) => `**${localizeFixed(label(r.group), locale)}**\n${"failed" in r ? localizeFixed("⚠️ 這部分處理時發生錯誤，請稍後再試或換個方式描述。", locale) : r.report}`)
     .join("\n\n---\n\n");
 }

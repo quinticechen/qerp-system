@@ -1,6 +1,6 @@
 # QERP Query Server (`mcp-server`)
 
-The backend for **Query**, QERP's AI assistant. It answers questions and drafts records in Chinese for the ERP's chat panel, and exposes the same business tools to any Model Context Protocol (MCP) client. Every request runs as the signed-in user, inside one organization and within that user's permissions.
+The backend for **Query**, QERP's AI assistant. It answers questions and drafts records in Chinese or English for the ERP's chat panel, and exposes the same business tools to any Model Context Protocol (MCP) client. Every request runs as the signed-in user, inside one organization and within that user's permissions.
 
 Architecture, the tool list and known issues: [docs/AGENT.md](../docs/AGENT.md). Endpoint details: [docs/API.md](../docs/API.md). Evals: [docs/QUERY_AGENT_EVALS.md](../docs/QUERY_AGENT_EVALS.md).
 
