@@ -103,7 +103,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label className="text-gray-800">{t('terms:productNameRequired')}</Label>
-                  <Combobox
+                  <Combobox aria-label={t('terms:productNameRequired')}
                     options={productNameOptions}
                     value={product.base_product_name}
                     onValueChange={(value) => onUpdateProduct(index, 'base_product_name', value)}
@@ -119,7 +119,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
 
                 <div className="space-y-2">
                   <Label className="text-gray-800">{t('form.colorRequired')}</Label>
-                  <Combobox
+                  <Combobox aria-label={t('form.colorRequired')}
                     options={colorOptions}
                     value={product.product_id}
                     onValueChange={(value) => onUpdateProduct(index, 'product_id', value)}

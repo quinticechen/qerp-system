@@ -34,7 +34,8 @@
     "customer": "Customers",
     "user": "Users",
     "permission": "Permissions",
-    "system": "Organization settings"
+    "system": "Organization settings",
+    "skip": "Skip to main content"
   },
   "organizationSwitcher": {
     "trigger": "Switch organization: {{name}}",
@@ -66,7 +67,8 @@
     "loadMore": "Load more",
     "previousPage": "Previous",
     "nextPage": "Next",
-    "morePages": "More pages"
+    "morePages": "More pages",
+    "sortBy": "Sort by {{column}}"
   },
   "combobox": {
     "placeholder": "Select an option...",

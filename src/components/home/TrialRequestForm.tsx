@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { ConsentCheckbox } from '@/components/legal/ConsentCheckbox';
 import { usePublicPage } from '@/hooks/usePublicPage';
 import { COMPANY_SIZES, TrialRequestError, useTrialRequest } from '@/hooks/useTrialRequest';
 
@@ -23,6 +24,7 @@ const trialRequestSchema = (t: TFunction<'public'>) => z.object({
   note: z.string().max(1000, t('trial.errors.noteLength')),
   /** Honeypot: hidden from people, filled in by bots. */
   website: z.string(),
+  consent: z.literal(true),
 });
 
 type TrialRequestValues = z.infer<ReturnType<typeof trialRequestSchema>>;
@@ -31,15 +33,19 @@ interface TrialRequestFormProps {
   onSubmitted: () => void;
 }
 
+interface TrialRequestFormInput extends Omit<TrialRequestValues, 'consent'> {
+  consent: boolean;
+}
+
 export function TrialRequestForm({ onSubmitted }: TrialRequestFormProps) {
-  const { t } = usePublicPage();
+  const { t, locale } = usePublicPage();
   const trialRequest = useTrialRequest();
-  const form = useForm<TrialRequestValues>({
+  const form = useForm<TrialRequestFormInput>({
     resolver: zodResolver(trialRequestSchema(t)),
-    defaultValues: { contactName: '', phone: '', companyName: '', email: '', companySize: undefined, note: '', website: '' },
+    defaultValues: { contactName: '', phone: '', companyName: '', email: '', companySize: undefined, note: '', website: '', consent: false },
   });
 
-  const onSubmit = async (values: TrialRequestValues) => {
+  const onSubmit = async (values: TrialRequestFormInput) => {
     if (values.website) {
       onSubmitted();
       return;
@@ -165,6 +171,20 @@ export function TrialRequestForm({ onSubmitted }: TrialRequestFormProps) {
             <input tabIndex={-1} autoComplete="off" {...form.register('website')} />
           </label>
         </div>
+
+        <FormField
+          control={form.control}
+          name="consent"
+          render={({ field, fieldState }) => (
+            <ConsentCheckbox
+              text="trial"
+              locale={locale}
+              checked={field.value}
+              onChange={(checked) => form.setValue('consent', checked, { shouldValidate: form.formState.isSubmitted })}
+              missing={!!fieldState.error}
+            />
+          )}
+        />
 
         {form.formState.errors.root && (
           <p role="alert" className="text-sm font-medium text-destructive">{form.formState.errors.root.message}</p>

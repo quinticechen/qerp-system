@@ -23,6 +23,7 @@ import {
   validateNewPassword,
   verifyCurrentPassword,
 } from '@/lib/authService';
+import { DeletionRequest } from '@/components/legal/DeletionRequest';
 import { PreferredLocaleField } from './PreferredLocaleField';
 
 interface ProfileSettingsDialogProps {
@@ -88,7 +89,7 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('profile.title')}</DialogTitle>
           <DialogDescription>{t('profile.description')}</DialogDescription>
@@ -170,6 +171,10 @@ const ProfileSettingsDialog = ({ open, onOpenChange }: ProfileSettingsDialogProp
             </Button>
           </DialogFooter>
         </form>
+
+        <Separator />
+
+        <DeletionRequest email={user?.email ?? ''} />
       </DialogContent>
     </Dialog>
   );

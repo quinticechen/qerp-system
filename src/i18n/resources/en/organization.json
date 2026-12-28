@@ -43,7 +43,8 @@
     "confirmName": "Enter the organization name \"<name>{{name}}</name>\" to confirm",
     "understood": "I understand that this cannot be undone and that I cannot recover the organization myself",
     "pending": "Deleting...",
-    "confirm": "Delete permanently"
+    "confirm": "Delete permanently",
+    "subscribed": "This organization has a paid subscription that still renews. Cancel it under Plan and billing before deleting the organization, so you are not charged again."
   },
   "create": {
     "createdTitle": "Organization created",

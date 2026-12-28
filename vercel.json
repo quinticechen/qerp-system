@@ -1,4 +1,3 @@
-
 {
   "rewrites": [
     {
@@ -12,6 +11,38 @@
     {
       "source": "/en/pricing",
       "destination": "/en/pricing.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/refund",
+      "destination": "/refund.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html"
+    },
+    {
+      "source": "/en/privacy",
+      "destination": "/en/privacy.html"
+    },
+    {
+      "source": "/en/terms",
+      "destination": "/en/terms.html"
+    },
+    {
+      "source": "/en/refund",
+      "destination": "/en/refund.html"
+    },
+    {
+      "source": "/en/cookies",
+      "destination": "/en/cookies.html"
     },
     {
       "source": "/(.*)",

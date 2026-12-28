@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, KeyboardEvent, type ReactNode } from 'reac
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { X, Send, Trash2, Loader2, ChevronLeft, Pin, Plus, Trash, PanelRight, PictureInPicture2, Maximize2, History } from 'lucide-react';
+import { ROW_FOCUS, rowActivation } from '@/lib/rowActivation';
 import { MantaRayIcon } from './MantaRayIcon';
 import { MarkdownMessage } from './MarkdownMessage';
 import { ActionCard } from './ActionCard';
@@ -265,6 +266,7 @@ export function QueryChat({ onClose, fullScreen = false, layout = 'floating', on
             }}
             onKeyDown={handleKeyDown}
             placeholder={t('placeholder')}
+            aria-label={t('placeholder')}
             rows={1}
             className="flex-1 bg-transparent resize-none text-sm text-gray-800 placeholder:text-gray-400 outline-none leading-relaxed"
             style={{ height: 'auto', maxHeight: '112px' }}
@@ -357,10 +359,11 @@ function SessionRow({
   const { t, i18n } = useTranslation('query');
   return (
     <div
-      className={`group flex items-center gap-2 px-3 py-2 cursor-pointer transition-colors ${
+      aria-current={isActive || undefined}
+      className={`group flex items-center gap-2 px-3 py-2 cursor-pointer transition-colors ${ROW_FOCUS} ${
         isActive ? 'bg-indigo-50' : 'hover:bg-gray-50'
       }`}
-      onClick={onSelect}
+      {...rowActivation(onSelect)}
     >
       <div className="flex-1 min-w-0">
         <p className={`text-sm truncate ${isActive ? 'text-indigo-700 font-medium' : 'text-gray-700'}`}>
@@ -368,13 +371,14 @@ function SessionRow({
         </p>
         <p className="text-[11px] text-gray-400 mt-0.5">{formatSessionTime(session.updatedAt, i18n.language)}</p>
       </div>
-      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 data-[pinned=true]:opacity-100" data-pinned={session.pinned}>
+      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[pinned=true]:opacity-100" data-pinned={session.pinned}>
         <button
           onClick={(e) => { e.stopPropagation(); onTogglePin(); }}
           className={`p-1.5 rounded-md transition-colors ${
             session.pinned ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
           }`}
           title={session.pinned ? t('unpin') : t('pin')}
+          aria-label={session.pinned ? t('unpin') : t('pin')}
         >
           <Pin size={13} fill={session.pinned ? 'currentColor' : 'none'} />
         </button>
@@ -382,6 +386,7 @@ function SessionRow({
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
           className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
           title={t('deleteConversation')}
+          aria-label={t('deleteConversation')}
         >
           <Trash size={13} />
         </button>

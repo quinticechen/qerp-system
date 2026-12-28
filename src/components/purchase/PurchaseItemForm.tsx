@@ -108,7 +108,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                role="combobox"
+                role="combobox" aria-label={t('terms:productNameRequired')}
                 className="w-full justify-between"
               >
                 <span className="truncate">
@@ -157,7 +157,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                role="combobox"
+                role="combobox" aria-label={t('form.colorRequired')}
                 disabled={!item.selected_product_name || availableColorVariants.length === 0}
                 className="w-full justify-between"
               >
@@ -211,7 +211,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
         {/* Quantity Input */}
         <div className="space-y-2">
           <Label>{t('form.quantityRequired')}</Label>
-          <NumberInput
+          <NumberInput aria-label={t('form.quantityRequired')}
             value={item.ordered_quantity}
             onValueChange={(text) => updateItem(index, 'ordered_quantity', parseFloat(text) || 0)}
             placeholder={t('form.quantityPlaceholder')}
@@ -224,7 +224,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
         {/* Unit Price Input */}
         <div className="space-y-2">
           <Label>{t('form.unitPriceRequired')}</Label>
-          <NumberInput
+          <NumberInput aria-label={t('form.unitPriceRequired')}
             value={item.unit_price}
             onValueChange={(text) => updateItem(index, 'unit_price', parseFloat(text) || 0)}
             placeholder={t('form.unitPricePlaceholder')}

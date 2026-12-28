@@ -4,6 +4,10 @@ Allow: /$
 Allow: /login
 Allow: /pricing
 Allow: /en
+Allow: /privacy
+Allow: /terms
+Allow: /refund
+Allow: /cookies
 Disallow: /dashboard
 Disallow: /product
 Disallow: /customer

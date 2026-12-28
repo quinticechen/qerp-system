@@ -17,7 +17,7 @@
 
 ## 2. Plans
 
-Plans differ only in seats and Query messages; every plan has the whole ERP. The pricing page shows each longer period's saving against paying monthly for the same months, computed from these prices (`savingsPercent()` in `src/lib/billingPlans.ts`): yearly 省 17%, every two years 省 25%, plus the amount saved in TWD.
+Plans differ only in seats and Query messages; every plan has the whole ERP. The pricing page shows each longer period's saving against paying monthly for the same months, computed from these prices (`savingsPercent()` in `src/lib/billingPlans.ts`): yearly 省 17%, every two years 省 25%, plus the amount saved in TWD. The page starts on monthly.
 
 | | Free | Standard | Pro |
 |---|---|---|---|
@@ -54,10 +54,10 @@ update public.trial_requests set status = 'activated' where phone = '<電話>';
 
 1. `/pricing` → 「選擇標準方案」 (choose the Standard plan) → `/checkout?plan=standard&period=year`.
 2. Signed out: `/login?next=/checkout?...` (sign-in, sign-up email confirmation and Google sign-in all return to `next`). No organization: `/create-organization?next=...`.
-3. `/checkout` shows the current organization, plan, period and price; only an owner or admin (`canEditSystemSettings`) can continue. 「前往付款」 (go to payment) calls `POST /billing/checkout`, which creates a Stripe Checkout Session (mode subscription, `client_reference_id` and metadata = organization id, `locale zh-TW`, promotion codes allowed) and returns its URL.
+3. `/checkout` shows the current organization, plan, period and price; only an owner or admin (`canEditSystemSettings`) can continue. They must agree to the terms, the refund policy and the automatic renewal ([LEGAL_COMPLIANCE.md](./LEGAL_COMPLIANCE.md)). 「前往付款」 (go to payment) calls `POST /billing/checkout`, which creates a Stripe Checkout Session (mode subscription, `client_reference_id` and metadata = organization id, `locale zh-TW`, promotion codes allowed) and returns its URL.
 4. After paying, Stripe returns to `/billing/success`, which polls the entitlement until the plan is active (normally a few seconds). Cancelling returns to `/pricing?canceled=1`, which continues to `/en/pricing?canceled=1` when the interface is in English.
 5. Stripe sends `checkout.session.completed` to `POST /billing/webhook`; the server verifies the signature, reads the subscription and writes `plan`, `billing_period`, `status = active`, Stripe ids and `current_period_end`.
-6. Later events: `customer.subscription.updated` (renewal, plan change, `past_due`, cancel at period end) and `customer.subscription.deleted` (back to free). Events for a subscription that isn't the organization's current one are ignored.
+6. Later events: `customer.subscription.updated` (renewal, plan change, `past_due`, cancel at period end) and `customer.subscription.deleted` (back to free). 「取消訂閱」 (cancel subscription) in Organization Settings opens the portal; an organization whose subscription still renews can't be deleted. Events for a subscription that isn't the organization's current one are ignored.
 7. Organization Settings has a 「方案與帳單」 (plan and billing) card: plan, status, period, renewal date, members and Query usage; owners and admins get 「管理方案與付款」 (manage plan and payment), which opens Stripe's billing portal (`POST /billing/portal`), or 「升級方案」 (upgrade) on the free plan.
 
 ## 5. Setup (one-time, by the user)

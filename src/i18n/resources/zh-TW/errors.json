@@ -69,6 +69,7 @@
     "orderHasShipments": "訂單 {{number}} 已有出貨紀錄，不能取消",
     "organizationPending": "組織尚未開通，開通後才能邀請成員",
     "memberLimit": "已達目前方案的成員上限（{{max}} 人），請升級方案",
+    "subscriptionRenews": "訂閱仍會自動續訂，請先取消訂閱再刪除組織",
     "purchaseCancelled": "採購單 {{number}} 已取消",
     "purchaseCancelledEdit": "採購單 {{number}} 已取消，不能修改",
     "purchaseCancelledReceive": "採購單 {{number}} 已取消，不能入庫",

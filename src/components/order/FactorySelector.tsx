@@ -75,6 +75,7 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
         {/* Factory Selection Dropdown */}
         <div className="space-y-2">
           <Combobox
+            aria-label={t('factorySelector.select')}
             options={factoryOptions}
             onValueChange={handleAddFactory}
             placeholder={t('factorySelector.select')}

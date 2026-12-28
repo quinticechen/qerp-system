@@ -1,0 +1,298 @@
+{
+  "updated": "Last updated: {{date}}",
+  "label": "Legal",
+  "missing": {
+    "email": "(to be added: contact email)"
+  },
+  "company": {
+    "title": "Company information",
+    "name": "Company",
+    "email": "Contact email"
+  },
+  "nav": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "refund": "Refund policy",
+    "cookies": "Cookie policy"
+  },
+  "consent": {
+    "account": "I am at least 18 years old, and I have read and agree to the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
+    "trial": "I have read the <privacy>privacy policy</privacy> and agree that QERP uses these details to contact me and set up my account.",
+    "checkout": "I agree to the <terms>terms of service</terms> and the <refund>refund policy</refund>, and I understand that the subscription renews and charges automatically until I cancel.",
+    "required": "Please tick the box to continue",
+    "google": "Signing in with Google for the first time creates an account. By continuing you confirm that you are at least 18 and agree to the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>."
+  },
+  "cookieNotice": {
+    "label": "About cookies",
+    "body": "QERP only uses the cookies and browser storage needed to sign you in and remember your preferences. There is no advertising or behavior tracking.",
+    "more": "Cookie policy",
+    "ok": "Got it"
+  },
+  "deletion": {
+    "title": "Delete your account and personal data",
+    "body": "Email us to see, correct or delete your personal data.",
+    "action": "Request account deletion",
+    "subject": "QERP account and personal data deletion request",
+    "message": "I would like to delete my QERP account and personal data.\n\nSign-in email: {{email}}",
+    "contact": "Contact email: {{email}}"
+  },
+  "documents": {
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This policy explains which personal data {{company}} (\"we\") collects when running QERP, how we use it, and how you can ask to see, correct or delete it.",
+      "sections": {
+        "collect": {
+          "title": "What we collect",
+          "body": [
+            "Account: name, email, password (stored as a hash by our sign-in service; we never see it), language preference and when you accepted the terms. If you sign in with Google, we receive your name, email and profile picture address from Google.",
+            "Free-trial requests: name, phone and company name (required); email, company size and a note (optional).",
+            "What you enter in the ERP: customers, factories, products, orders, purchases, stock, shipments, organization information, and a history of who changed what and when.",
+            "Query, the AI assistant: your questions, the replies, your thumbs up or down, and technical records used for troubleshooting.",
+            "Payment: plan, billing period, payment status and Stripe's customer number. Stripe handles your card number directly; we never receive it.",
+            "Technical data: our hosting providers process IP addresses and browser information to deliver and protect the site."
+          ]
+        },
+        "use": {
+          "title": "Why we use it",
+          "body": [
+            "To provide, maintain and protect QERP, and to check your permissions in an organization.",
+            "To contact people who request a free trial and set up their accounts.",
+            "To handle subscriptions, payments and refunds.",
+            "To find mistakes in the AI assistant and improve its replies.",
+            "To meet legal obligations.",
+            "We do not sell personal data or use your data for advertising."
+          ]
+        },
+        "ai": {
+          "title": "How the AI assistant handles data",
+          "body": [
+            "When you use Query, your question and the ERP data needed to answer it are sent through OpenRouter to AI model providers (currently models from Google and Anthropic) to write the reply.",
+            "To improve quality, conversations that failed, conversations you marked with a thumbs down and about 5% of the others are sent to Langfuse. Phone numbers, emails, contact people and addresses are masked first, but automatic masking may miss something.",
+            "Please do not enter sensitive data such as national ID numbers or health information in a conversation."
+          ]
+        },
+        "share": {
+          "title": "Companies that process data for us",
+          "body": [
+            "Supabase: database, sign-in and file storage (data is stored in Mumbai, India).",
+            "Google Cloud: the server for the AI assistant and payments (Mumbai, India); Google sign-in.",
+            "Vercel: website hosting.",
+            "OpenRouter, Google and Anthropic: AI replies.",
+            "Langfuse: AI quality records (European Union).",
+            "Stripe: payments and subscriptions.",
+            "Your data is therefore processed outside your country. Apart from these companies, the members of your organization and what the law requires, we do not give personal data to anyone else."
+          ]
+        },
+        "retain": {
+          "title": "How long we keep it",
+          "body": [
+            "Account and ERP data: while you use the service. Documents and master data are cancelled or deactivated in the system, not deleted automatically.",
+            "After an organization is deleted in the interface, its data is kept for audit. For complete deletion, the owner of the organization can email us.",
+            "AI conversations: until you delete them. Technical records older than 30 days are cleared the next time you use Query.",
+            "Free-trial requests: until we no longer need to contact you, or you ask us to delete them.",
+            "Payment records: for as long as tax and accounting law requires."
+          ]
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": [
+            "You can ask to see, get a copy of, correct, stop the use of or delete your personal data, and you can withdraw your consent.",
+            "Email us from your sign-in address. We will confirm your identity, and reply and act within 30 days.",
+            "If the data belongs to a company's ERP records (for example, you are a customer's contact person), we will pass your request to that organization, because it decides how those records are used.",
+            "When an account is deleted, whatever must stay in the audit history no longer identifies you. Records the law requires are kept until that period ends."
+          ]
+        },
+        "children": {
+          "title": "People under 18",
+          "body": [
+            "QERP is a service for companies. People under 18 may not sign up, and we do not knowingly collect children's data.",
+            "If you find that a minor has given us data, tell us and we will delete it."
+          ]
+        },
+        "security": {
+          "title": "Security",
+          "body": [
+            "Connections are encrypted, database rules keep each organization's data apart, and members can only use what their role allows.",
+            "No system is completely secure. If a breach affects your personal data, we will notify you as the law requires."
+          ]
+        },
+        "changes": {
+          "title": "Changes to this policy",
+          "body": [
+            "We will announce important changes on the site or by email. The date of the last update is at the top of this page."
+          ]
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of service",
+      "intro": "Please read these terms before using QERP. QERP is provided by {{company}}. By signing up for or using QERP you agree to these terms. If you use it for a company, you confirm that you may agree on its behalf.",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "body": [
+            "QERP is a cloud ERP for the textile trade. It covers orders, purchasing, receiving, stock and shipping, and includes Query, an AI assistant.",
+            "The number of members and AI messages in each plan is shown on the pricing page."
+          ]
+        },
+        "account": {
+          "title": "Your account",
+          "body": [
+            "You must be at least 18 years old and give correct information.",
+            "Keep your password safe. The owner and admins of an organization set its members' permissions, and the organization is responsible for them."
+          ]
+        },
+        "payment": {
+          "title": "Prices and automatic renewal",
+          "body": [
+            "Prices are in New Taiwan dollars and include tax. QERP adds no other charge at checkout. Your card issuer may charge its own fee for foreign transactions; the bank sets and collects that fee.",
+            "Paid plans renew automatically at the end of each billing period and are charged at the price at that time, until you cancel.",
+            "We will tell you before a price changes. The new price applies from your next billing period.",
+            "Refunds follow the refund policy."
+          ]
+        },
+        "cancel": {
+          "title": "Cancelling and ending",
+          "body": [
+            "An owner or admin can cancel at any time under Plan and billing in Organization settings, without contacting us. You can use the plan until the end of the period you paid for. The organization then moves to the free plan and keeps its data.",
+            "If you break these terms or put the service at risk, we may suspend or close the account, with notice in advance when possible."
+          ]
+        },
+        "data": {
+          "title": "Your data",
+          "body": [
+            "What you enter belongs to you or your organization. You allow us to process it to provide the service.",
+            "When you enter other people's personal data, such as a customer's contact person, make sure you are allowed to.",
+            "The privacy policy explains how we handle personal data."
+          ]
+        },
+        "ai": {
+          "title": "The AI assistant",
+          "body": [
+            "Query's replies are written by AI. They can be wrong or incomplete, and they are not legal, financial or professional advice.",
+            "Before adding, changing or cancelling data, Query shows a card. Check it before you confirm."
+          ]
+        },
+        "rules": {
+          "title": "What is not allowed",
+          "body": [
+            "Illegal use, violating other people's rights, or accessing another organization's data.",
+            "Damaging, overloading or reverse engineering the system, or getting around its limits.",
+            "Reselling the service or sharing accounts with people outside your organization."
+          ]
+        },
+        "ip": {
+          "title": "Intellectual property",
+          "body": [
+            "QERP's software, name, logo and content belong to us or our licensors. These terms only give you the right to use the service."
+          ]
+        },
+        "liability": {
+          "title": "Limits of liability",
+          "body": [
+            "We work to keep the service running, but we do not promise that it will never be interrupted or contain errors.",
+            "As far as the law allows, we are not liable for indirect losses or lost business, and our total liability is limited to what you paid in the 12 months before the event.",
+            "Nothing in these terms excludes or limits liability that the law does not allow us to exclude, or affects your legal rights as a consumer."
+          ]
+        },
+        "law": {
+          "title": "Law and disputes",
+          "body": [
+            "These terms are governed by the laws of the Republic of China (Taiwan), without affecting the mandatory consumer protection of the place where you live.",
+            "If there is a dispute, please contact us first. If we cannot resolve it, the court that has jurisdiction by law will decide."
+          ]
+        },
+        "changes": {
+          "title": "Changes to these terms",
+          "body": [
+            "We will tell you before important changes. If you do not agree, you can cancel and stop using the service before they take effect."
+          ]
+        }
+      }
+    },
+    "refund": {
+      "title": "Refund policy",
+      "intro": "This policy covers paid plans bought directly in QERP.",
+      "sections": {
+        "first": {
+          "title": "Within 7 days of your first subscription",
+          "body": [
+            "Within 7 days of an organization's first purchase of a paid plan, you can ask for a full refund without giving a reason.",
+            "After the refund, the organization moves to the free plan and keeps its data."
+          ]
+        },
+        "later": {
+          "title": "After 7 days, and renewals",
+          "body": [
+            "You can cancel at any time. You can use the plan until the end of the period you paid for, and you will not be charged again.",
+            "Except in the cases below, we do not refund part of a billing period that has started. To avoid a renewal, cancel before the renewal date."
+          ]
+        },
+        "always": {
+          "title": "When we always refund",
+          "body": [
+            "Duplicate or incorrect charges.",
+            "A charge made after your cancellation took effect.",
+            "If the service is unavailable for a long time because of us, we refund the time you could not use it.",
+            "Any other case in which the law requires a refund."
+          ]
+        },
+        "how": {
+          "title": "How to ask",
+          "body": [
+            "Email us from the sign-in address of an owner or admin, with the organization's name and the payment date.",
+            "We reply within 5 working days. Approved refunds go back to the original payment method; how soon you see the money depends on your bank."
+          ]
+        },
+        "cancel": {
+          "title": "How to cancel a subscription",
+          "body": [
+            "Sign in to QERP, open Organization settings, press Cancel subscription under Plan and billing, and confirm on the Stripe page."
+          ]
+        },
+        "rights": {
+          "title": "Your legal rights",
+          "body": [
+            "This policy does not affect your rights under consumer protection law."
+          ]
+        }
+      }
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "intro": "Cookies and browser storage are small pieces of data a website keeps on your device. QERP only uses what the service needs to work and to remember your choices.",
+      "sections": {
+        "used": {
+          "title": "What we use",
+          "body": [
+            "Sign-in (sb-…-auth-token, browser storage): keeps you signed in; cleared when you sign out.",
+            "Side menu (sidebar:state, cookie): remembers whether the menu is open; kept for 7 days.",
+            "Language (interfaceLocale, browser storage): remembers the language on this device.",
+            "Current organization (currentOrganizationId, browser storage): remembers the organization you used last.",
+            "Query window and current conversation (browser storage): remembers the layout, the width and your last conversation.",
+            "Cookie notice (cookieNoticeSeen, browser storage): remembers that you have seen it."
+          ]
+        },
+        "none": {
+          "title": "What we do not use",
+          "body": [
+            "QERP has no advertising, behavior tracking or analytics cookies, so there is nothing for you to switch on or off.",
+            "If we ever add cookies that are not necessary, we will ask for your consent before using them."
+          ]
+        },
+        "third": {
+          "title": "Other websites",
+          "body": [
+            "When you pay with Stripe or sign in with Google, you go to their websites, where their own cookie policies apply."
+          ]
+        },
+        "control": {
+          "title": "How to delete them",
+          "body": [
+            "You can clear or block cookies and site data in your browser settings. After clearing them you need to sign in again; if you block them, you may not be able to sign in."
+          ]
+        }
+      }
+    }
+  }
+}

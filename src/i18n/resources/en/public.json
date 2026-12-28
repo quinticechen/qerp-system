@@ -11,7 +11,23 @@
       "keywords": "textile ERP pricing, fabric ERP subscription, QERP plans"
     },
     "offerFree": "Free trial",
-    "offerPlan": "QERP {{plan}} plan ({{period}})"
+    "offerPlan": "QERP {{plan}} plan ({{period}})",
+    "privacy": {
+      "title": "Privacy policy | QERP",
+      "description": "Which personal data QERP collects, how it is used and kept, and how to see, correct or delete it."
+    },
+    "terms": {
+      "title": "Terms of service | QERP",
+      "description": "The terms for using QERP: accounts, prices and automatic renewal, cancelling, the AI assistant and liability."
+    },
+    "refund": {
+      "title": "Refund policy | QERP",
+      "description": "When QERP refunds paid plans, how to ask, and how to cancel a subscription."
+    },
+    "cookies": {
+      "title": "Cookie policy | QERP",
+      "description": "Which cookies and browser storage QERP uses, and how to delete them."
+    }
   },
   "nav": {
     "flow": "How it works",
@@ -24,7 +40,8 @@
     "footer": "Footer",
     "home": "QERP home",
     "tagline": "Textile ERP",
-    "language": "Change language"
+    "language": "Change language",
+    "skip": "Skip to main content"
   },
   "trialButton": "Start free trial",
   "hero": {
@@ -72,7 +89,8 @@
     "confirm": {
       "value": "0 changes",
       "body": "saved by the AI assistant without your confirmation"
-    }
+    },
+    "disclaimer": "Based on the reported time to process one order. Results depend on your company and how you work, and are not guaranteed."
   },
   "problem": {
     "eyebrow": "Where the time goes",
@@ -256,7 +274,7 @@
       },
       "deleted": {
         "question": "Can I get deleted records back?",
-        "answer": "Business records are never really deleted. Customers, products and the like are deactivated, documents are cancelled, and the full edit history stays."
+        "answer": "In the system, documents are cancelled and records such as customers and products are deactivated, so you can find them again, along with their edit history. To delete an account or personal data completely, email us as described in the privacy policy."
       }
     }
   },
@@ -297,7 +315,7 @@
     },
     "planLabel": "{{plan}} plan",
     "freeHint": "We contact you and set it up",
-    "monthlyHint": "Renews every month, cancel any time",
+    "monthlyHint": "Renews automatically every month, cancel any time",
     "equivalent": "About {{monthly}} / month, {{saved}} less than paying monthly",
     "chooseFree": "Request a free trial",
     "choose": "Choose {{plan}}",
@@ -311,8 +329,8 @@
     "activatedFree": "Set up after we call you",
     "activatedPaid": "Active as soon as you pay",
     "notes": {
-      "currency": "All prices are in New Taiwan dollars (TWD), tax included.",
-      "payment": "Paid plans are paid by credit card and active at once. Change or cancel any time under Organization settings; after cancelling you move to the free plan at the end of the period and keep all your data.",
+      "currency": "All prices are in New Taiwan dollars (TWD), tax included, and QERP adds no other charge. QERP is run by a US company, so your card issuer may charge its own foreign transaction fee.",
+      "payment": "Paid plans are paid by credit card, active at once, and renew and charge automatically at the end of each billing period. Cancel any time under Organization settings: you then move to the free plan at the end of the period and keep all your data.",
       "free": "We activate the free plan after contacting you."
     }
   },

@@ -14,7 +14,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog';
 import { BrandIcon } from '@/components/common/BrandIcon';
+import { ConsentCheckbox } from '@/components/legal/ConsentCheckbox';
+import { LegalLinks } from '@/components/legal/LegalLinks';
+import { LegalText } from '@/components/legal/LegalText';
 import { SEO } from '@/components/SEO';
+import { LEGAL_UPDATED } from '@/lib/companyInfo';
 import { MIN_PASSWORD_LENGTH } from '@/lib/authService';
 
 const Login = () => {
@@ -29,6 +33,8 @@ const Login = () => {
   const [activeTab, setActiveTab] = useState('login');
   const [showUserNotFoundAlert, setShowUserNotFoundAlert] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -138,6 +144,11 @@ const Login = () => {
       return;
     }
 
+    if (!agreed) {
+      setConsentMissing(true);
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -149,6 +160,9 @@ const Login = () => {
           data: {
             full_name: fullName,
             signup_locale: i18n.language,
+            // Proof of consent: which version, and when
+            terms_version: LEGAL_UPDATED,
+            terms_accepted_at: new Date().toISOString(),
           }
         }
       });
@@ -189,6 +203,14 @@ const Login = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGoogleSignUp = async () => {
+    if (!agreed) {
+      setConsentMissing(true);
+      return;
+    }
+    await handleGoogleLogin();
   };
 
   const handleGoogleLogin = async () => {
@@ -292,13 +314,15 @@ const Login = () => {
                   </div>
                 </Button>
 
+                <p className="text-xs leading-relaxed text-slate-600"><LegalText text="google" /></p>
+
                 {/* 分隔線 (登入頁籤內) */}
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-slate-200" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">{t('login.divider')}</span>
+                    <span className="bg-white px-2 text-slate-600">{t('login.divider')}</span>
                   </div>
                 </div>
 
@@ -335,7 +359,8 @@ const Login = () => {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors duration-200 p-1"
+                        aria-label={t(showPassword ? 'fields.hidePassword' : 'fields.showPassword')}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-600 transition-colors duration-200 p-1"
                       >
                         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                       </button>
@@ -366,11 +391,13 @@ const Login = () => {
 
               {/* 註冊頁籤內容 */}
               <TabsContent value="signup" className="space-y-4 mt-6">
+                <ConsentCheckbox text="account" checked={agreed} onChange={setAgreed} missing={consentMissing} />
+
                 {/* Google 註冊按鈕 (註冊頁籤內) */}
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={handleGoogleLogin} // 注意：Google SSO 同時處理登入和註冊，這裡仍用同一個處理函數
+                  onClick={handleGoogleSignUp}
                   disabled={isLoading}
                   className="w-full h-12 border-2 border-slate-300 hover:border-blue-500 text-slate-700 hover:text-blue-600 text-base font-semibold rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
                 >
@@ -391,7 +418,7 @@ const Login = () => {
                     <span className="w-full border-t border-slate-200" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">{t('login.divider')}</span>
+                    <span className="bg-white px-2 text-slate-600">{t('login.divider')}</span>
                   </div>
                 </div>
 
@@ -444,7 +471,8 @@ const Login = () => {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors duration-200 p-1"
+                        aria-label={t(showPassword ? 'fields.hidePassword' : 'fields.showPassword')}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-600 transition-colors duration-200 p-1"
                       >
                         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                       </button>
@@ -469,7 +497,8 @@ const Login = () => {
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 transition-colors duration-200 p-1"
+                        aria-label={t(showConfirmPassword ? 'fields.hidePassword' : 'fields.showPassword')}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-600 transition-colors duration-200 p-1"
                       >
                         {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                       </button>
@@ -519,9 +548,10 @@ const Login = () => {
 
         {/* 底部資訊 - 保持不變 */}
         <div className="text-center space-y-4">
-          <p className="text-slate-500 text-sm font-medium">
+          <p className="text-slate-600 text-sm font-medium">
             {t('login.copyright')}
           </p>
+          <LegalLinks className="justify-center" />
         </div>
       </div>
     </div>

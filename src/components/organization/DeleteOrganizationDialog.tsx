@@ -18,6 +18,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
+import { hasRenewingSubscription, useOrganizationEntitlement } from '@/hooks/useOrganizationEntitlement';
 import { apiErrorMessage } from '@/lib/api/client';
 
 interface DeleteOrganizationDialogProps {
@@ -34,8 +35,13 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
   const [understood, setUnderstood] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Deleting the organization does not stop Stripe, so the subscription has to be cancelled first.
+  // Unknown (loading or failed) counts as not deletable.
+  const { data: entitlement, isSuccess: billingKnown } = useOrganizationEntitlement(open ? currentOrganization?.id : undefined);
+  const subscribed = !!entitlement && hasRenewingSubscription(entitlement);
+
   const orgName = currentOrganization?.name ?? '';
-  const canDelete = understood && confirmText === orgName && !isDeleting;
+  const canDelete = billingKnown && !subscribed && understood && confirmText === orgName && !isDeleting;
 
   const resetState = () => {
     setConfirmText('');
@@ -102,6 +108,7 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
         </DialogHeader>
 
         <div className="space-y-4">
+          {subscribed && <p role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('delete.subscribed')}</p>}
           <div className="space-y-2">
             <Label htmlFor="confirm-org-name">
               <Trans t={t} i18nKey="delete.confirmName" values={{ name: orgName }} components={{ name: <span className="font-semibold" /> }} />

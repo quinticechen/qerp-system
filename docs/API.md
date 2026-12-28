@@ -360,7 +360,7 @@ These functions predate the business APIs, and their errors use plain SQLSTATEs 
 | `accept_organization_invitation(_organization_id)` | Invitee | Accept an invitation |
 | `get_organization_member_status(_organization_id)` | Organization members | Members' sign-in and invitation status (user management page) |
 | `transfer_organization_ownership(_organization_id, _new_owner_id, _fallback_role_name)` | Owner | Transfer ownership; the previous owner becomes an admin |
-| `delete_organization(_organization_id, _confirm_name)` | Owner | Requires typing the organization name to confirm |
+| `delete_organization(_organization_id, _confirm_name)` | Owner | Requires typing the organization name to confirm; refused while the Stripe subscription still renews (`55000`, `subscription_renews`) |
 | `user_has_organization_permission(_user_id, _organization_id, _permission)` | Only answers about yourself or your own organizations | The single source of permission checks; RLS, business APIs and the AI all use it |
 | `is_organization_owner`, `user_belongs_to_organization`, `can_inspect_organization` | Same as above | Helper functions for permission checks |
 

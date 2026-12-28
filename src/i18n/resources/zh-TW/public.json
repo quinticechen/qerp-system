@@ -11,7 +11,23 @@
       "keywords": "紡織業 ERP 價格, ERP 訂閱, 布行管理系統 價格, QERP 方案"
     },
     "offerFree": "免費試用",
-    "offerPlan": "QERP {{plan}}方案（{{period}}）"
+    "offerPlan": "QERP {{plan}}方案（{{period}}）",
+    "privacy": {
+      "title": "隱私權政策 | QERP",
+      "description": "QERP 收集哪些個人資料、如何使用與保存，以及如何申請查詢、更正或刪除。"
+    },
+    "terms": {
+      "title": "服務條款 | QERP",
+      "description": "使用 QERP 紡織業 ERP 的條款：帳號、費用與自動續訂、取消、AI 助理與責任。"
+    },
+    "refund": {
+      "title": "退款政策 | QERP",
+      "description": "QERP 付費方案的退款條件、申請方式，以及如何取消訂閱。"
+    },
+    "cookies": {
+      "title": "Cookie 政策 | QERP",
+      "description": "QERP 使用哪些 Cookie 與瀏覽器儲存空間，以及如何刪除。"
+    }
   },
   "nav": {
     "flow": "流程",
@@ -24,7 +40,8 @@
     "footer": "頁尾",
     "home": "QERP 首頁",
     "tagline": "紡織業 ERP",
-    "language": "切換語言"
+    "language": "切換語言",
+    "skip": "跳到主要內容"
   },
   "trialButton": "免費試用",
   "hero": {
@@ -72,7 +89,8 @@
     "confirm": {
       "value": "0 筆",
       "body": "AI 助理未經您確認就寫入的資料"
-    }
+    },
+    "disclaimer": "依回報的單筆訂單處理時間計算。實際成效因公司流程與使用方式而異，不構成保證。"
   },
   "problem": {
     "eyebrow": "為什麼要花這麼久",
@@ -256,7 +274,7 @@
       },
       "deleted": {
         "question": "資料刪掉了還找得回來嗎？",
-        "answer": "業務資料不會真的刪除：主檔是停用、單據是作廢，並保留完整的編輯紀錄。"
+        "answer": "系統內的單據會作廢，客戶與產品等主檔會停用，所以都找得回來，修改紀錄也會保留。若要徹底刪除帳號或個人資料，可以來信申請，做法寫在隱私權政策。"
       }
     }
   },
@@ -311,8 +329,8 @@
     "activatedFree": "我們致電確認後手動開通",
     "activatedPaid": "付款完成後立即開通",
     "notes": {
-      "currency": "價格皆為新台幣，含稅。",
-      "payment": "付費方案以信用卡付款，付款完成後組織立即開通；可隨時在「組織設定」變更方案或取消，取消後於期滿時改為免費方案，資料完整保留。",
+      "currency": "價格皆為新台幣並已含稅，QERP 不會另外加收費用。QERP 由美國公司經營，您的發卡銀行可能另收海外交易手續費。",
+      "payment": "付費方案以信用卡付款，付款完成後組織立即開通，並在每個付款週期結束時自動續訂扣款。可隨時在「組織設定」取消，取消後於期滿時改為免費方案，資料完整保留。",
       "free": "免費方案由專人與您聯繫後開通。"
     }
   },

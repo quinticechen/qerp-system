@@ -69,6 +69,7 @@
     "orderHasShipments": "Order {{number}} has shipments and cannot be cancelled",
     "organizationPending": "The organization is not activated yet. You can invite members once it is",
     "memberLimit": "Your plan’s member limit ({{max}}) is reached. Upgrade the plan to add more",
+    "subscriptionRenews": "The subscription still renews. Cancel it before deleting the organization",
     "purchaseCancelled": "Purchase order {{number}} is cancelled",
     "purchaseCancelledEdit": "Purchase order {{number}} is cancelled and cannot be edited",
     "purchaseCancelledReceive": "Purchase order {{number}} is cancelled and cannot be received",

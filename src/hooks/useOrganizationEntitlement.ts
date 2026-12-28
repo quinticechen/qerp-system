@@ -14,6 +14,10 @@ export interface OrganizationEntitlement {
   query_messages_used: number;
 }
 
+/** Stripe will charge again at the end of the period (a plan the team set by hand has no billing period). */
+export const hasRenewingSubscription = (entitlement: OrganizationEntitlement): boolean =>
+  entitlement.plan !== 'free' && entitlement.billing_period !== null && !entitlement.cancel_at_period_end;
+
 export const entitlementQueryKey = (organizationId: string | undefined) => ['organization-entitlement', organizationId];
 
 /** The current organization's plan, status and usage (get_organization_entitlement). */

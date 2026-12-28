@@ -243,7 +243,7 @@ const SystemSettings = () => {
             <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4">
               <div className="space-y-0.5">
                 <Label className="text-base text-red-700">{t('delete.action')}</Label>
-                <p className="text-sm text-red-600/80">
+                <p className="text-sm text-red-700">
                   {t('delete.hint', { name: organization?.name })}
                 </p>
               </div>
