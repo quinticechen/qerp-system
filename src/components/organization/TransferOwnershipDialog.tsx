@@ -11,6 +11,7 @@ import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface TransferOwnershipDialogProps {
   open: boolean;
@@ -91,7 +92,7 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
       console.error('Error transferring ownership:', error);
       toast({
         title: t('transfer.errorTitle'),
-        description: error?.message || t('transfer.error'),
+        description: apiErrorMessage(error, t('transfer.error')),
         variant: "destructive",
       });
     }

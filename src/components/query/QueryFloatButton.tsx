@@ -4,6 +4,7 @@ import { MantaRayIcon } from './MantaRayIcon';
 import { QueryChat, type QueryLayout } from './QueryChat';
 import { useSwipeBack } from './useSwipeBack';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useTranslation } from 'react-i18next';
 
 // Marks the history entry pushed while the full-screen chat is open on mobile
 const HISTORY_FLAG = 'queryFullScreen';
@@ -46,6 +47,7 @@ const parseLayout = (value: string): QueryLayout | null =>
 const parseWidth = (value: string): number | null => (Number.isFinite(Number(value)) ? clampWidth(Number(value)) : null);
 
 export function QueryFloatButton() {
+  const { t } = useTranslation('query');
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -146,7 +148,7 @@ export function QueryFloatButton() {
           ref={panelRef}
           {...swipeHandlers}
           role="dialog"
-          aria-label="Query 助理"
+          aria-label={t('assistant')}
           className={[
             'fixed inset-0 z-50 h-dvh bg-white touch-pan-y',
             // visibility flips at the end of the slide-out, taking the closed page out of focus order
@@ -166,15 +168,15 @@ export function QueryFloatButton() {
     return (
       <aside
         role="dialog"
-        aria-label="Query 助理"
+        aria-label={t('assistant')}
         className="fixed top-0 right-0 z-40 h-screen bg-white border-l border-gray-200 shadow-xl"
         style={{ width }}
       >
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="調整 Query 寬度"
-          title="拖曳調整寬度"
+          aria-label={t('resize')}
+          title={t('resizeHint')}
           onPointerDown={startResize}
           className="absolute left-0 top-0 h-full w-1.5 -translate-x-1/2 cursor-col-resize hover:bg-indigo-300/60 active:bg-indigo-400/60"
         />
@@ -185,7 +187,7 @@ export function QueryFloatButton() {
 
   if (isOpen && layout === 'fullscreen') {
     return (
-      <div role="dialog" aria-label="Query 助理" className="fixed inset-0 z-50 bg-white">
+      <div role="dialog" aria-label={t('assistant')} className="fixed inset-0 z-50 bg-white">
         {chat}
       </div>
     );
@@ -213,6 +215,7 @@ export function QueryFloatButton() {
 }
 
 function TriggerButton({ isOpen, onClick }: { isOpen: boolean; onClick: () => void }) {
+  const { t } = useTranslation('query');
   return (
     <button
       onClick={onClick}
@@ -222,7 +225,7 @@ function TriggerButton({ isOpen, onClick }: { isOpen: boolean; onClick: () => vo
         'hover:shadow-xl hover:scale-105 active:scale-95',
         'transition-all duration-200',
       ].join(' ')}
-      aria-label="開啟 Query 助理"
+      aria-label={t('open')}
     >
       <div className={`transition-transform duration-300 ${isOpen ? 'rotate-12' : ''}`}>
         <MantaRayIcon size={26} className="text-white drop-shadow-sm" />

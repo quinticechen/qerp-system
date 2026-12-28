@@ -1,0 +1,63 @@
+{
+  "layouts": {
+    "floating": "浮動視窗",
+    "sidebar": "側邊欄",
+    "fullscreen": "全螢幕"
+  },
+  "layoutButton": "顯示方式：{{layout}}",
+  "welcome": "你好！我是 **Query**，你的 ERP 智慧助理 🐟\n\n我可以幫你：\n- 建立客戶、訂單和產品資訊\n- 查詢低庫存警示\n- 建立採購單和出貨記錄\n- 查詢客戶或合作工廠資訊\n\n有什麼需要幫忙的嗎？",
+  "assistant": "Query 助理",
+  "open": "開啟 Query 助理",
+  "close": "關閉 Query",
+  "back": "返回 ERP",
+  "resize": "調整 Query 寬度",
+  "resizeHint": "拖曳調整寬度",
+  "tagline": "ERP 智慧助理",
+  "history": "歷史紀錄",
+  "historyTitle": "對話紀錄",
+  "historyEmpty": "還沒有對話紀錄",
+  "newConversation": "新對話",
+  "addConversation": "新增對話",
+  "deleteConversation": "刪除對話",
+  "pin": "釘選對話",
+  "unpin": "取消釘選",
+  "delete": "刪除",
+  "deleteTitle": "刪除這段對話？",
+  "deleteHint": "「{{title}}」的所有訊息都會刪除，無法復原。",
+  "suggestions": {
+    "newOrder": "幫我新增一張訂單",
+    "lowStock": "查詢低庫存的產品",
+    "lookup": "查詢工廠或客戶資料"
+  },
+  "placeholder": "輸入訊息… (Enter 送出，Shift+Enter 換行)",
+  "send": "送出",
+  "card": {
+    "loading": "載入操作內容…",
+    "confirm": "確認",
+    "cancel": "取消",
+    "expiredHint": "草稿已過期，如仍需要請重新提出要求。",
+    "status": {
+      "pending": "待確認",
+      "executing": "處理中",
+      "confirmed": "已完成",
+      "cancelled": "已取消",
+      "expired": "已過期",
+      "failed": "失敗"
+    }
+  },
+  "feedback": {
+    "up": "回覆有幫助",
+    "down": "回覆沒有幫助",
+    "error": "回饋沒有送出，請稍後再試"
+  },
+  "errors": {
+    "selectOrganization": "請先選擇組織",
+    "createConversation": "無法建立對話，請稍後再試",
+    "send": "訊息傳送失敗，請稍後再試",
+    "unknown": "未知錯誤",
+    "reply": "⚠️ 發生錯誤：{{message}}",
+    "signedOut": "未登入，請重新整理頁面",
+    "server": "伺服器錯誤 ({{status}})"
+  },
+  "done": "已完成。"
+}

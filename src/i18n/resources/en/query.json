@@ -1,0 +1,63 @@
+{
+  "layouts": {
+    "floating": "Floating window",
+    "sidebar": "Sidebar",
+    "fullscreen": "Full screen"
+  },
+  "layoutButton": "Layout: {{layout}}",
+  "welcome": "Hello! I am **Query**, your ERP assistant 🐟\n\nI can help you:\n- Create customers, orders and products\n- Check low-stock alerts\n- Create purchase orders and shipments\n- Look up customers and factories\n\nWhat can I do for you?",
+  "assistant": "Query assistant",
+  "open": "Open Query assistant",
+  "close": "Close Query",
+  "back": "Back to ERP",
+  "resize": "Resize Query",
+  "resizeHint": "Drag to resize",
+  "tagline": "ERP assistant",
+  "history": "History",
+  "historyTitle": "Conversations",
+  "historyEmpty": "No conversations yet",
+  "newConversation": "New conversation",
+  "addConversation": "New conversation",
+  "deleteConversation": "Delete conversation",
+  "pin": "Pin conversation",
+  "unpin": "Unpin conversation",
+  "delete": "Delete",
+  "deleteTitle": "Delete this conversation?",
+  "deleteHint": "All messages in “{{title}}” will be deleted. This cannot be undone.",
+  "suggestions": {
+    "newOrder": "Create an order for me",
+    "lowStock": "Show low-stock products",
+    "lookup": "Look up a factory or customer"
+  },
+  "placeholder": "Type a message… (Enter to send, Shift+Enter for a new line)",
+  "send": "Send",
+  "card": {
+    "loading": "Loading the action…",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "expiredHint": "This draft has expired. Ask again if you still need it.",
+    "status": {
+      "pending": "To confirm",
+      "executing": "Processing",
+      "confirmed": "Completed",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "failed": "Failed"
+    }
+  },
+  "feedback": {
+    "up": "Helpful reply",
+    "down": "Unhelpful reply",
+    "error": "Your feedback was not sent. Try again later"
+  },
+  "errors": {
+    "selectOrganization": "Select an organization first",
+    "createConversation": "The conversation could not be created. Try again later",
+    "send": "The message was not sent. Try again later",
+    "unknown": "Unknown error",
+    "reply": "⚠️ Something went wrong: {{message}}",
+    "signedOut": "You are not signed in. Reload the page",
+    "server": "Server error ({{status}})"
+  },
+  "done": "Done."
+}

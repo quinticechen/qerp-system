@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { safeNextPath } from '@/lib/safeNextPath';
 import { useAuth } from '@/hooks/useAuth';
 import { PendingInvitationsCard } from '@/components/organization/PendingInvitationsCard';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface CreateOrganizationForm {
   name: string;
@@ -95,7 +96,7 @@ const CreateOrganization = () => {
       if (error?.code === '42501') {
         errorMessage = t('create.noPermission');
       } else if (error?.message) {
-        errorMessage = error.message;
+        errorMessage = apiErrorMessage(error);
       } else if (error?.details) {
         errorMessage = error.details;
       } else if (error?.hint) {

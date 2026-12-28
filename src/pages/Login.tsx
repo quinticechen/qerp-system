@@ -17,7 +17,7 @@ import { SEO } from '@/components/SEO';
 import { MIN_PASSWORD_LENGTH } from '@/lib/authService';
 
 const Login = () => {
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -147,6 +147,7 @@ const Login = () => {
           emailRedirectTo: `${window.location.origin}${nextPath}`,
           data: {
             full_name: fullName,
+            signup_locale: i18n.language,
           }
         }
       });

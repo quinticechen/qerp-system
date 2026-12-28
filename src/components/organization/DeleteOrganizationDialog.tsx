@@ -18,6 +18,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
+import { apiErrorMessage } from '@/lib/api/client';
 
 interface DeleteOrganizationDialogProps {
   open: boolean;
@@ -79,7 +80,7 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
       console.error('Error deleting organization:', error);
       toast({
         title: t('delete.error'),
-        description: (error as { message?: string }).message ?? t('create.tryLater'),
+        description: apiErrorMessage(error, t('create.tryLater')),
         variant: 'destructive',
       });
     } finally {

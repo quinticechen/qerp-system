@@ -1,118 +1,106 @@
-import { statusLabels } from './statusLabels';
+import i18n from '@/i18n';
 import { LOCALE_NAMES } from '@/i18n/locales';
+import { qualityOptions } from './fabricQuality';
+import { statusLabels } from './statusLabels';
 
-// Display labels for record_audit_logs entries
+// Display labels for record_audit_logs entries. They follow the Interface Locale, so read them while
+// rendering. A table, field or action without a text is shown by its database name.
 
-export const AUDIT_ACTION_LABELS: Record<string, string> = {
-  INSERT: '新增',
-  UPDATE: '修改',
-  DELETE: '刪除',
+const auditText = (key: string, fallback: string, values?: Record<string, string>): string =>
+  i18n.t(`audit:${key}` as 'audit:yes', { defaultValue: fallback, ...values });
+
+/** e.g. 修改訂單產品「棉布 - 白」 */
+export const auditTitle = (action: string, table: string, subject: string | null): string => {
+  const record = auditText(`tables.${table}`, table);
+  const title = auditText(`titles.${action}`, `${action} ${record}`, { record });
+  return subject ? i18n.t('audit:subject', { title, subject }) : title;
 };
 
-export const AUDIT_TABLE_LABELS: Record<string, string> = {
-  orders: '訂單',
-  order_products: '訂單產品',
-  order_factories: '訂單工廠',
-  purchase_orders: '採購單',
-  purchase_order_items: '採購項目',
-  purchase_order_relations: '採購單關聯訂單',
-  inventories: '入庫批次',
-  inventory_rolls: '布卷',
-  shippings: '出貨單',
-  shipping_items: '出貨布卷',
-  product_groups: '產品',
-  products_new: '產品顏色',
-  customers: '客戶',
-  factories: '工廠',
-  warehouses: '貨架',
-  organizations: '組織設定',
-  user_organizations: '組織成員',
-  profiles: '用戶資料',
-};
+export const auditFieldLabel = (field: string): string => auditText(`fields.${field}`, field);
 
-export const AUDIT_FIELD_LABELS: Record<string, string> = {
-  quantity: '數量',
-  unit_price: '單價',
-  specifications: '規格',
-  total_rolls: '總卷數',
-  shipped_quantity: '出貨重量',
-  ordered_quantity: '採購數量',
-  ordered_rolls: '採購卷數',
-  received_quantity: '已入庫數量',
-  current_quantity: '當前重量',
-  quality: '品質',
-  shelf: '貨架',
-  warehouse_id: '倉庫',
-  product_id: '產品',
-  factory_id: '工廠',
-  customer_id: '客戶',
-  inventory_roll_id: '布卷',
-  roll_number: '布卷編號',
-  is_allocated: '已分配',
-  status: '狀態',
-  payment_status: '付款狀態',
-  shipping_status: '出貨狀態',
-  note: '備註',
-  arrival_date: '到貨日期',
-  expected_arrival_date: '預計到貨日期',
-  order_date: '下單日期',
-  shipping_date: '出貨日期',
-  total_shipped_quantity: '總出貨重量',
-  total_shipped_rolls: '總出貨卷數',
-  name: '名稱',
-  description: '描述',
-  is_active: '啟用',
-  settings: '設定',
-  // Products, customers, factories, shelves
-  category: '類別',
-  color: '顏色',
-  color_code: '色號',
-  color_hex: '色值',
-  group_id: '所屬產品',
-  stock_thresholds: '安全庫存',
-  unit_of_measure: '單位',
-  contact_person: '聯絡人',
-  phone: '電話',
-  landline_phone: '市話',
-  fax: '傳真',
-  email: '電子郵件',
-  address: '地址',
-  tax_id: '統一編號',
-  bank_account: '銀行帳號',
-  logo_path: '組織標誌',
-  default_locale: '預設語言',
-  location: '位置',
-  // People, roles and permissions
-  full_name: '姓名',
-  display_name: '顯示名稱',
-  role: '角色',
-  user_id: '用戶',
-  created_by: '建立者',
-  owner_id: '擁有者',
-  invited_by: '邀請者',
-  granted_by: '授權者',
-};
+// The order in which the contents of an added or removed row are listed
+export const AUDIT_FIELDS = [
+  'quantity',
+  'unit_price',
+  'specifications',
+  'total_rolls',
+  'shipped_quantity',
+  'ordered_quantity',
+  'ordered_rolls',
+  'received_quantity',
+  'current_quantity',
+  'quality',
+  'shelf',
+  'warehouse_id',
+  'product_id',
+  'factory_id',
+  'customer_id',
+  'inventory_roll_id',
+  'roll_number',
+  'is_allocated',
+  'status',
+  'payment_status',
+  'shipping_status',
+  'note',
+  'arrival_date',
+  'expected_arrival_date',
+  'order_date',
+  'shipping_date',
+  'total_shipped_quantity',
+  'total_shipped_rolls',
+  'name',
+  'description',
+  'is_active',
+  'settings',
+  'category',
+  'color',
+  'color_code',
+  'color_hex',
+  'group_id',
+  'stock_thresholds',
+  'unit_of_measure',
+  'contact_person',
+  'phone',
+  'landline_phone',
+  'fax',
+  'email',
+  'address',
+  'tax_id',
+  'bank_account',
+  'logo_path',
+  'default_locale',
+  'location',
+  'full_name',
+  'display_name',
+  'role',
+  'user_id',
+  'created_by',
+  'owner_id',
+  'invited_by',
+  'granted_by',
+];
 
 export const formatAuditValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === '') return '（空白）';
-  if (typeof value === 'boolean') return value ? '是' : '否';
+  if (value === null || value === undefined || value === '') return i18n.t('audit:emptyValue');
+  if (typeof value === 'boolean') return value ? i18n.t('audit:yes') : i18n.t('audit:no');
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 };
 
-// Coded values by `table.field`, worded as on the pages; read while rendering, since some follow the Interface Locale
-const QUALITY_LABELS = { A: 'A 級', B: 'B 級', C: 'C 級', D: 'D 級', defective: '瑕疵' };
+const rowStatuses = (kind: 'orderItem' | 'purchaseItem' | 'color'): Record<string, string> =>
+  i18n.t(`audit:values.${kind}`, { returnObjects: true }) as Record<string, string>;
 
+// Coded values by `table.field`, worded as on the pages
 export const AUDIT_VALUE_LABELS: Record<string, () => Record<string, string>> = {
   'orders.status': () => statusLabels('order'),
   'orders.payment_status': () => statusLabels('payment'),
   'orders.shipping_status': () => statusLabels('orderShipping'),
-  'order_products.status': () => ({ pending: '未出貨', partial_shipped: '部分出貨', shipped: '已出貨' }),
+  'order_products.status': () => rowStatuses('orderItem'),
   'purchase_orders.status': () => statusLabels('purchase'),
-  'purchase_order_items.status': () => ({ pending: '未入庫', partial_received: '部分入庫', received: '已入庫' }),
+  'purchase_order_items.status': () => rowStatuses('purchaseItem'),
   'shippings.status': () => statusLabels('shipping'),
-  'products_new.status': () => ({ Available: '可用', Unavailable: '停用' }),
-  'inventory_rolls.quality': () => QUALITY_LABELS,
+  'products_new.status': () => rowStatuses('color'),
+  'inventory_rolls.quality': () => Object.fromEntries(qualityOptions().map(({ value, label }) => [value, label])),
   'organizations.default_locale': () => LOCALE_NAMES,
 };
 

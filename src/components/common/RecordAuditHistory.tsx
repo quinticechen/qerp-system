@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import type { Json } from '@/integrations/supabase/types';
 import { REFERENCE_FIELDS, RecordAuditEntry, RecordCreation, useRecordAuditLogs } from '@/hooks/useRecordAuditLogs';
 import {
-  AUDIT_ACTION_LABELS,
-  AUDIT_FIELD_LABELS,
+  AUDIT_FIELDS,
   AUDIT_SNAPSHOT_HIDDEN_FIELDS,
-  AUDIT_TABLE_LABELS,
   AUDIT_VALUE_LABELS,
+  auditFieldLabel,
+  auditTitle,
   formatAuditValue,
 } from '@/lib/auditLabels';
 import { useFormat } from '@/hooks/useFormat';
@@ -43,12 +43,12 @@ const subjectOf = (entry: RecordAuditEntry, names: Names): string | null => {
   return null;
 };
 
-const FieldList = ({ rows }: { rows: { label: string; value: string }[] }) =>
+const FieldList = ({ rows }: { rows: { field: string; value: string }[] }) =>
   rows.length === 0 ? null : (
     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
       {rows.map((row) => (
-        <React.Fragment key={row.label}>
-          <dt className="text-gray-600">{row.label}</dt>
+        <React.Fragment key={row.field}>
+          <dt className="text-gray-600">{auditFieldLabel(row.field)}</dt>
           <dd className="break-all text-gray-900">{row.value}</dd>
         </React.Fragment>
       ))}
@@ -58,18 +58,18 @@ const FieldList = ({ rows }: { rows: { label: string; value: string }[] }) =>
 const entryFields = (entry: RecordAuditEntry, names: Names) => {
   if (entry.action === 'UPDATE') {
     return entry.changed_fields.map((field) => ({
-      label: AUDIT_FIELD_LABELS[field] ?? field,
+      field,
       value: `${formatFieldValue(entry.table_name, field, entry.old_data?.[field], names)} → ${formatFieldValue(entry.table_name, field, entry.new_data?.[field], names)}`,
     }));
   }
 
   // Added or removed rows: show the meaningful contents of the row
   const row = (entry.action === 'INSERT' ? entry.new_data : entry.old_data) ?? {};
-  return Object.keys(AUDIT_FIELD_LABELS)
+  return AUDIT_FIELDS
     .filter((field) => !AUDIT_SNAPSHOT_HIDDEN_FIELDS.has(field))
     .filter((field) => row[field] !== undefined && row[field] !== null && row[field] !== '')
     .map((field) => ({
-      label: AUDIT_FIELD_LABELS[field],
+      field,
       value: formatFieldValue(entry.table_name, field, row[field], names),
     }));
 };
@@ -88,12 +88,11 @@ export const RecordAuditHistory = ({ recordId, creation }: RecordAuditHistoryPro
   return (
     <ul className="space-y-2">
       {data.entries.map((entry) => {
-        const subject = subjectOf(entry, names);
         return (
           <li key={entry.id} className="group relative rounded-lg border border-gray-200 p-3">
             <RecordIdButton recordId={entry.record_id} />
             <div className="pr-8 font-medium text-gray-900">
-              {`${AUDIT_ACTION_LABELS[entry.action] ?? entry.action}${AUDIT_TABLE_LABELS[entry.table_name] ?? entry.table_name}${subject ? `「${subject}」` : ''}`}
+              {auditTitle(entry.action, entry.table_name, subjectOf(entry, names))}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-600">
               <span>{entry.editorName ?? t('history.system')}</span>
