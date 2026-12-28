@@ -2,61 +2,40 @@
 -- 結果為 "ALL TESTS PASSED" 代表通過；"FAIL: ..." 或其他錯誤代表未通過。
 -- 最後一定會丟出例外，整批 SQL 會回滾，不會留下任何變更。
 
--- ===== migration: 20261016060000_query_message_feedback.sql
--- Query 回覆的讚／倒讚（docs/requirements/QUERY_AGENT_LANGFUSE.md §2.4）
+-- ===== migration: 20261228150000_block_deleting_subscribed_organization.sql
+-- An organization can't be deleted while Stripe will still charge for it.
 --
--- 存在 query_messages.metadata.feedback：{ "value": "up" | "down", "at": <時間> }；value 為 null 時移除。
--- query_messages 沒有 UPDATE policy（使用者不能改訊息內容），所以由這支函式只改 feedback：
--- 只限自己對話中的 assistant 文字回覆。實作放 private（SECURITY DEFINER），public 為包裝函式。
+-- Deleting is a soft delete (organizations.is_active = false) and does not touch Stripe, so the customer would keep
+-- being charged for an organization they can no longer open. The interface already refuses; this covers every other
+-- way in, including an owner updating the table directly.
+-- Requirement: docs/requirements/LEGAL_COMPLIANCE.md
 
-CREATE OR REPLACE FUNCTION private.set_query_message_feedback(p_message_id uuid, p_value text)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_metadata jsonb;
-BEGIN
-  IF p_value IS NOT NULL AND p_value NOT IN ('up', 'down') THEN
-    RAISE EXCEPTION '回饋只能是讚或倒讚' USING ERRCODE = '22023', HINT = 'invalid_feedback';
-  END IF;
+create or replace function private.refuse_deleting_subscribed_organization()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1 from public.organization_subscriptions s
+    where s.organization_id = old.id
+      and s.plan <> 'free'
+      and s.stripe_subscription_id is not null
+      and not s.cancel_at_period_end
+  ) then
+    perform public.api_fail('55000', 'subscription_renews', '訂閱仍會自動續訂，請先取消訂閱再刪除組織');
+  end if;
+  return new;
+end $$;
 
-  UPDATE public.query_messages m
-     SET metadata = CASE
-           WHEN p_value IS NULL THEN m.metadata - 'feedback'
-           ELSE m.metadata || jsonb_build_object('feedback', jsonb_build_object('value', p_value, 'at', now()))
-         END
-   WHERE m.id = p_message_id
-     AND m.role = 'assistant'
-     AND m.kind = 'text'
-     AND EXISTS (
-       SELECT 1 FROM public.query_sessions s
-        WHERE s.id = m.session_id AND s.user_id = auth.uid()
-     )
-  RETURNING m.metadata INTO v_metadata;
+revoke all on function private.refuse_deleting_subscribed_organization() from public, anon, authenticated;
 
-  IF NOT FOUND THEN
-    RAISE EXCEPTION '找不到這則回覆' USING ERRCODE = 'P0002', HINT = 'not_found';
-  END IF;
-  RETURN v_metadata;
-END;
-$function$;
-
-REVOKE ALL ON FUNCTION private.set_query_message_feedback(uuid, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.set_query_message_feedback(uuid, text) TO authenticated, service_role;
-
-CREATE OR REPLACE FUNCTION public.set_query_message_feedback(p_message_id uuid, p_value text)
-RETURNS jsonb
-LANGUAGE sql
-SECURITY INVOKER
-SET search_path = ''
-AS $function$
-  SELECT private.set_query_message_feedback(p_message_id, p_value);
-$function$;
-
-REVOKE ALL ON FUNCTION public.set_query_message_feedback(uuid, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.set_query_message_feedback(uuid, text) TO authenticated, service_role;
+create trigger refuse_deleting_subscribed_organization
+  before update of is_active on public.organizations
+  for each row
+  when (old.is_active and not new.is_active)
+  execute function private.refuse_deleting_subscribed_organization();
 
 -- ===== _helpers.sql
 -- SQL 測試共用工具。
@@ -106,6 +85,11 @@ begin
   values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test');
 
   insert into public.organizations (name, owner_id) values ('SQL 測試組織', v_user) returning id into v_org;
+  -- New organizations start 'pending' with one seat (20261116171234_billing_subscriptions.sql);
+  -- fixtures run on an active Pro plan so tests can add members.
+  if to_regclass('public.organization_subscriptions') is not null then
+    execute 'update public.organization_subscriptions set plan = ''pro'', status = ''active'', billing_period = ''month'' where organization_id = $1' using v_org;
+  end if;
   insert into public.customers (name, organization_id) values ('測試客戶', v_org) returning id into v_customer;
   insert into public.products_new (name, user_id, organization_id) values ('測試棉布-' || v_user, v_user, v_org) returning id into v_product;
   insert into public.products_new (name, user_id, organization_id) values ('測試麻布-' || v_user, v_user, v_org) returning id into v_product2;
@@ -231,63 +215,35 @@ begin
   return v_result;
 end $$;
 
--- ===== test: query_message_feedback.test.sql
--- Query 回覆讚／倒讚的測試（migration 20261016060000_query_message_feedback.sql）。先載入 _helpers.sql 再執行本檔。
+-- ===== test: block_deleting_subscribed_organization.test.sql
+-- Tests for migration 20261228150000_block_deleting_subscribed_organization.sql. Load _helpers.sql first.
 
--- The owner can rate, change and clear the rating of an assistant reply; only metadata.feedback changes
 do $$
 declare
-  fx jsonb := pg_temp.seed_fixture();
-  v_user uuid := (fx->>'user_id')::uuid;
-  v_session uuid;
-  v_reply uuid;
-  v_result jsonb;
-  v_row public.query_messages;
+  v_owner uuid := gen_random_uuid();
+  v_org uuid;
+  v_delete text;
 begin
-  insert into public.query_sessions (user_id, organization_id) values (v_user, (fx->>'org_id')::uuid) returning id into v_session;
-  insert into public.query_messages (session_id, role, content, metadata)
-  values (v_session, 'assistant', '回覆', '{"trace_id": "t1"}') returning id into v_reply;
+  insert into auth.users (id, aud, role, email) values (v_owner, 'authenticated', 'authenticated', 'sql-test-' || v_owner || '@example.test');
+  insert into public.organizations (name, owner_id) values ('SQL 訂閱刪除測試', v_owner) returning id into v_org;
+  v_delete := format('select public.delete_organization(%L, %L)', v_org, 'SQL 訂閱刪除測試');
 
-  v_result := pg_temp.call_as(v_user, format('select public.set_query_message_feedback(%L, %L)', v_reply, 'down'));
-  perform pg_temp.check(v_result->'feedback'->>'value' = 'down', 'thumbs down is stored, got ' || v_result::text);
-  perform pg_temp.check(v_result->>'trace_id' = 't1', 'the rest of metadata is kept');
+  update public.organization_subscriptions set plan = 'pro', status = 'active', billing_period = 'month', stripe_subscription_id = 'sub_test_' || v_org
+  where organization_id = v_org;
+  perform pg_temp.check_api_error_as(v_owner, v_delete, '55000', 'subscription_renews', 'a renewing subscription blocks deletion');
+  perform pg_temp.check_api_error_as(v_owner, format('update public.organizations set is_active = false where id = %L', v_org),
+    '55000', 'subscription_renews', 'the table refuses it too');
+  update public.organization_subscriptions set status = 'past_due' where organization_id = v_org;
+  perform pg_temp.check_api_error_as(v_owner, v_delete, '55000', 'subscription_renews', 'Stripe is still retrying the charge');
 
-  v_result := pg_temp.call_as(v_user, format('select public.set_query_message_feedback(%L, %L)', v_reply, 'up'));
-  perform pg_temp.check(v_result->'feedback'->>'value' = 'up', 'the rating can change');
+  -- Other changes to the organization still work
+  update public.organizations set phone = '02-1234-5678' where id = v_org;
 
-  v_result := pg_temp.call_as(v_user, format('select public.set_query_message_feedback(%L, null)', v_reply));
-  perform pg_temp.check(not (v_result ? 'feedback'), 'null clears the rating');
-
-  select * into v_row from public.query_messages where id = v_reply;
-  perform pg_temp.check(v_row.content = '回覆', 'the content is unchanged');
-end $$;
-
--- Nobody else can rate it, a user message cannot be rated, and only up/down are accepted
-do $$
-declare
-  fx jsonb := pg_temp.seed_fixture();
-  other jsonb := pg_temp.seed_fixture();
-  v_user uuid := (fx->>'user_id')::uuid;
-  v_session uuid;
-  v_reply uuid;
-  v_question uuid;
-begin
-  insert into public.query_sessions (user_id, organization_id) values (v_user, (fx->>'org_id')::uuid) returning id into v_session;
-  insert into public.query_messages (session_id, role, content) values (v_session, 'assistant', '回覆') returning id into v_reply;
-  insert into public.query_messages (session_id, role, content) values (v_session, 'user', '問題') returning id into v_question;
-
-  perform pg_temp.check_raises_as((other->>'user_id')::uuid,
-    format('select public.set_query_message_feedback(%L, %L)', v_reply, 'up'), '找不到這則回覆', 'another user cannot rate the reply');
-  perform pg_temp.check_raises_as(v_user,
-    format('select public.set_query_message_feedback(%L, %L)', v_question, 'up'), '找不到這則回覆', 'a user message cannot be rated');
-  perform pg_temp.check_raises_as(v_user,
-    format('select public.set_query_message_feedback(%L, %L)', v_reply, 'meh'), '回饋只能是讚或倒讚', 'only up or down');
-
-  -- No UPDATE policy: a direct update changes nothing.
-  perform pg_temp.act_as(v_user);
-  update public.query_messages set content = '改' where id = v_reply;
-  execute 'reset role';
-  perform pg_temp.check((select content from public.query_messages where id = v_reply) = '回覆', 'messages still cannot be updated directly');
+  update public.organization_subscriptions set status = 'active', cancel_at_period_end = true where organization_id = v_org;
+  perform pg_temp.act_as(v_owner);
+  perform public.delete_organization(v_org, 'SQL 訂閱刪除測試');
+  reset role;
+  perform pg_temp.check((select not is_active from public.organizations where id = v_org), 'a cancelled subscription allows deletion');
 end $$;
 
 
