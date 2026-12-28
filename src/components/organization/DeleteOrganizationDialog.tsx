@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
   Dialog,
@@ -24,6 +25,7 @@ interface DeleteOrganizationDialogProps {
 }
 
 export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizationDialogProps) => {
+  const { t } = useTranslation(['organization', 'terms', 'common']);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { currentOrganization, refreshOrganizations } = useOrganizationContext();
@@ -59,8 +61,8 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
       if (error) throw error;
 
       toast({
-        title: '組織已刪除',
-        description: `「${orgName}」已從介面中移除`,
+        title: t('delete.deletedTitle'),
+        description: t('delete.deleted', { name: orgName }),
       });
 
       try {
@@ -76,8 +78,8 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
     } catch (error) {
       console.error('Error deleting organization:', error);
       toast({
-        title: '刪除失敗',
-        description: (error as { message?: string }).message ?? '請稍後再試或聯繫系統管理員',
+        title: t('delete.error'),
+        description: (error as { message?: string }).message ?? t('create.tryLater'),
         variant: 'destructive',
       });
     } finally {
@@ -91,18 +93,17 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600">
             <AlertTriangle size={20} />
-            刪除組織
+            {t('delete.action')}
           </DialogTitle>
           <DialogDescription>
-            刪除後，「{orgName}」會立即從您與所有成員的介面中移除，無法再存取或找回。
-            組織內的資料會基於稽核目的保留，但您將無法再自行復原此組織。
+            {t('delete.warning', { name: orgName })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="confirm-org-name">
-              請輸入組織名稱「<span className="font-semibold">{orgName}</span>」以確認
+              <Trans t={t} i18nKey="delete.confirmName" values={{ name: orgName }} components={{ name: <span className="font-semibold" /> }} />
             </Label>
             <Input
               id="confirm-org-name"
@@ -122,7 +123,7 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
               disabled={isDeleting}
             />
             <Label htmlFor="confirm-understood" className="text-sm font-normal leading-snug cursor-pointer">
-              我了解此操作無法復原，組織將從介面中移除且無法自行找回
+              {t('delete.understood')}
             </Label>
           </div>
         </div>
@@ -134,7 +135,7 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
             onClick={() => handleOpenChange(false)}
             disabled={isDeleting}
           >
-            取消
+            {t('common:actions.cancel')}
           </Button>
           <Button
             type="button"
@@ -142,7 +143,7 @@ export const DeleteOrganizationDialog = ({ open, onOpenChange }: DeleteOrganizat
             onClick={handleDelete}
             disabled={!canDelete}
           >
-            {isDeleting ? '刪除中...' : '永久刪除組織'}
+            {isDeleting ? t('delete.pending') : t('delete.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

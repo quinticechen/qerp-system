@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { applyLocale } from "@/i18n";
 import { createFakeSupabase } from "@/test/fakeSupabase";
 import { OrderDialog } from "./OrderDialog";
 
@@ -79,6 +80,20 @@ const startEditing = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe("OrderDialog", () => {
+  afterEach(() => act(() => applyLocale("zh-TW")));
+
+  it("switches language while open", async () => {
+    renderDialog();
+    expect(await screen.findByText("已出貨 40 公斤")).toBeInTheDocument();
+
+    await act(() => applyLocale("en"));
+    expect(screen.getByRole("heading", { name: "Order details" })).toBeInTheDocument();
+    expect(screen.getByText("40 kg shipped")).toBeInTheDocument();
+    expect(screen.getByText("Partially shipped")).toBeInTheDocument();
+    // Business data stays as entered
+    expect(screen.getByText("大東布行")).toBeInTheDocument();
+  });
+
   it("opens read-only with the order's products, and edits only after 編輯", async () => {
     const user = userEvent.setup();
     renderDialog();

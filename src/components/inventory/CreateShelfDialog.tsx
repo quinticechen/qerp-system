@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/lib/api/client';
@@ -14,6 +15,7 @@ interface CreateShelfDialogProps {
 
 // The same fields as the shelf's edit mode
 export const CreateShelfDialog: React.FC<CreateShelfDialogProps> = ({ open, onOpenChange, existingShelves }) => {
+  const { t } = useTranslation('shelf');
   const { toast } = useToast();
   const createShelf = useCreateShelf();
   const [name, setName] = useState('');
@@ -35,11 +37,11 @@ export const CreateShelfDialog: React.FC<CreateShelfDialogProps> = ({ open, onOp
       { name: trimmedName, location: location.trim() || undefined },
       {
         onSuccess: () => {
-          toast({ title: '已新增貨架', description: `貨架「${trimmedName}」已建立` });
+          toast({ title: t('createdTitle'), description: t('created', { name: trimmedName }) });
           onOpenChange(false);
         },
         onError: (error: Error) => {
-          toast({ title: '新增失敗', description: apiErrorMessage(error), variant: 'destructive' });
+          toast({ title: t('createError'), description: apiErrorMessage(error), variant: 'destructive' });
         },
       },
     );
@@ -50,15 +52,15 @@ export const CreateShelfDialog: React.FC<CreateShelfDialogProps> = ({ open, onOp
       open={open}
       onOpenChange={onOpenChange}
       mode="create"
-      title="新增貨架"
-      description="新增後即可在「新增入庫」選擇此貨架存放布卷"
+      title={t('new')}
+      description={t('createDescription')}
       onSubmit={handleCreate}
       submitting={createShelf.isPending}
       submitDisabled={!trimmedName || isDuplicate}
-      submitLabel="新增"
+      submitLabel={t('add')}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField label="貨架名稱" htmlFor="new-shelf-name" required error={isDuplicate ? '已有相同名稱的貨架' : undefined}>
+        <FormField label={t('name')} htmlFor="new-shelf-name" required error={isDuplicate ? t('duplicateName') : undefined}>
           <Input
             id="new-shelf-name"
             value={name}
@@ -66,12 +68,12 @@ export const CreateShelfDialog: React.FC<CreateShelfDialogProps> = ({ open, onOp
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleCreate();
             }}
-            placeholder="例如：1A 上"
+            placeholder={t('nameExample')}
             autoFocus
           />
         </FormField>
-        <FormField label="位置" htmlFor="new-shelf-location">
-          <Input id="new-shelf-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="例如：一樓" />
+        <FormField label={t('location')} htmlFor="new-shelf-location">
+          <Input id="new-shelf-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t('locationExample')} />
         </FormField>
       </div>
     </RecordDialog>

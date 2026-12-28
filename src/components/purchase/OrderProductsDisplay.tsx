@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { OrderProduct, InventoryInfo } from './types';
 
@@ -12,13 +13,14 @@ export const OrderProductsDisplay: React.FC<OrderProductsDisplayProps> = ({
   orderProducts,
   getInventoryInfo,
 }) => {
+  const { t } = useTranslation('purchase');
   if (!orderProducts || orderProducts.length === 0) {
     return null;
   }
 
   return (
     <div className="space-y-2">
-      <Label className="text-gray-800">關聯訂單產品資訊</Label>
+      <Label className="text-gray-800">{t('form.orderProducts')}</Label>
       <div>
         <div className="space-y-3">
           {orderProducts.map((orderProduct) => {
@@ -40,27 +42,27 @@ export const OrderProductsDisplay: React.FC<OrderProductsDisplayProps> = ({
                       )}
                     </div>
                     <div className="text-sm text-gray-500">
-                      訂單: {orderProduct.orders.order_number}
+                      {t('form.orderLabel', { number: orderProduct.orders.order_number })}
                     </div>
                   </div>
                   
                   <div>
-                    <div className="text-sm text-gray-600">訂單數量</div>
+                    <div className="text-sm text-gray-600">{t('form.orderQuantity')}</div>
                     <div className="font-medium text-gray-900">{orderProduct.quantity} kg</div>
                   </div>
                   
                   <div>
-                    <div className="text-sm text-gray-600">庫存資訊</div>
+                    <div className="text-sm text-gray-600">{t('form.stockInfo')}</div>
                     {inventory ? (
                       <div className="text-sm">
-                        <div>總庫存: {inventory.total_stock.toFixed(2)} kg</div>
+                        <div>{t('form.totalStock', { amount: inventory.total_stock.toFixed(2) })}</div>
                         <div className="text-xs text-gray-500">
                           A:{inventory.a_grade_stock.toFixed(2)} B:{inventory.b_grade_stock.toFixed(2)} 
                           C:{inventory.c_grade_stock.toFixed(2)} D:{inventory.d_grade_stock.toFixed(2)}
                         </div>
                       </div>
                     ) : (
-                      <div className="text-sm text-red-600">無庫存</div>
+                      <div className="text-sm text-red-600">{t('form.noStock')}</div>
                     )}
                   </div>
                 </div>

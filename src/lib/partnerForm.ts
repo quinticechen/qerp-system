@@ -1,8 +1,7 @@
+import i18n from '@/i18n';
 import type { PartnerKind } from '@/lib/api/partners';
 
 // Customers and factories share their fields; this is the form both create and edit use
-
-export const PARTNER_LABELS: Record<PartnerKind, string> = { customer: '客戶', factory: '工廠' };
 
 export interface PartnerRow {
   id: string;
@@ -31,17 +30,16 @@ export interface PartnerFieldDef {
   placeholder?: string;
 }
 
-const PHONE_HINT = '至少填寫手機或市話其中一個';
-
+// Labels and messages follow the Interface Locale, so call these while rendering or submitting
 export const partnerFieldDefs = (kind: PartnerKind): PartnerFieldDef[] => [
-  { key: 'name', label: `${PARTNER_LABELS[kind]}名稱`, type: 'text', required: true },
-  { key: 'contact_person', label: '聯絡人', type: 'text', required: true },
-  { key: 'phone', label: '手機', type: 'text', placeholder: PHONE_HINT },
-  { key: 'landline_phone', label: '市話', type: 'text', placeholder: PHONE_HINT },
-  { key: 'fax', label: '傳真', type: 'text' },
-  { key: 'email', label: 'Email', type: 'email' },
-  { key: 'address', label: '地址', type: 'textarea' },
-  { key: 'note', label: '備註', type: 'textarea' },
+  { key: 'name', label: i18n.t(`partner:${kind}.name`), type: 'text', required: true },
+  { key: 'contact_person', label: i18n.t('partner:contactPerson'), type: 'text', required: true },
+  { key: 'phone', label: i18n.t('partner:phone'), type: 'text', placeholder: i18n.t('partner:phoneHint') },
+  { key: 'landline_phone', label: i18n.t('partner:landlinePhone'), type: 'text', placeholder: i18n.t('partner:phoneHint') },
+  { key: 'fax', label: i18n.t('partner:fax'), type: 'text' },
+  { key: 'email', label: i18n.t('partner:email'), type: 'email' },
+  { key: 'address', label: i18n.t('partner:address'), type: 'textarea' },
+  { key: 'note', label: i18n.t('terms:note'), type: 'textarea' },
 ];
 
 export const EMPTY_PARTNER_FORM: PartnerForm = {
@@ -69,11 +67,11 @@ export const toPartnerForm = (row: PartnerRow): PartnerForm => ({
 // The same rules the API checks, so mistakes show next to the field before saving
 export const validatePartnerForm = (form: PartnerForm, kind: PartnerKind): Partial<Record<PartnerFieldKey, string>> => {
   const errors: Partial<Record<PartnerFieldKey, string>> = {};
-  if (!form.name.trim()) errors.name = `請輸入${PARTNER_LABELS[kind]}名稱`;
-  if (!form.contact_person.trim()) errors.contact_person = '請輸入聯絡人';
+  if (!form.name.trim()) errors.name = i18n.t(`partner:${kind}.missingName`);
+  if (!form.contact_person.trim()) errors.contact_person = i18n.t('partner:missingContactPerson');
   if (!form.phone.trim() && !form.landline_phone.trim()) {
-    errors.phone = '請至少輸入一個電話號碼';
-    errors.landline_phone = '請至少輸入一個電話號碼';
+    errors.phone = i18n.t('partner:missingPhone');
+    errors.landline_phone = i18n.t('partner:missingPhone');
   }
   return errors;
 };

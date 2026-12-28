@@ -1,16 +1,18 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import PurchaseManagement from '@/components/PurchaseManagement';
 
 const PurchasePage = () => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
   return (
     <>
       <SEO
-        title="採購管理"
-        description="管理採購訂單，追蹤採購進度，控制採購成本。完整的採購流程管理系統。"
-        keywords="採購管理, 採購訂單, 供應商管理, 採購成本, 採購流程"
+        title={t('common:nav.purchase')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
       />
       <Layout>
         <div className="space-y-6">

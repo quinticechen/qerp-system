@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { RecordDialog } from '@/components/common/RecordDialog';
@@ -10,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Trash2, Plus } from 'lucide-react';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { PRODUCT_CATALOG_QUERY_KEY } from '@/hooks/useProductCatalog';
-import { createProduct, PRODUCT_CATEGORIES } from '@/lib/api/products';
+import { createProduct, DEFAULT_PRODUCT_CATEGORY, PRODUCT_CATEGORIES, productCategoryLabel } from '@/lib/api/products';
 import { apiErrorMessage } from '@/lib/api/client';
 import { NumberInput } from '@/components/common/NumberInput';
 
@@ -41,10 +42,11 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
   onOpenChange,
   onProductCreated,
 }) => {
+  const { t } = useTranslation(['product', 'terms', 'common']);
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
   const [productName, setProductName] = useState('');
-  const [category, setCategory] = useState('布料');
+  const [category, setCategory] = useState(DEFAULT_PRODUCT_CATEGORY);
   const [colors, setColors] = useState<ColorRow[]>([emptyRow()]);
   const [loading, setLoading] = useState(false);
 
@@ -57,14 +59,14 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
 
   const resetForm = () => {
     setProductName('');
-    setCategory('布料');
+    setCategory(DEFAULT_PRODUCT_CATEGORY);
     setColors([emptyRow()]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!organizationId) {
-      toast.error('請先選擇組織');
+      toast.error(t('terms:selectOrganization'));
       return;
     }
 
@@ -80,13 +82,13 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
           stock_threshold: row.stockThreshold.trim() === '' ? null : Number(row.stockThreshold),
         })),
       });
-      toast.success(`已新增產品「${productName.trim()}」，共 ${colors.length} 個顏色`);
+      toast.success(t('create.created', { name: productName.trim(), count: colors.length }));
       await Promise.all(PRODUCT_QUERY_KEYS.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
       resetForm();
       onOpenChange(false);
       onProductCreated?.();
     } catch (error) {
-      toast.error(`新增產品失敗：${apiErrorMessage(error)}`);
+      toast.error(t('create.error', { message: apiErrorMessage(error) }));
     } finally {
       setLoading(false);
     }
@@ -100,18 +102,18 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
         onOpenChange(next);
       }}
       mode="create"
-      title="新增產品"
-      description="一個產品可以有多個顏色；同名產品已存在時，請到產品列表在該產品下新增顏色"
+      title={t('terms:newProduct')}
+      description={t('create.description')}
       size="xl"
       formId="create-product-form"
       submitting={loading}
       submitDisabled={!canSubmit}
-      submitLabel={`新增產品（${colors.length} 個顏色）`}
+      submitLabel={t('create.submit', { count: colors.length })}
     >
         <form id="create-product-form" onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">產品名稱 *</Label>
+              <Label htmlFor="name">{t('terms:productNameRequired')}</Label>
               <Input
                 id="name"
                 value={productName}
@@ -121,7 +123,7 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="category">類別</Label>
+              <Label htmlFor="category">{t('category')}</Label>
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger id="category">
                   <SelectValue />
@@ -129,7 +131,7 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
                 <SelectContent>
                   {PRODUCT_CATEGORIES.map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat}
+                      {productCategoryLabel(cat)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -139,14 +141,14 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
 
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label>顏色</Label>
+              <Label>{t('terms:color')}</Label>
               <Button
                 type="button"
                 onClick={() => setColors([...colors, emptyRow()])}
                 size="icon"
                 variant="outline"
-                aria-label="新增顏色"
-                title="新增顏色"
+                aria-label={t('create.addColor')}
+                title={t('create.addColor')}
               >
                 <Plus className="h-4 w-4" />
               </Button>
@@ -156,11 +158,11 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>顏色 *</TableHead>
-                    <TableHead>色號</TableHead>
-                    <TableHead>色值</TableHead>
-                    <TableHead>安全庫存 (KG)</TableHead>
-                    <TableHead className="w-16">操作</TableHead>
+                    <TableHead>{t('colorRequired')}</TableHead>
+                    <TableHead>{t('colorNumber')}</TableHead>
+                    <TableHead>{t('colorValue')}</TableHead>
+                    <TableHead>{t('create.safetyStockKg')}</TableHead>
+                    <TableHead className="w-16">{t('actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -170,23 +172,23 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
                         <Input
                           value={row.color}
                           onChange={(e) => updateColor(row.key, 'color', e.target.value)}
-                          placeholder="如：米白"
-                          aria-label={`顏色 ${index + 1}`}
+                          placeholder={t('colorExample')}
+                          aria-label={t('create.colorCell', { position: index + 1 })}
                         />
                       </TableCell>
                       <TableCell>
                         <Input
                           value={row.colorCode}
                           onChange={(e) => updateColor(row.key, 'colorCode', e.target.value)}
-                          placeholder="如：W01"
-                          aria-label={`色號 ${index + 1}`}
+                          placeholder={t('colorNumberExample')}
+                          aria-label={t('create.colorNumberCell', { position: index + 1 })}
                         />
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Input
                             type="color"
-                            aria-label={`選擇色值 ${index + 1}`}
+                            aria-label={t('create.pickColorValueCell', { position: index + 1 })}
                             value={HEX_PATTERN.test(row.colorHex) ? row.colorHex : '#ffffff'}
                             onChange={(e) => updateColor(row.key, 'colorHex', e.target.value.toUpperCase())}
                             className="h-10 w-12 shrink-0 cursor-pointer p-1"
@@ -195,7 +197,7 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
                             value={row.colorHex}
                             onChange={(e) => updateColor(row.key, 'colorHex', e.target.value)}
                             placeholder="#RRGGBB"
-                            aria-label={`色值 ${index + 1}`}
+                            aria-label={t('create.colorValueCell', { position: index + 1 })}
                             aria-invalid={row.colorHex.trim() !== '' && !HEX_PATTERN.test(row.colorHex.trim())}
                           />
                         </div>
@@ -204,8 +206,8 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
                         <NumberInput
                           value={row.stockThreshold}
                           onValueChange={(value) => updateColor(row.key, 'stockThreshold', value)}
-                          placeholder="如：100"
-                          aria-label={`安全庫存 ${index + 1}`}
+                          placeholder={t('thresholdExample')}
+                          aria-label={t('create.safetyStockCell', { position: index + 1 })}
                         />
                       </TableCell>
                       <TableCell>
@@ -215,8 +217,8 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
                           size="sm"
                           onClick={() => setColors(colors.filter((item) => item.key !== row.key))}
                           disabled={colors.length === 1}
-                          aria-label={`刪除顏色 ${index + 1}`}
-                          title="刪除顏色"
+                          aria-label={t('create.removeColorCell', { position: index + 1 })}
+                          title={t('create.removeColor')}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -229,11 +231,11 @@ export const CreateProductDialog: React.FC<CreateProductDialogProps> = ({
 
             <div className="text-sm text-gray-600">
               {invalidHex ? (
-                <p className="text-red-600">• 色值請使用 #RRGGBB 格式</p>
+                <p className="text-red-600">{t('create.formatNote')}</p>
               ) : (
                 <>
-                  <p>• 新增的產品和顏色狀態為「啟用」，計量單位為「KG」，之後可以在產品列表修改</p>
-                  <p>• 色值用於列表顯示的色塊，可留空</p>
+                  <p>{t('create.defaultsNote')}</p>
+                  <p>{t('create.swatchNote')}</p>
                 </>
               )}
             </div>

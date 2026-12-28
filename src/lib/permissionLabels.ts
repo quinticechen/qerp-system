@@ -1,60 +1,62 @@
 
 // Permission keys grouped by feature, in sidebar order (docs/requirements/MULTI_TENANT_RBAC.md §4.3).
 // Which role holds which key is stored in the database table role_permissions.
-// `action` is the short name shown in the role overview, e.g. 查看、新增、編輯.
+// `action` names the text of organization:roles.action shown in the role overview, e.g. 查看、新增、編輯.
 export const PERMISSION_GROUPS = {
-  '產品管理': [
-    { key: 'canViewProducts', label: '查看產品', action: '查看' },
-    { key: 'canCreateProducts', label: '新增產品', action: '新增' },
-    { key: 'canEditProducts', label: '編輯產品', action: '編輯' },
+  product: [
+    { key: 'canViewProducts', label: '查看產品', action: 'view' },
+    { key: 'canCreateProducts', label: '新增產品', action: 'create' },
+    { key: 'canEditProducts', label: '編輯產品', action: 'edit' },
   ],
-  '訂單管理': [
-    { key: 'canViewOrders', label: '查看訂單', action: '查看' },
-    { key: 'canCreateOrders', label: '新增訂單', action: '新增' },
-    { key: 'canEditOrders', label: '編輯訂單', action: '編輯' },
+  order: [
+    { key: 'canViewOrders', label: '查看訂單', action: 'view' },
+    { key: 'canCreateOrders', label: '新增訂單', action: 'create' },
+    { key: 'canEditOrders', label: '編輯訂單', action: 'edit' },
   ],
-  '採購管理': [
-    { key: 'canViewPurchases', label: '查看採購', action: '查看' },
-    { key: 'canCreatePurchases', label: '新增採購', action: '新增' },
-    { key: 'canEditPurchases', label: '編輯採購', action: '編輯' },
+  purchase: [
+    { key: 'canViewPurchases', label: '查看採購', action: 'view' },
+    { key: 'canCreatePurchases', label: '新增採購', action: 'create' },
+    { key: 'canEditPurchases', label: '編輯採購', action: 'edit' },
   ],
-  '貨架管理': [
-    { key: 'canViewShelves', label: '查看貨架', action: '查看' },
-    { key: 'canCreateShelves', label: '新增貨架', action: '新增' },
-    { key: 'canEditShelves', label: '編輯貨架', action: '編輯' },
+  shelf: [
+    { key: 'canViewShelves', label: '查看貨架', action: 'view' },
+    { key: 'canCreateShelves', label: '新增貨架', action: 'create' },
+    { key: 'canEditShelves', label: '編輯貨架', action: 'edit' },
   ],
-  '庫存管理': [
-    { key: 'canViewInventory', label: '查看庫存', action: '查看' },
-    { key: 'canCreateInventory', label: '入庫', action: '入庫' },
-    { key: 'canEditInventory', label: '編輯庫存', action: '編輯' },
+  inventory: [
+    { key: 'canViewInventory', label: '查看庫存', action: 'view' },
+    { key: 'canCreateInventory', label: '入庫', action: 'receive' },
+    { key: 'canEditInventory', label: '編輯庫存', action: 'edit' },
   ],
-  '出貨管理': [
-    { key: 'canViewShipping', label: '查看出貨', action: '查看' },
-    { key: 'canCreateShipping', label: '新增出貨', action: '新增' },
-    { key: 'canEditShipping', label: '編輯出貨', action: '編輯' },
+  shipping: [
+    { key: 'canViewShipping', label: '查看出貨', action: 'view' },
+    { key: 'canCreateShipping', label: '新增出貨', action: 'create' },
+    { key: 'canEditShipping', label: '編輯出貨', action: 'edit' },
   ],
-  '工廠管理': [
-    { key: 'canViewFactories', label: '查看工廠', action: '查看' },
-    { key: 'canCreateFactories', label: '新增工廠', action: '新增' },
-    { key: 'canEditFactories', label: '編輯工廠', action: '編輯' },
+  factory: [
+    { key: 'canViewFactories', label: '查看工廠', action: 'view' },
+    { key: 'canCreateFactories', label: '新增工廠', action: 'create' },
+    { key: 'canEditFactories', label: '編輯工廠', action: 'edit' },
   ],
-  '客戶管理': [
-    { key: 'canViewCustomers', label: '查看客戶', action: '查看' },
-    { key: 'canCreateCustomers', label: '新增客戶', action: '新增' },
-    { key: 'canEditCustomers', label: '編輯客戶', action: '編輯' },
+  customer: [
+    { key: 'canViewCustomers', label: '查看客戶', action: 'view' },
+    { key: 'canCreateCustomers', label: '新增客戶', action: 'create' },
+    { key: 'canEditCustomers', label: '編輯客戶', action: 'edit' },
   ],
-  '用戶管理': [
-    { key: 'canViewUsers', label: '查看用戶', action: '查看' },
-    { key: 'canCreateUsers', label: '邀請用戶', action: '邀請' },
-    { key: 'canEditUsers', label: '編輯用戶', action: '編輯' },
+  user: [
+    { key: 'canViewUsers', label: '查看用戶', action: 'view' },
+    { key: 'canCreateUsers', label: '邀請用戶', action: 'invite' },
+    { key: 'canEditUsers', label: '編輯用戶', action: 'edit' },
   ],
-  '組織管理': [
-    { key: 'canViewPermissions', label: '查看角色說明', action: '查看角色' },
-    { key: 'canViewSystemSettings', label: '查看組織設定', action: '查看設定' },
-    { key: 'canEditSystemSettings', label: '編輯組織設定', action: '編輯設定' },
+  organization: [
+    { key: 'canViewPermissions', label: '查看角色說明', action: 'viewRoles' },
+    { key: 'canViewSystemSettings', label: '查看組織設定', action: 'viewSettings' },
+    { key: 'canEditSystemSettings', label: '編輯組織設定', action: 'editSettings' },
   ],
 } as const;
 
+export type PermissionGroup = keyof typeof PERMISSION_GROUPS;
+export type PermissionAction = (typeof PERMISSION_GROUPS)[PermissionGroup][number]['action'];
 export type PermissionKey = (typeof PERMISSION_GROUPS)[keyof typeof PERMISSION_GROUPS][number]['key'];
 
 export const PERMISSION_KEYS: PermissionKey[] = Object.values(PERMISSION_GROUPS).flatMap((group) =>

@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -11,6 +12,7 @@ import { PermissionGate } from '@/components/PermissionGate';
 import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
 
 const ShippingManagement = () => {
+  const { t } = useTranslation(['shipping', 'terms', 'common']);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedShippingId, setSelectedShippingId] = useState<string | null>(null);
   useOpenRecordFromUrl(setSelectedShippingId);
@@ -21,22 +23,22 @@ const ShippingManagement = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">出貨管理</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{t('common:nav.shipping')}</h2>
         <PermissionGate permission="canCreateShipping">
           <Button 
             onClick={() => setIsCreateDialogOpen(true)}
             className="bg-blue-600 text-white hover:bg-blue-700 border-0 shadow-sm"
           >
             <Plus className="mr-2 h-4 w-4" />
-            新增出貨單
+            {t('new')}
           </Button>
         </PermissionGate>
       </div>
       
       <Tabs defaultValue="shippings" className="space-y-4">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="shippings" className="text-gray-900 data-[state=active]:text-gray-900 data-[state=inactive]:text-gray-600">出貨單</TabsTrigger>
-          <TabsTrigger value="pending-shipping" className="text-gray-900 data-[state=active]:text-gray-900 data-[state=inactive]:text-gray-600">待出貨</TabsTrigger>
+          <TabsTrigger value="shippings" className="text-gray-900 data-[state=active]:text-gray-900 data-[state=inactive]:text-gray-600">{t('tabs.shipments')}</TabsTrigger>
+          <TabsTrigger value="pending-shipping" className="text-gray-900 data-[state=active]:text-gray-900 data-[state=inactive]:text-gray-600">{t('terms:pendingShipping')}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="shippings">

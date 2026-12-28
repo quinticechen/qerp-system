@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
+import { useFormat } from '@/hooks/useFormat';
 import { setPartnerActive, updatePartner, type PartnerKind } from '@/lib/api/partners';
 import { apiErrorMessage } from '@/lib/api/client';
 import {
-  PARTNER_LABELS,
   partnerFieldDefs,
   toPartnerForm,
   validatePartnerForm,
@@ -34,13 +35,14 @@ const LIST_QUERY_KEY: Record<PartnerKind, string> = { customer: 'customers', fac
 
 // A customer or factory: every field in view mode, the same fields as the create form in edit mode
 export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: PartnerDialogProps) => {
+  const { t } = useTranslation(['partner', 'terms']);
+  const { formatDateTime } = useFormat();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<PartnerForm>(EMPTY_PARTNER_FORM);
   const [errors, setErrors] = useState<Partial<Record<PartnerFieldKey, string>>>({});
   const [saving, setSaving] = useState(false);
-  const label = PARTNER_LABELS[kind];
 
   // Every opening starts in view mode
   useEffect(() => {
@@ -66,11 +68,11 @@ export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: Pa
     try {
       // The API only changes fields that differ and checks the same rules again
       await updatePartner(kind, organizationId, partner.id, form);
-      toast.success(`${label}已更新`);
+      toast.success(t(`${kind}.updated`));
       await refresh();
       setEditing(false);
     } catch (error) {
-      toast.error(`更新${label}失敗：${apiErrorMessage(error)}`);
+      toast.error(t(`${kind}.updateError`, { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -82,11 +84,11 @@ export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: Pa
     setSaving(true);
     try {
       await setPartnerActive(kind, organizationId, partner.id, !partner.is_active);
-      toast.success(partner.is_active ? `${label}已停用` : `${label}已啟用`);
+      toast.success(t(partner.is_active ? `${kind}.deactivated` : `${kind}.activated`));
       await refresh();
       setEditing(false);
     } catch (error) {
-      toast.error(`變更${label}狀態失敗：${apiErrorMessage(error)}`);
+      toast.error(t(`${kind}.statusError`, { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -97,7 +99,7 @@ export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: Pa
       open={open}
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? `編輯${label}` : `${label}詳情`}
+      title={t(editing ? `${kind}.edit` : `${kind}.details`)}
       description={partner.name}
       size="lg"
       history={{ recordId: partner.id }}
@@ -106,7 +108,7 @@ export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: Pa
       onSubmit={handleSave}
       submitting={saving}
       editActions={
-        <ActiveToggleButton isActive={partner.is_active} subject={label} onToggle={handleToggleActive} disabled={saving} />
+        <ActiveToggleButton isActive={partner.is_active} subject={t(`${kind}.subject`)} onToggle={handleToggleActive} disabled={saving} />
       }
     >
       {editing ? (
@@ -126,15 +128,15 @@ export const PartnerDialog = ({ kind, partner, open, onOpenChange, canEdit }: Pa
               {partner[field.key]}
             </DetailField>
           ))}
-          <DetailField label="狀態">
+          <DetailField label={t('terms:status')}>
             <Badge
               variant="outline"
               className={partner.is_active ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-200 bg-gray-100 text-gray-600'}
             >
-              {partner.is_active ? '啟用' : '停用'}
+              {t(partner.is_active ? 'terms:active' : 'terms:inactive')}
             </Badge>
           </DetailField>
-          <DetailField label="建立時間">{new Date(partner.created_at).toLocaleString('zh-TW')}</DetailField>
+          <DetailField label={t('terms:createdAt')}>{formatDateTime(partner.created_at)}</DetailField>
         </DetailSection>
       )}
     </RecordDialog>

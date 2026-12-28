@@ -1,11 +1,13 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { EnhancedTable, TableColumn } from '@/components/ui/enhanced-table';
 import { StockBadge } from './StockBadge';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
+import { useFormat } from '@/hooks/useFormat';
 
 interface PendingInventoryItem {
   product_name: string;
@@ -18,6 +20,8 @@ interface PendingInventoryItem {
 }
 
 export const PendingInventorySection: React.FC = () => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const { organizationId, hasOrganization } = useCurrentOrganization();
 
   const { data: pendingInventory, isLoading } = useQuery({
@@ -63,21 +67,21 @@ export const PendingInventorySection: React.FC = () => {
   const columns: TableColumn[] = [
     {
       key: 'product_name',
-      title: '產品名稱',
+      title: t('terms:productName'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'color',
-      title: '顏色',
+      title: t('terms:color'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'color_code',
-      title: '色碼',
+      title: t('terms:colorCode'),
       sortable: false,
       filterable: false,
       render: (value) => value ? (
@@ -88,33 +92,33 @@ export const PendingInventorySection: React.FC = () => {
     },
     {
       key: 'total_pending',
-      title: '待入庫數量',
+      title: t('pending.quantity'),
       sortable: true,
       filterable: false,
       render: (value) => <StockBadge currentStock={value} type="pending-in" />
     },
     {
       key: 'po_number',
-      title: '採購單號',
+      title: t('terms:purchaseNumber'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value}</span>
     },
     {
       key: 'factory_name',
-      title: '工廠',
+      title: t('terms:factory'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value}</span>
     },
     {
       key: 'expected_arrival_date',
-      title: '預計到貨日期',
+      title: t('terms:expectedArrival'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {value ? new Date(value).toLocaleDateString('zh-TW') : '未設定'}
+          {value ? formatDate(value) : t('terms:notSet')}
         </span>
       )
     }
@@ -124,10 +128,10 @@ export const PendingInventorySection: React.FC = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">待入庫</CardTitle>
+          <CardTitle className="text-gray-900">{t('terms:pendingReceiving')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-4 text-gray-500">請先選擇組織</div>
+          <div className="text-center py-4 text-gray-500">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -137,10 +141,10 @@ export const PendingInventorySection: React.FC = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">待入庫</CardTitle>
+          <CardTitle className="text-gray-900">{t('terms:pendingReceiving')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-4 text-gray-500">載入中...</div>
+          <div className="text-center py-4 text-gray-500">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -149,16 +153,16 @@ export const PendingInventorySection: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-gray-900">待入庫</CardTitle>
-        <p className="text-sm text-gray-600">已經跟工廠下採購單但尚未入庫的產品</p>
+        <CardTitle className="text-gray-900">{t('terms:pendingReceiving')}</CardTitle>
+        <p className="text-sm text-gray-600">{t('pending.description')}</p>
       </CardHeader>
       <CardContent>
         <EnhancedTable
           columns={columns}
           data={pendingInventory || []}
           loading={isLoading}
-          searchPlaceholder="搜尋產品名稱、採購單號、工廠..."
-          emptyMessage="目前沒有待入庫的產品"
+          searchPlaceholder={t('pending.search')}
+          emptyMessage={t('pending.empty')}
         />
       </CardContent>
     </Card>

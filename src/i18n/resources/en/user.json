@@ -1,0 +1,61 @@
+{
+  "title": "Users",
+  "new": "New user",
+  "name": "Name",
+  "namePlaceholder": "Enter a name",
+  "phone": "Phone",
+  "phonePlaceholder": "Enter a phone number",
+  "email": "Email",
+  "emailRequired": "Email *",
+  "emailPlaceholder": "Enter an email",
+  "role": "Role",
+  "roleRequired": "Role *",
+  "selectRole": "Select a role",
+  "unknownError": "Unknown error",
+  "invitation": {
+    "expired": "Expired",
+    "pending": "Invited"
+  },
+  "invite": {
+    "sent": "Invitation sent. They become a member once they accept it",
+    "sentNewAccount": "Invitation sent. They become a member once they sign up and accept it",
+    "emailError": "The invitation was created but the email failed: {{message}}. Use \"Resend invitation\" in the user list later",
+    "accountError": "Could not create the account. Try again later",
+    "emailTaken": "This email is already registered. Try again later",
+    "error": "Could not create the user: {{message}}",
+    "description": "Enter the user's details. They will get an invitation email to sign up",
+    "submit": "Create user"
+  },
+  "dialog": {
+    "ownerDescription": "Has every permission and can transfer ownership",
+    "updated": "User saved",
+    "updateError": "Could not save the user: {{message}}",
+    "edit": "Edit user",
+    "details": "User details",
+    "subject": "user",
+    "ownerLocked": "The owner's role only changes by transferring ownership",
+    "selfLocked": "You cannot change your own role",
+    "basicInfo": "Basic information",
+    "rolePermissions": "Role permissions",
+    "pendingRole": "They get this role's permissions once they accept the invitation",
+    "timestamps": "Dates",
+    "updatedAt": "Last updated"
+  },
+  "list": {
+    "title": "Members",
+    "deactivated": "User deactivated",
+    "activated": "User activated",
+    "actionError": "Something went wrong: {{message}}",
+    "resent": "Invitation sent again",
+    "resendError": "Could not resend the invitation: {{message}}",
+    "joinedAt": "Joined",
+    "actions": "Actions",
+    "resend": "Resend invitation",
+    "search": "Search by name, email or phone...",
+    "empty": "No users found"
+  },
+  "seo": {
+    "description": "Manage user accounts and their permissions.",
+    "keywords": "users, accounts, permissions, access control"
+  }
+}

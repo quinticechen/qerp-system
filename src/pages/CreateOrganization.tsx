@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ interface CreateOrganizationForm {
 }
 
 const CreateOrganization = () => {
+  const { t } = useTranslation(['organization', 'terms', 'common']);
   const { register, handleSubmit, formState: { isSubmitting }, reset } = useForm<CreateOrganizationForm>();
   const { toast } = useToast();
   const { createOrganization } = useOrganizationContext();
@@ -35,7 +37,7 @@ const CreateOrganization = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600">載入中...</p>
+          <p className="text-slate-600">{t('common:loading')}</p>
         </div>
       </div>
     );
@@ -63,8 +65,8 @@ const CreateOrganization = () => {
       // 驗證表單數據
       if (!data.name || data.name.trim() === '') {
         toast({
-          title: "創建組織失敗",
-          description: "組織名稱不能為空",
+          title: t('create.error'),
+          description: t('create.missingName'),
           variant: "destructive",
         });
         return;
@@ -74,8 +76,8 @@ const CreateOrganization = () => {
       console.log('Organization created successfully:', result);
       
       toast({
-        title: "組織創建成功",
-        description: "您的組織已成功創建，正在為您設置系統...",
+        title: t('create.createdTitle'),
+        description: t('create.createdPreparing'),
       });
       
       // 清除表單
@@ -88,10 +90,10 @@ const CreateOrganization = () => {
     } catch (error: any) {
       console.error('Error creating organization:', error);
       
-      let errorMessage = "請稍後再試或聯繫系統管理員";
+      let errorMessage = t('create.tryLater');
       
       if (error?.code === '42501') {
-        errorMessage = "權限不足，請重新登入後再嘗試";
+        errorMessage = t('create.noPermission');
       } else if (error?.message) {
         errorMessage = error.message;
       } else if (error?.details) {
@@ -101,7 +103,7 @@ const CreateOrganization = () => {
       }
       
       toast({
-        title: "創建組織失敗",
+        title: t('create.error'),
         description: errorMessage,
         variant: "destructive",
       });
@@ -123,9 +125,9 @@ const CreateOrganization = () => {
         {/* 歡迎標題 */}
         <div className="text-center">
           <Building2 className="mx-auto h-12 w-12 text-blue-600" />
-          <h1 className="mt-4 text-3xl font-bold text-gray-900">歡迎使用系統</h1>
+          <h1 className="mt-4 text-3xl font-bold text-gray-900">{t('create.welcome')}</h1>
           <p className="mt-2 text-gray-600">
-            開始使用前，請為您的團隊創建一個組織
+            {t('create.welcomeHint')}
           </p>
         </div>
 
@@ -137,24 +139,24 @@ const CreateOrganization = () => {
           <Card className="text-center">
             <CardContent className="pt-6">
               <Users className="mx-auto h-8 w-8 text-blue-600 mb-2" />
-              <h3 className="font-semibold">團隊協作</h3>
-              <p className="text-sm text-gray-600">邀請團隊成員，共同管理業務</p>
+              <h3 className="font-semibold">{t('create.teamwork')}</h3>
+              <p className="text-sm text-gray-600">{t('create.teamworkHint')}</p>
             </CardContent>
           </Card>
           
           <Card className="text-center">
             <CardContent className="pt-6">
               <Settings className="mx-auto h-8 w-8 text-green-600 mb-2" />
-              <h3 className="font-semibold">靈活管理</h3>
-              <p className="text-sm text-gray-600">自定義角色和權限設定</p>
+              <h3 className="font-semibold">{t('create.flexible')}</h3>
+              <p className="text-sm text-gray-600">{t('create.flexibleHint')}</p>
             </CardContent>
           </Card>
           
           <Card className="text-center">
             <CardContent className="pt-6">
               <Shield className="mx-auto h-8 w-8 text-purple-600 mb-2" />
-              <h3 className="font-semibold">安全隔離</h3>
-              <p className="text-sm text-gray-600">組織間數據完全隔離</p>
+              <h3 className="font-semibold">{t('create.isolated')}</h3>
+              <p className="text-sm text-gray-600">{t('create.isolatedHint')}</p>
             </CardContent>
           </Card>
         </div>
@@ -162,33 +164,33 @@ const CreateOrganization = () => {
         {/* 創建組織表單 */}
         <Card>
           <CardHeader>
-            <CardTitle>創建您的組織</CardTitle>
+            <CardTitle>{t('create.cardTitle')}</CardTitle>
             <CardDescription>
-              您將成為該組織的擁有者，擁有完整的管理權限
+              {t('create.cardHint')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">組織名稱 *</Label>
+                <Label htmlFor="name">{t('create.nameRequired')}</Label>
                 <Input
                   id="name"
                   {...register('name', { 
-                    required: '組織名稱為必填項',
-                    minLength: { value: 1, message: '組織名稱不能為空' }
+                    required: t('create.nameIsRequired'),
+                    minLength: { value: 1, message: t('create.missingName') }
                   })}
-                  placeholder="例如：我的公司"
+                  placeholder={t('create.nameExample')}
                   className="text-lg"
                   disabled={isSubmitting || isCreating}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">組織描述</Label>
+                <Label htmlFor="description">{t('create.descriptionLabel')}</Label>
                 <Textarea
                   id="description"
                   {...register('description')}
-                  placeholder="簡單描述您的組織業務或團隊（可選）"
+                  placeholder={t('create.descriptionPlaceholderLong')}
                   rows={3}
                   disabled={isSubmitting || isCreating}
                 />
@@ -199,7 +201,7 @@ const CreateOrganization = () => {
                 className="w-full bg-blue-600 hover:bg-blue-700 text-lg py-3"
                 disabled={isSubmitting || isCreating}
               >
-                {isSubmitting || isCreating ? '創建中...' : '創建組織並開始使用'}
+                {isSubmitting || isCreating ? t('create.pending') : t('create.submitAndStart')}
               </Button>
             </form>
           </CardContent>
@@ -207,7 +209,7 @@ const CreateOrganization = () => {
 
         {/* 說明文字 */}
         <div className="text-center text-sm text-gray-500">
-          <p>創建組織後，您可以邀請團隊成員並設定他們的權限</p>
+          <p>{t('create.afterwards')}</p>
         </div>
       </div>
     </div>

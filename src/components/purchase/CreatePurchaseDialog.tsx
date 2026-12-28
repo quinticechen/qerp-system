@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
@@ -169,7 +171,7 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
       note?: string;
       items: PurchaseItem[];
     }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('terms:selectOrganization'));
 
       // One call writes the purchase order, its items and linked orders, and marks the orders 已向工廠下單
       const result = await createPurchaseOrder(organizationId, {
@@ -211,8 +213,8 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
     },
     onSuccess: async (purchase) => {
       toast({
-        title: "成功",
-        description: `採購單 ${purchase.po_number} 已建立，關聯訂單已更新為「已向工廠下單」`,
+        title: t('terms:success'),
+        description: t('created', { number: purchase.po_number }),
       });
       
       // 更積極的查詢刷新 - 使用 refetchQueries 確保立即重新載入
@@ -242,8 +244,8 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
     onError: (error) => {
       console.error('Error creating purchase order:', error);
       toast({
-        title: "錯誤",
-        description: apiErrorMessage(error, '建立採購單時發生錯誤'),
+        title: t('terms:error'),
+        description: apiErrorMessage(error, t('createError')),
         variant: "destructive",
       });
     },
@@ -319,7 +321,7 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
     
     // Validate factory selection
     if (!factoryId) {
-      errors.factoryId = "請選擇工廠";
+      errors.factoryId = t('missingFactory');
     }
     
     // Validate items
@@ -330,13 +332,13 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
       const itemError: { product_id?: string; ordered_quantity?: string; unit_price?: string } = {};
       
       if (!item.product_id) {
-        itemError.product_id = "請選擇產品和顏色";
+        itemError.product_id = t('missingProductColor');
       }
       if (!item.ordered_quantity || item.ordered_quantity <= 0) {
-        itemError.ordered_quantity = "請輸入有效的數量";
+        itemError.ordered_quantity = t('invalidQuantity');
       }
       if (!item.unit_price || item.unit_price <= 0) {
-        itemError.unit_price = "請輸入有效的單價";
+        itemError.unit_price = t('invalidUnitPrice');
       }
       
       if (Object.keys(itemError).length > 0) {
@@ -387,12 +389,12 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
         open={open}
         onOpenChange={onOpenChange}
         mode="create"
-        title="新增採購單"
-        description="建立新的採購單並添加產品項目"
+        title={t('new')}
+        description={t('createDescription')}
         size="xl"
         onSubmit={handleSubmit}
         submitting={createPurchaseMutation.isPending}
-        submitLabel="建立採購單"
+        submitLabel={t('create')}
       >
           <div className="space-y-6">
             {/* Basic Information */}
@@ -412,7 +414,7 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
               />
   
               <div className="space-y-2">
-                <Label htmlFor="arrival_date" className="text-gray-800">預計到貨日期</Label>
+                <Label htmlFor="arrival_date" className="text-gray-800">{t('terms:expectedArrival')}</Label>
                 <Input
                   id="arrival_date"
                   type="date"
@@ -471,12 +473,12 @@ export const CreatePurchaseDialog: React.FC<CreatePurchaseDialogProps> = ({
   
             {/* Note */}
             <div className="space-y-2">
-              <Label htmlFor="note" className="text-gray-800">備註</Label>
+              <Label htmlFor="note" className="text-gray-800">{t('terms:note')}</Label>
               <Textarea
                 id="note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="輸入備註..."
+                placeholder={t('terms:notePlaceholder')}
                 className="border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
               />
             </div>

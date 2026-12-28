@@ -1,11 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EditableShippingItem, ShippableRoll, newShippingItem } from '@/hooks/useShippingItems';
 import { productLabel } from '@/hooks/useProductOptions';
-import { QUALITY_OPTIONS } from '@/lib/fabricQuality';
+import { qualityLabel } from '@/lib/fabricQuality';
 import { NumberInput } from '@/components/common/NumberInput';
 
 interface ShippingItemsEditorProps {
@@ -15,9 +16,9 @@ interface ShippingItemsEditorProps {
   capacityOf: (rollId: string) => number;
 }
 
-const qualityLabel = (quality: string) => QUALITY_OPTIONS.find((option) => option.value === quality)?.label ?? quality;
 
 export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: ShippingItemsEditorProps) => {
+  const { t } = useTranslation(['shipping', 'terms', 'common']);
   const updateItem = (key: string, changes: Partial<EditableShippingItem>) =>
     onChange(items.map((item) => (item.key === key ? { ...item, ...changes } : item)));
 
@@ -28,8 +29,8 @@ export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: Ship
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[55%]">布卷</TableHead>
-            <TableHead>出貨重量（公斤）</TableHead>
+            <TableHead className="w-[55%]">{t('roll')}</TableHead>
+            <TableHead>{t('weightKg')}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
@@ -44,8 +45,8 @@ export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: Ship
               <TableRow key={item.key}>
                 <TableCell>
                   <Select value={item.inventory_roll_id} onValueChange={(value) => updateItem(item.key, { inventory_roll_id: value })}>
-                    <SelectTrigger aria-label={`第 ${position} 卷布卷`}>
-                      <SelectValue placeholder="選擇布卷" />
+                    <SelectTrigger aria-label={t('rollCell', { position })}>
+                      <SelectValue placeholder={t('selectRoll')} />
                     </SelectTrigger>
                     <SelectContent>
                       {options.map((roll) => (
@@ -58,12 +59,12 @@ export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: Ship
                 </TableCell>
                 <TableCell className="space-y-1">
                   <NumberInput
-                    aria-label={`第 ${position} 卷出貨重量（公斤）`}
+                    aria-label={t('weightCell', { position })}
                     value={item.shipped_quantity}
                     onValueChange={(value) => updateItem(item.key, { shipped_quantity: value })}
                   />
                   {item.inventory_roll_id && (
-                    <span className="block text-xs text-gray-500">最多 {capacityOf(item.inventory_roll_id)} 公斤</span>
+                    <span className="block text-xs text-gray-500">{t('maxKg', { amount: capacityOf(item.inventory_roll_id) })}</span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -71,7 +72,7 @@ export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: Ship
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label={`刪除第 ${position} 卷`}
+                    aria-label={t('terms:removeRoll', { position })}
                     onClick={() => onChange(items.filter((other) => other.key !== item.key))}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -84,11 +85,11 @@ export const ShippingItemsEditor = ({ items, onChange, rolls, capacityOf }: Ship
       </Table>
 
       <div className="flex items-center justify-between">
-        <Button type="button" variant="outline" onClick={() => onChange([...items, newShippingItem()])} size="icon" aria-label="新增出貨布卷" title="新增出貨布卷">
+        <Button type="button" variant="outline" onClick={() => onChange([...items, newShippingItem()])} size="icon" aria-label={t('addShippedRoll')} title={t('addShippedRoll')}>
           <Plus className="h-4 w-4" />
         </Button>
         <span className="text-sm font-medium text-gray-900">
-          共 {items.length} 卷，{totalWeight.toFixed(2)} 公斤
+          {t('terms:rollsTotal', { count: items.length, amount: totalWeight.toFixed(2) })}
         </span>
       </div>
     </div>

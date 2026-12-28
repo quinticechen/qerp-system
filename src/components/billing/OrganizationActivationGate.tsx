@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Clock } from 'lucide-react';
@@ -15,6 +16,7 @@ const OPEN_WHILE_PENDING = ['/system'];
  * (docs/requirements/PRICING_AND_BILLING.md §3); until then the ERP pages show how to activate.
  */
 export function OrganizationActivationGate({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('billing');
   const { pathname } = useLocation();
   const { currentOrganization } = useOrganizationContext();
   const { data: entitlement } = useOrganizationEntitlement(currentOrganization?.id);
@@ -26,16 +28,15 @@ export function OrganizationActivationGate({ children }: { children: ReactNode }
     <Card className="mx-auto mt-10 max-w-xl">
       <CardContent className="p-8 text-center">
         <Clock className="mx-auto h-12 w-12 text-indigo-500" aria-hidden="true" />
-        <h2 className="mt-4 text-2xl font-bold text-slate-900">「{currentOrganization?.name}」尚未開通</h2>
+        <h2 className="mt-4 text-2xl font-bold text-slate-900">{t('gate.title', { name: currentOrganization?.name })}</h2>
         <p className="mt-3 leading-relaxed text-slate-600">
-          選擇付費方案，付款完成後立即開通；或申請免費試用，我們會盡快致電為您開通。
-          已經申請過免費試用的話，請稍候我們的電話。
+          {t('gate.description')}
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700">
-            <Link to="/pricing">查看方案與價格</Link>
+            <Link to="/pricing">{t('gate.pricing')}</Link>
           </Button>
-          <Button variant="outline" onClick={() => setTrialOpen(true)}>申請免費試用</Button>
+          <Button variant="outline" onClick={() => setTrialOpen(true)}>{t('gate.trial')}</Button>
         </div>
       </CardContent>
       <TrialRequestDialog open={trialOpen} onOpenChange={setTrialOpen} />

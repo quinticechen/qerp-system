@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -29,9 +30,10 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
   setFactoryOpen,
   error,
 }) => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
   return (
     <div className="space-y-2">
-      <Label htmlFor="factory">工廠 *</Label>
+      <Label htmlFor="factory">{t('terms:factoryRequired')}</Label>
       <Popover open={factoryOpen} onOpenChange={setFactoryOpen}>
         <PopoverTrigger asChild>
           <Button
@@ -42,15 +44,15 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
           >
             {factoryId
               ? factories?.find((factory) => factory.id === factoryId)?.name
-              : "選擇工廠..."}
+              : t('form.selectFactory')}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command>
-            <CommandInput placeholder="搜尋工廠..." />
+            <CommandInput placeholder={t('form.searchFactory')} />
             <CommandList>
-              <CommandEmpty>未找到工廠。</CommandEmpty>
+              <CommandEmpty>{t('form.factoryEmpty')}</CommandEmpty>
               <CommandGroup>
                 {factories?.map((factory) => (
                   <CommandItem

@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phases 2–4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28, in review), phases 3–4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
@@ -164,6 +164,13 @@ What people type into QERP (names, notes, addresses) is never translated.
 
 **Phase 1 notes (2026-12-28).** The customer and factory dialogs share components but are business pages, so they move in phase 2. The role name in an invitation comes from the database in Chinese and is translated together with the roles in phase 2. Changing user settings used to reload the organizations and reset the page; organizations now load only when another user signs in, so input is kept when the language changes.
 
+**Phase 2 notes (2026-12-28).**
+
+- Labels of stored codes (statuses, quality, roles, plans, product categories) come from helper functions read while rendering. Stored values do not change: a product category is saved in Chinese in every language and only its label is translated.
+- The invitation API returns only the role's Chinese name, so the four known names are translated in the interface; any other name is shown as it is.
+- Small wording and list changes in Chinese: the shelf dialog and the receiving form now say 瑕疵 instead of 瑕疵品, like the other screens. The order list no longer offers the filter 生產中, a status that does not exist, and the purchase list now offers 部分到貨, which does.
+- Still in Chinese in an English interface until phase 3: database error messages, the edit history, Query AI and system emails.
+
 ### English terms
 
 Proposed for review by the user or a colleague in the trade **(proposed)**:
@@ -176,6 +183,9 @@ Proposed for review by the user or a colleague in the trade **(proposed)**:
 | 工廠 | Factory | 瑕疵 | Defective |
 | A級 | Grade A | 統一編號 | Tax ID |
 | 擁有者 / 管理員 | Owner / Admin | 編輯者 / 訪客 | Editor / Viewer |
+| 胚布 | Greige fabric | 輔料 | Trims |
+| 待入庫 / 待出貨 | To receive / To ship | 色號、色碼 | Color code |
+| 已向工廠下單 | Ordered from factory | 部分入庫 | Partially received |
 
 ## Testing Decisions
 
@@ -189,7 +199,7 @@ Good tests check what a user or API caller can observe: the text on screen, the 
 
 - Existing frontend tests find elements by Chinese text (about 130 places). The shared test setup fixes the locale to `zh-TW`, so they stay valid and prove that Chinese wording did not change by accident.
 - A test compares the translation files: every language has the same keys and placeholders as `zh-TW`.
-- A check for Chinese text left in components is added once phase 2 is complete.
+- A test fails when a component or helper holds Chinese text, except on the public pages and in the parts left for phase 3.
 - The browser verification script runs in `zh-TW` after every frontend change, as the project requires. It does not cover business pages, so each phase 2 PR also records a manual check in both languages, including long English text in tables, buttons and dialogs.
 
 ## Out of Scope

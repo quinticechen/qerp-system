@@ -1,0 +1,71 @@
+{
+  "plan": {
+    "free": "免費",
+    "standard": "標準",
+    "pro": "專業"
+  },
+  "planName": "{{plan}}方案",
+  "period": {
+    "month": "月繳",
+    "year": "年繳",
+    "two_years": "兩年繳"
+  },
+  "periodUnit": {
+    "month": "/ 月",
+    "year": "/ 年",
+    "two_years": "/ 2 年"
+  },
+  "planLabel": "方案",
+  "periodLabel": "付款週期",
+  "card": {
+    "status": {
+      "pending": "尚未開通",
+      "active": "使用中",
+      "past_due": "付款失敗"
+    },
+    "portalError": "無法開啟帳單頁面，請稍後再試",
+    "endsAsFree": "（到期後改為免費方案）",
+    "title": "方案與帳單",
+    "description": "成員人數與 Query AI 助理用量依方案而定",
+    "renewal": "下次續訂",
+    "members": "成員",
+    "membersUsed": "{{used}} / {{limit}} 人",
+    "queryUsage": "本月 Query 用量",
+    "queryUsed": "{{used}} / {{limit}} 則",
+    "pastDue": "最近一次扣款失敗，請更新付款方式，以免方案中斷。",
+    "manage": "管理方案與付款",
+    "upgrade": "升級方案"
+  },
+  "gate": {
+    "title": "「{{name}}」尚未開通",
+    "description": "選擇付費方案，付款完成後立即開通；或申請免費試用，我們會盡快致電為您開通。 已經申請過免費試用的話，請稍候我們的電話。",
+    "pricing": "查看方案與價格",
+    "trial": "申請免費試用"
+  },
+  "success": {
+    "seoTitle": "付款完成",
+    "seoDescription": "QERP 訂閱付款完成",
+    "activatedTitle": "開通完成",
+    "activated_other": "{{organization}} 已升級為{{plan}}方案，最多 {{count}} 位成員。",
+    "start": "開始使用",
+    "slowTitle": "付款已完成",
+    "slow": "開通比平常久一點，請稍後重新整理。若幾分鐘後仍未開通，請與我們聯繫。",
+    "refresh": "重新整理",
+    "pendingTitle": "付款完成，正在開通…",
+    "pending": "通常幾秒鐘內就會完成，請不要關閉這個頁面。"
+  },
+  "checkout": {
+    "error": "無法前往付款，請稍後再試",
+    "title": "確認訂閱",
+    "seoDescription": "確認 QERP 訂閱方案",
+    "loading": "載入中",
+    "organization": "組織",
+    "planSummary": "{{plan}}（{{members}} 位成員・Query 每月 {{messages}} 則）",
+    "amount": "金額（含稅）",
+    "hint": "要為其他組織訂閱，請先在 ERP 右上角切換組織。訂閱會自動續訂，可隨時在「組織設定」取消。",
+    "pay": "前往付款",
+    "noPermission": "只有組織的擁有者或管理員可以訂閱方案。",
+    "stripeNote": "由 Stripe 安全處理付款，QERP 不會取得您的卡號",
+    "back": "返回方案與價格"
+  }
+}

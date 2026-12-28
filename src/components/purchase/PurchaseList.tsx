@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +9,8 @@ import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { usePermissions } from '@/hooks/usePermissions';
 import { lastArrivalDate } from '@/lib/purchaseArrivals';
 import { PurchaseDialog } from './PurchaseDialog';
+import { statusLabel, statusOptions } from '@/lib/statusLabels';
+import { useFormat } from '@/hooks/useFormat';
 
 interface PurchaseListProps {
   // The purchase order open in the dialog; the page opens a newly created one here too
@@ -16,6 +19,8 @@ interface PurchaseListProps {
 }
 
 export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListProps) => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission('canEditPurchases');
   const { organizationId, hasOrganization } = useCurrentOrganization();
@@ -79,75 +84,58 @@ export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListPro
     return statusMap[status as keyof typeof statusMap] || 'bg-gray-100 text-gray-800 border-gray-200';
   };
 
-  const getStatusText = (status: string) => {
-    const textMap = {
-      'pending': '待確認',
-      'confirmed': '已下單',
-      'partial_received': '部分入庫',
-      'completed': '已完成',
-      'cancelled': '已取消'
-    };
-    return textMap[status as keyof typeof textMap] || status;
-  };
-
   const columns: TableColumn[] = [
     {
       key: 'po_number',
-      title: '採購單號',
+      title: t('terms:purchaseNumber'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'factories.name',
-      title: '工廠',
+      title: t('terms:factory'),
       sortable: true,
       filterable: false,
       render: (value, row) => <span className="text-gray-700">{row.factories?.name}</span>
     },
     {
       key: 'status',
-      title: '狀態',
+      title: t('terms:status'),
       sortable: true,
       filterable: true,
-      filterOptions: [
-        { value: 'pending', label: '待確認' },
-        { value: 'confirmed', label: '已下單' },
-        { value: 'partial_received', label: '部分入庫' },
-        { value: 'completed', label: '已完成' },
-        { value: 'cancelled', label: '已取消' }
-      ],
+      filterOptions: statusOptions('purchase'),
       render: (value) => (
         <Badge variant="outline" className={getStatusBadge(value)}>
-          {getStatusText(value)}
+          {statusLabel('purchase', value)}
         </Badge>
       )
     },
     {
       key: 'order_date',
-      title: '下單日期',
+      title: t('orderDate'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {new Date(value).toLocaleDateString('zh-TW')}
+          {formatDate(value)}
         </span>
       )
     },
     {
       key: 'expected_arrival_date',
-      title: '預計到貨日期',
+      title: t('terms:expectedArrival'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {value ? new Date(value).toLocaleDateString('zh-TW') : '未設定'}
+          {value ? formatDate(value) : t('terms:notSet')}
         </span>
       )
     },
     {
       key: 'total_amount',
-      title: '總金額',
+      title: t('totalAmount'),
       sortable: true,
       filterable: false,
       render: (value, row) => {
@@ -160,14 +148,14 @@ export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListPro
     },
     {
       key: 'last_arrival_date',
-      title: '最近入庫',
+      title: t('lastReceived'),
       sortable: true,
       filterable: false,
-      render: (value) => <span className="text-gray-700">{value ? new Date(value).toLocaleDateString('zh-TW') : '-'}</span>
+      render: (value) => <span className="text-gray-700">{value ? formatDate(value) : '-'}</span>
     },
     {
       key: 'note',
-      title: '備註',
+      title: t('terms:note'),
       sortable: false,
       filterable: false,
       render: (value) => <span className="block max-w-xs truncate text-gray-700" title={value || undefined}>{value || '-'}</span>
@@ -178,7 +166,7 @@ export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListPro
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -188,7 +176,7 @@ export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListPro
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">載入中...</div>
+          <div className="text-center text-gray-700">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -200,15 +188,15 @@ export const PurchaseList = ({ selectedId, onSelectedIdChange }: PurchaseListPro
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">採購單列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('list.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EnhancedTable
             columns={columns}
             data={purchases || []}
             loading={isLoading}
-            searchPlaceholder="搜尋採購單號、工廠名稱..."
-            emptyMessage="沒有找到採購單"
+            searchPlaceholder={t('list.search')}
+            emptyMessage={t('list.empty')}
             onRowClick={handleView}
           />
         </CardContent>

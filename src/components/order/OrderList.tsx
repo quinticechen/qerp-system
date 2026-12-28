@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +10,12 @@ import { EnhancedTable, TableColumn } from '@/components/ui/enhanced-table';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
+import { statusLabel, statusOptions } from '@/lib/statusLabels';
+import { useFormat } from '@/hooks/useFormat';
 
 export const OrderList = () => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   useOpenRecordFromUrl(setSelectedId);
   const { hasPermission } = usePermissions();
@@ -66,94 +71,61 @@ export const OrderList = () => {
     return statusMap[status as keyof typeof statusMap] || 'bg-gray-100 text-gray-800 border-gray-200';
   };
 
-  const getStatusText = (status: string) => {
-    const textMap = {
-      'pending': '待處理',
-      'confirmed': '已確認',
-      'in_production': '生產中',
-      'factory_ordered': '已向工廠下單',
-      'completed': '已完成',
-      'cancelled': '已取消'
-    };
-    return textMap[status as keyof typeof textMap] || status;
-  };
-
   const columns: TableColumn[] = [
     {
       key: 'order_number',
-      title: '訂單號',
+      title: t('terms:orderNumber'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'customers.name',
-      title: '客戶',
+      title: t('terms:customer'),
       sortable: true,
       filterable: false,
       render: (value, row) => <span className="text-gray-700">{row.customers?.name}</span>
     },
     {
       key: 'status',
-      title: '狀態',
+      title: t('terms:status'),
       sortable: true,
       filterable: true,
-      filterOptions: [
-        { value: 'pending', label: '待處理' },
-        { value: 'confirmed', label: '已確認' },
-        { value: 'in_production', label: '生產中' },
-        { value: 'factory_ordered', label: '已向工廠下單' },
-        { value: 'completed', label: '已完成' },
-        { value: 'cancelled', label: '已取消' }
-      ],
+      filterOptions: statusOptions('order'),
       render: (value) => (
         <Badge variant="outline" className={getStatusBadge(value)}>
-          {getStatusText(value)}
+          {statusLabel('order', value)}
         </Badge>
       )
     },
     {
       key: 'payment_status',
-      title: '付款狀態',
+      title: t('paymentStatus'),
       sortable: true,
       filterable: false,
-      render: (value) => {
-        const paymentStatusMap = {
-          'unpaid': '未付款',
-          'partial_paid': '部分付款',
-          'paid': '已付款'
-        };
-        return <span className="text-gray-700">{paymentStatusMap[value as keyof typeof paymentStatusMap] || value}</span>;
-      }
+      render: (value) => <span className="text-gray-700">{statusLabel('payment', value)}</span>
     },
     {
       key: 'shipping_status',
-      title: '出貨狀態',
+      title: t('shippingStatus'),
       sortable: true,
       filterable: false,
-      render: (value) => {
-        const shippingStatusMap = {
-          'not_started': '未開始',
-          'partial_shipped': '部分出貨',
-          'shipped': '已出貨'
-        };
-        return <span className="text-gray-700">{shippingStatusMap[value as keyof typeof shippingStatusMap] || value}</span>;
-      }
+      render: (value) => <span className="text-gray-700">{statusLabel('orderShipping', value)}</span>
     },
     {
       key: 'created_at',
-      title: '建立時間',
+      title: t('terms:createdAt'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {new Date(value).toLocaleDateString('zh-TW')}
+          {formatDate(value)}
         </span>
       )
     },
     {
       key: 'note',
-      title: '備註',
+      title: t('terms:note'),
       sortable: false,
       filterable: false,
       render: (value) => <span className="block max-w-xs truncate text-gray-700" title={value || undefined}>{value || '-'}</span>
@@ -164,7 +136,7 @@ export const OrderList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -174,7 +146,7 @@ export const OrderList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">載入中...</div>
+          <div className="text-center text-gray-700">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -186,15 +158,15 @@ export const OrderList = () => {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">訂單列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('list.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EnhancedTable
             columns={columns}
             data={orders || []}
             loading={isLoading}
-            searchPlaceholder="搜尋訂單號、客戶名稱..."
-            emptyMessage="沒有找到訂單"
+            searchPlaceholder={t('list.search')}
+            emptyMessage={t('list.empty')}
             onRowClick={handleEdit}
           />
         </CardContent>

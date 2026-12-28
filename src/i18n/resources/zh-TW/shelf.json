@@ -1,0 +1,43 @@
+{
+  "new": "新增貨架",
+  "add": "新增",
+  "name": "貨架名稱",
+  "nameExample": "例如：1A 上",
+  "duplicateName": "已有相同名稱的貨架",
+  "location": "位置",
+  "locationExample": "例如：一樓",
+  "subject": "貨架",
+  "createdTitle": "已新增貨架",
+  "created": "貨架「{{name}}」已建立",
+  "createError": "新增失敗",
+  "createDescription": "新增後即可在「新增入庫」選擇此貨架存放布卷",
+  "updated": "已更新貨架",
+  "updatedHint": "入庫記錄與新增入庫的倉庫選項會同步顯示新名稱",
+  "deactivated": "已停用貨架",
+  "activated": "已啟用貨架",
+  "deactivatedHint": "「{{name}}」不能再放入新的布卷，現有布卷不受影響",
+  "activatedHint": "「{{name}}」可以放入布卷",
+  "edit": "編輯貨架",
+  "title": "貨架：{{name}}",
+  "description": "此貨架目前存放的產品與數量（僅計算尚有庫存的布卷）",
+  "products": "存放產品",
+  "loadError": "載入失敗：{{message}}",
+  "noProducts": "此貨架目前沒有存放任何產品",
+  "grade": "品級",
+  "rolls": "卷數",
+  "quantityKg": "數量 (kg)",
+  "total": "合計",
+  "list": {
+    "rolls": "布卷數",
+    "stockKg": "庫存數量 (kg)",
+    "emptyShelf": "空貨架",
+    "title": "貨架列表",
+    "loadError": "載入貨架失敗：{{message}}",
+    "search": "搜尋貨架名稱...",
+    "empty": "尚無貨架，點擊右上角「新增貨架」建立"
+  },
+  "seo": {
+    "description": "管理倉庫貨架，查看每個貨架存放的產品與數量。",
+    "keywords": "貨架管理, 倉庫貨架, 庫存位置, 布卷存放"
+  }
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/common/NumberInput';
@@ -46,6 +47,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
   onNoteChange,
   productErrors,
 }) => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
   // Get unique product names
   const uniqueProductNames = [...new Set(allProducts?.map(p => p.name))];
 
@@ -64,15 +66,15 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
     <div className="space-y-4">
       {/* Products Section Header */}
       <div className="flex justify-between items-center">
-        <Label className="text-gray-800">產品明細 *</Label>
+        <Label className="text-gray-800">{t('form.items')}</Label>
         <div className="flex gap-2">
           <Button
             type="button"
             variant="outline"
-            onClick={onCreateProduct} size="icon" aria-label="新增產品" title="新增產品">
+            onClick={onCreateProduct} size="icon" aria-label={t('terms:newProduct')} title={t('terms:newProduct')}>
             <PackagePlus className="h-4 w-4" />
           </Button>
-          <Button type="button" variant="outline" onClick={onAddProduct} size="icon" aria-label="新增明細" title="新增明細">
+          <Button type="button" variant="outline" onClick={onAddProduct} size="icon" aria-label={t('form.addItem')} title={t('form.addItem')}>
             <Plus className="h-4 w-4" />
           </Button>
         </div>
@@ -87,7 +89,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
         const colorOptions = colorVariants.map(variant => {
           const displayText = variant.color && variant.color_code 
             ? `${variant.color} (${variant.color_code})`
-            : variant.color || variant.color_code || '無顏色';
+            : variant.color || variant.color_code || t('form.noColor');
           
           return {
             value: variant.id,
@@ -100,14 +102,14 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
             <CardContent className="p-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-gray-800">產品名稱 *</Label>
+                  <Label className="text-gray-800">{t('terms:productNameRequired')}</Label>
                   <Combobox
                     options={productNameOptions}
                     value={product.base_product_name}
                     onValueChange={(value) => onUpdateProduct(index, 'base_product_name', value)}
-                    placeholder="選擇產品..."
-                    searchPlaceholder="搜尋產品..."
-                    emptyText="未找到產品"
+                    placeholder={t('form.selectProduct')}
+                    searchPlaceholder={t('form.searchProduct')}
+                    emptyText={t('form.productEmpty')}
                     className="w-full"
                   />
                   {productFieldErrors?.product_id && (
@@ -116,14 +118,14 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-800">顏色/色碼 *</Label>
+                  <Label className="text-gray-800">{t('form.colorRequired')}</Label>
                   <Combobox
                     options={colorOptions}
                     value={product.product_id}
                     onValueChange={(value) => onUpdateProduct(index, 'product_id', value)}
-                    placeholder="選擇顏色/色碼..."
-                    searchPlaceholder="搜尋顏色或色碼..."
-                    emptyText="未找到顏色"
+                    placeholder={t('form.selectColor')}
+                    searchPlaceholder={t('form.searchColor')}
+                    emptyText={t('form.colorEmpty')}
                     disabled={!product.base_product_name}
                     className="w-full"
                   />
@@ -133,9 +135,9 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-800">公斤數 *</Label>
+                  <Label className="text-gray-800">{t('form.kgRequired')}</Label>
                   <NumberInput
-                    aria-label={`第 ${index + 1} 項公斤數`}
+                    aria-label={t('form.kgCell', { position: index + 1 })}
                     value={product.quantity}
                     onValueChange={(value) => onUpdateProduct(index, 'quantity', value)}
                     className="border-gray-200 text-gray-900"
@@ -146,9 +148,9 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-gray-800">單價 (每公斤) *</Label>
+                  <Label className="text-gray-800">{t('form.unitPriceRequired')}</Label>
                   <NumberInput
-                    aria-label={`第 ${index + 1} 項單價`}
+                    aria-label={t('form.unitPriceCell', { position: index + 1 })}
                     value={product.unit_price}
                     onValueChange={(value) => onUpdateProduct(index, 'unit_price', value)}
                     className="border-gray-200 text-gray-900"
@@ -161,7 +163,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
 
               <div className="mt-4 flex justify-between items-center">
                 <div className="text-sm text-gray-700">
-                  小計: ${((Number(product.quantity) || 0) * (Number(product.unit_price) || 0)).toLocaleString()}
+                  {t('form.subtotal', { amount: ((Number(product.quantity) || 0) * (Number(product.unit_price) || 0)).toLocaleString() })}
                 </div>
                 {products.length > 1 && (
                   <Button
@@ -182,12 +184,12 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
 
       {/* Order Note */}
       <div className="space-y-2">
-        <Label htmlFor="note" className="text-gray-800">訂單備註</Label>
+        <Label htmlFor="note" className="text-gray-800">{t('note')}</Label>
         <Textarea
           id="note"
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
-          placeholder="輸入訂單備註..."
+          placeholder={t('notePlaceholder')}
           className="border-gray-200 text-gray-900"
         />
       </div>
@@ -195,7 +197,7 @@ export const OrderProductSection: React.FC<OrderProductSectionProps> = ({
       {/* Order Total */}
       <div className="bg-gray-50 p-4 rounded-lg">
         <div className="text-lg font-semibold text-gray-900">
-          訂單總計: ${products.reduce((total, p) => total + (Number(p.quantity) || 0) * (Number(p.unit_price) || 0), 0).toLocaleString()}
+          {t('form.total', { amount: products.reduce((total, p) => total + (Number(p.quantity) || 0) * (Number(p.unit_price) || 0), 0).toLocaleString() })}
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import type { ApiChanges } from '@/lib/api/client';
 
 // Fields of the 組織資訊 card (docs/requirements/ORGANIZATION_INFO.md)
@@ -31,13 +32,14 @@ export interface OrganizationInfoFieldDef {
   maxLength?: number;
 }
 
-export const ORGANIZATION_INFO_FIELDS: OrganizationInfoFieldDef[] = [
-  { key: 'name', label: '組織名稱', type: 'text', required: true, maxLength: 100, placeholder: '請輸入組織名稱' },
-  { key: 'tax_id', label: '統一編號', type: 'text', inputMode: 'numeric', maxLength: 8, placeholder: '8 位數字' },
-  { key: 'phone', label: '電話', type: 'tel', placeholder: '例：02-1234-5678' },
-  { key: 'fax', label: '傳真', type: 'tel', placeholder: '例：02-1234-5679' },
-  { key: 'address', label: '地址', type: 'text', wide: true, placeholder: '請輸入完整地址' },
-  { key: 'bank_account', label: '銀行帳號', type: 'text', wide: true, placeholder: '例：台灣銀行 中山分行 123-456-789' },
+// Labels and messages follow the Interface Locale, so call these while rendering or submitting
+export const organizationInfoFields = (): OrganizationInfoFieldDef[] => [
+  { key: 'name', label: i18n.t('organization:info.name'), type: 'text', required: true, maxLength: 100, placeholder: i18n.t('organization:info.missingName') },
+  { key: 'tax_id', label: i18n.t('organization:info.taxId'), type: 'text', inputMode: 'numeric', maxLength: 8, placeholder: i18n.t('organization:info.taxIdPlaceholder') },
+  { key: 'phone', label: i18n.t('organization:info.phone'), type: 'tel', placeholder: i18n.t('organization:info.phoneExample') },
+  { key: 'fax', label: i18n.t('organization:info.fax'), type: 'tel', placeholder: i18n.t('organization:info.faxExample') },
+  { key: 'address', label: i18n.t('organization:info.address'), type: 'text', wide: true, placeholder: i18n.t('organization:info.addressPlaceholder') },
+  { key: 'bank_account', label: i18n.t('organization:info.bankAccount'), type: 'text', wide: true, placeholder: i18n.t('organization:info.bankAccountExample') },
 ];
 
 export const TAX_ID_PATTERN = /^[0-9]{8}$/;
@@ -54,9 +56,9 @@ export const toOrganizationInfoForm = (info: OrganizationInfo): OrganizationInfo
 // Same rules as update_organization_info, so most mistakes are caught before saving
 export const validateOrganizationInfo = (form: OrganizationInfoForm): Partial<Record<OrganizationInfoKey, string>> => {
   const errors: Partial<Record<OrganizationInfoKey, string>> = {};
-  if (!form.name.trim()) errors.name = '請輸入組織名稱';
+  if (!form.name.trim()) errors.name = i18n.t('organization:info.missingName');
   const taxId = form.tax_id.trim();
-  if (taxId && !TAX_ID_PATTERN.test(taxId)) errors.tax_id = '統一編號須為 8 位數字';
+  if (taxId && !TAX_ID_PATTERN.test(taxId)) errors.tax_id = i18n.t('organization:info.invalidTaxId');
   return errors;
 };
 
@@ -64,7 +66,7 @@ export const validateOrganizationInfo = (form: OrganizationInfoForm): Partial<Re
 export const organizationInfoChanges = (saved: OrganizationInfo, form: OrganizationInfoForm): ApiChanges => {
   const before = toOrganizationInfoForm(saved);
   const changes: ApiChanges = {};
-  for (const { key } of ORGANIZATION_INFO_FIELDS) {
+  for (const key of Object.keys(before) as OrganizationInfoKey[]) {
     const value = form[key].trim();
     if (value !== before[key].trim()) changes[key] = value;
   }

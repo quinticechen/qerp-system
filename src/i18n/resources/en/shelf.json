@@ -1,0 +1,43 @@
+{
+  "new": "New shelf",
+  "add": "Add",
+  "name": "Shelf name",
+  "nameExample": "e.g. 1A top",
+  "duplicateName": "A shelf with this name already exists",
+  "location": "Location",
+  "locationExample": "e.g. Ground floor",
+  "subject": "shelf",
+  "createdTitle": "Shelf added",
+  "created": "Shelf \"{{name}}\" created",
+  "createError": "Could not add the shelf",
+  "createDescription": "You can then choose this shelf when receiving rolls",
+  "updated": "Shelf saved",
+  "updatedHint": "Receiving records and the warehouse list show the new name",
+  "deactivated": "Shelf deactivated",
+  "activated": "Shelf activated",
+  "deactivatedHint": "\"{{name}}\" no longer takes new rolls; the rolls on it are not affected",
+  "activatedHint": "\"{{name}}\" can take rolls",
+  "edit": "Edit shelf",
+  "title": "Shelf: {{name}}",
+  "description": "Products and quantities on this shelf (only rolls still in stock)",
+  "products": "Products on this shelf",
+  "loadError": "Could not load: {{message}}",
+  "noProducts": "This shelf is empty",
+  "grade": "Grade",
+  "rolls": "Rolls",
+  "quantityKg": "Quantity (kg)",
+  "total": "Total",
+  "list": {
+    "rolls": "Rolls",
+    "stockKg": "Stock (kg)",
+    "emptyShelf": "Empty shelf",
+    "title": "Shelf list",
+    "loadError": "Could not load the shelves: {{message}}",
+    "search": "Search shelves...",
+    "empty": "No shelves yet. Add one with \"New shelf\" at the top right"
+  },
+  "seo": {
+    "description": "Manage warehouse shelves and see what each one holds.",
+    "keywords": "shelves, warehouse, stock location, rolls"
+  }
+}

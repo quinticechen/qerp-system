@@ -11,7 +11,7 @@ import {
   formatAuditValue,
 } from '@/lib/auditLabels';
 import { useFormat } from '@/hooks/useFormat';
-import { ROLE_LABELS } from '@/lib/roles';
+import { isOrganizationRole, roleLabel } from '@/lib/roles';
 import { RecordIdButton } from './RecordIdButton';
 
 interface RecordAuditHistoryProps {
@@ -22,9 +22,9 @@ interface RecordAuditHistoryProps {
 type Names = Record<string, string>;
 
 const formatFieldValue = (table: string, field: string, value: Json | undefined, names: Names) => {
-  const codes = AUDIT_VALUE_LABELS[`${table}.${field}`];
+  const codes = AUDIT_VALUE_LABELS[`${table}.${field}`]?.();
   if (codes && typeof value === 'string' && codes[value]) return codes[value];
-  if (field === 'role' && typeof value === 'string' && value in ROLE_LABELS) return ROLE_LABELS[value as keyof typeof ROLE_LABELS];
+  if (field === 'role' && isOrganizationRole(value)) return roleLabel(value);
   return field in REFERENCE_FIELDS && typeof value === 'string' && names[value] ? names[value] : formatAuditValue(value);
 };
 

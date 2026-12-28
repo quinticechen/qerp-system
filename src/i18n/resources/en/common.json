@@ -106,5 +106,8 @@
   "unfinished": {
     "label": "Not available yet",
     "description": "Feature not available yet"
+  },
+  "errors": {
+    "actionFailed": "Something went wrong. Try again later"
   }
 }

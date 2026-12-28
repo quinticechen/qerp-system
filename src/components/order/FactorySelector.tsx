@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
   selectedFactoryIds,
   onFactoriesChange,
 }) => {
+  const { t } = useTranslation('order');
   const { organizationId } = useCurrentOrganization();
   
   const { data: factories } = useQuery({
@@ -75,9 +77,9 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
           <Combobox
             options={factoryOptions}
             onValueChange={handleAddFactory}
-            placeholder="選擇工廠..."
-            searchPlaceholder="搜尋工廠..."
-            emptyText="未找到工廠"
+            placeholder={t('factorySelector.select')}
+            searchPlaceholder={t('factorySelector.search')}
+            emptyText={t('factorySelector.empty')}
             className="w-full"
           />
         </div>
@@ -85,7 +87,7 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
         {/* Selected Factories Display */}
         {selectedFactories.length > 0 ? (
           <div className="space-y-2">
-            <div className="text-sm font-medium text-gray-700">已選擇的工廠：</div>
+            <div className="text-sm font-medium text-gray-700">{t('factorySelector.selected')}</div>
             {selectedFactories.map((factory) => (
               <div key={factory.id} className="flex items-center justify-between p-2 bg-blue-50 rounded">
                 <span className="text-gray-800">{factory.name}</span>
@@ -101,7 +103,7 @@ export const FactorySelector: React.FC<FactorySelectorProps> = ({
             ))}
           </div>
         ) : (
-          <div className="text-gray-500 text-sm">尚未選擇工廠</div>
+          <div className="text-gray-500 text-sm">{t('factorySelector.none')}</div>
         )}
       </CardContent>
     </Card>

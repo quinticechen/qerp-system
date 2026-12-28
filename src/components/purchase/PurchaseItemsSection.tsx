@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
@@ -42,15 +43,16 @@ export const PurchaseItemsSection: React.FC<PurchaseItemsSectionProps> = ({
   setColorOpens,
   itemErrors,
 }) => {
+  const { t } = useTranslation('purchase');
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Label className="text-gray-800">採購項目 *</Label>
+        <Label className="text-gray-800">{t('form.items')}</Label>
         <Button
             type="button"
             variant="outline"
             onClick={addItem}
-            className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label="新增項目" title="新增項目">
+            className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label={t('form.addItem')} title={t('form.addItem')}>
             <Plus className="h-4 w-4" />
         </Button>
       </div>

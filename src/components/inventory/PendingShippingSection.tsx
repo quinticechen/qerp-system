@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +18,7 @@ interface PendingShippingItem {
 }
 
 export const PendingShippingSection: React.FC = () => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
   const { organizationId, hasOrganization } = useCurrentOrganization();
 
   const { data: pendingShipping, isLoading } = useQuery({
@@ -59,21 +61,21 @@ export const PendingShippingSection: React.FC = () => {
   const columns: TableColumn[] = [
     {
       key: 'product_name',
-      title: '產品名稱',
+      title: t('terms:productName'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'color',
-      title: '顏色',
+      title: t('terms:color'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'color_code',
-      title: '色碼',
+      title: t('terms:colorCode'),
       sortable: false,
       filterable: false,
       render: (value) => value ? (
@@ -84,21 +86,21 @@ export const PendingShippingSection: React.FC = () => {
     },
     {
       key: 'total_pending',
-      title: '待出貨數量',
+      title: t('pendingShipping.quantity'),
       sortable: true,
       filterable: false,
       render: (value) => <StockBadge currentStock={value} type="pending-out" />
     },
     {
       key: 'order_number',
-      title: '訂單號',
+      title: t('terms:orderNumber'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value}</span>
     },
     {
       key: 'customer_name',
-      title: '客戶',
+      title: t('terms:customer'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value}</span>
@@ -109,10 +111,10 @@ export const PendingShippingSection: React.FC = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">待出貨</CardTitle>
+          <CardTitle className="text-gray-900">{t('terms:pendingShipping')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-4 text-gray-500">請先選擇組織</div>
+          <div className="text-center py-4 text-gray-500">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -122,10 +124,10 @@ export const PendingShippingSection: React.FC = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">待出貨</CardTitle>
+          <CardTitle className="text-gray-900">{t('terms:pendingShipping')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-4 text-gray-500">載入中...</div>
+          <div className="text-center py-4 text-gray-500">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -134,16 +136,16 @@ export const PendingShippingSection: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-gray-900">待出貨</CardTitle>
-        <p className="text-sm text-gray-600">還沒出貨給客人的產品</p>
+        <CardTitle className="text-gray-900">{t('terms:pendingShipping')}</CardTitle>
+        <p className="text-sm text-gray-600">{t('pendingShipping.description')}</p>
       </CardHeader>
       <CardContent>
         <EnhancedTable
           columns={columns}
           data={pendingShipping || []}
           loading={isLoading}
-          searchPlaceholder="搜尋產品名稱、訂單號、客戶..."
-          emptyMessage="目前沒有待出貨的產品"
+          searchPlaceholder={t('pendingShipping.search')}
+          emptyMessage={t('pendingShipping.empty')}
         />
       </CardContent>
     </Card>

@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({
   orderSearchOpen,
   setOrderSearchOpen,
 }) => {
+  const { t } = useTranslation('purchase');
   const handleOrderSelection = (orderId: string) => {
     if (!selectedOrderIds.includes(orderId)) {
       setSelectedOrderIds([...selectedOrderIds, orderId]);
@@ -42,18 +44,18 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-gray-800">關聯訂單 (可選擇多個)</Label>
+        <Label className="text-gray-800">{t('form.orders')}</Label>
         <Popover open={orderSearchOpen} onOpenChange={setOrderSearchOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="ml-2" size="icon" aria-label="搜尋並添加訂單" title="搜尋並添加訂單">
+              <Button variant="outline" className="ml-2" size="icon" aria-label={t('form.searchAndAddOrder')} title={t('form.searchAndAddOrder')}>
                 <Plus className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0 bg-white shadow-lg border border-gray-200 z-50">
               <Command>
-                <CommandInput placeholder="搜尋訂單編號..." className="h-9" />
+                <CommandInput placeholder={t('form.searchOrder')} className="h-9" />
                 <CommandList className="max-h-60">
-                  <CommandEmpty>未找到訂單。</CommandEmpty>
+                  <CommandEmpty>{t('form.orderEmpty')}</CommandEmpty>
                   <CommandGroup>
                     {orders?.map((order) => (
                       <CommandItem
@@ -100,8 +102,8 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({
                   size="icon"
                   onClick={() => removeOrder(orderId)}
                   className="h-8 w-8 text-red-600 hover:text-red-700"
-                  aria-label={`移除訂單 ${order?.order_number ?? ''}`}
-                  title="移除訂單"
+                  aria-label={t('form.removeOrderNamed', { number: order?.order_number ?? '' })}
+                  title={t('form.removeOrder')}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -109,7 +111,7 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({
             );
           })
         ) : (
-          <div className="text-gray-500 text-sm">尚未選擇訂單</div>
+          <div className="text-gray-500 text-sm">{t('form.noOrders')}</div>
         )}
       </div>
     </div>

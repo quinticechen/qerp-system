@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +9,7 @@ import { InventoryDialog } from './InventoryDialog';
 import { EnhancedTable, TableColumn } from '@/components/ui/enhanced-table';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
+import { useFormat } from '@/hooks/useFormat';
 
 interface InventoryListProps {
   selectedInventoryId?: string | null;
@@ -17,6 +19,8 @@ interface InventoryListProps {
 }
 
 export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryId, onInventorySelected, readOnly = false }) => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   useOpenRecordFromUrl(setSelectedId);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
@@ -110,14 +114,14 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
   const columns: TableColumn[] = [
     {
       key: 'purchase_orders.po_number',
-      title: '採購單號',
+      title: t('terms:purchaseNumber'),
       sortable: true,
       filterable: false,
       render: (value, row) => <span className="font-medium text-gray-900">{row.purchase_orders?.po_number}</span>
     },
     {
       key: 'factories.name',
-      title: '工廠',
+      title: t('terms:factory'),
       sortable: true,
       filterable: true,
       filterOptions: factories?.map(factory => ({
@@ -128,18 +132,18 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
     },
     {
       key: 'arrival_date',
-      title: '到貨日期',
+      title: t('arrivalDate'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {new Date(value).toLocaleDateString('zh-TW')}
+          {formatDate(value)}
         </span>
       )
     },
     {
       key: 'total_quantity',
-      title: '總重量',
+      title: t('totalWeight'),
       sortable: true,
       filterable: false,
       render: (value, row) => {
@@ -147,19 +151,19 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
           (sum: number, roll: any) => sum + roll.quantity, 
           0
         ) || 0;
-        return <span className="text-gray-700">{totalQuantity.toFixed(2)} 公斤</span>;
+        return <span className="text-gray-700">{t('terms:kg', { amount: totalQuantity.toFixed(2) })}</span>;
       }
     },
     {
       key: 'total_rolls',
-      title: '總卷數',
+      title: t('terms:totalRolls'),
       sortable: true,
       filterable: false,
       render: (value, row) => <span className="text-gray-700">{row.inventory_rolls?.length || 0}</span>
     },
     {
       key: 'quality_distribution',
-      title: '品質分布',
+      title: t('list.qualityBreakdown'),
       sortable: false,
       filterable: false,
       render: (value, row) => {
@@ -181,7 +185,7 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
     },
     {
       key: 'note',
-      title: '備註',
+      title: t('terms:note'),
       sortable: false,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
@@ -192,7 +196,7 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -202,7 +206,7 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">載入中...</div>
+          <div className="text-center text-gray-700">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -212,15 +216,15 @@ export const InventoryList: React.FC<InventoryListProps> = ({ selectedInventoryI
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">入庫記錄列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('list.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EnhancedTable
             columns={columns}
             data={inventories || []}
             loading={isLoading}
-            searchPlaceholder="搜尋採購單號、工廠名稱、備註..."
-            emptyMessage="沒有找到入庫記錄"
+            searchPlaceholder={t('list.search')}
+            emptyMessage={t('list.empty')}
             onRowClick={handleView}
           />
         </CardContent>

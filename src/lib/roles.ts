@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+
 // Fixed organization roles (docs/requirements/MULTI_TENANT_RBAC.md §4.2). What each role may do lives in the
 // database table role_permissions; this file only holds what the UI shows for each role.
 
@@ -5,23 +7,17 @@
 export type MemberRole = 'admin' | 'editor' | 'viewer';
 export type OrganizationRole = MemberRole | 'owner';
 
-export interface MemberRoleOption {
-  value: MemberRole;
-  label: string;
-  description: string;
-}
+export const MEMBER_ROLES: MemberRole[] = ['admin', 'editor', 'viewer'];
+const ORGANIZATION_ROLES: OrganizationRole[] = ['owner', ...MEMBER_ROLES];
 
-export const MEMBER_ROLES: MemberRoleOption[] = [
-  { value: 'admin', label: '管理員', description: '可以操作所有功能，包含用戶管理與組織設定' },
-  { value: 'editor', label: '編輯者', description: '可以新增與編輯業務資料，並查看用戶管理與組織管理' },
-  { value: 'viewer', label: '訪客', description: '只能查看業務資料' },
-];
+// Labels follow the Interface Locale, so read them while rendering
+export const roleLabel = (role: OrganizationRole): string => i18n.t(`terms:role.${role}`);
+export const roleDescription = (role: OrganizationRole): string => i18n.t(`organization:roles.${role}Description`);
 
-export const ROLE_LABELS: Record<OrganizationRole, string> = {
-  owner: '擁有者',
-  admin: '管理員',
-  editor: '編輯者',
-  viewer: '訪客',
+/** Translate a role name the database returns in Chinese; other names are shown as they are. */
+export const roleNameLabel = (name: string): string => {
+  const role = ORGANIZATION_ROLES.find((value) => i18n.t(`terms:role.${value}`, { lng: 'zh-TW' }) === name);
+  return role ? roleLabel(role) : name;
 };
 
 export const ROLE_BADGE_CLASSES: Record<OrganizationRole, string> = {
@@ -33,3 +29,4 @@ export const ROLE_BADGE_CLASSES: Record<OrganizationRole, string> = {
 
 export const isMemberRole = (value: unknown): value is MemberRole =>
   value === 'admin' || value === 'editor' || value === 'viewer';
+export const isOrganizationRole = (value: unknown): value is OrganizationRole => value === 'owner' || isMemberRole(value);

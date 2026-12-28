@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { todayInTaiwan } from '@/lib/dates';
 import { createShipping } from '@/lib/api/shipping';
 import { apiErrorMessage } from '@/lib/api/client';
 import { NumberInput } from '@/components/common/NumberInput';
+import { qualityLabel } from '@/lib/fabricQuality';
 
 interface CreateShippingDialogProps {
   open: boolean;
@@ -53,6 +55,9 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
+  const { t } = useTranslation(['shipping', 'terms', 'common']);
+  const rollOptionLabel = (roll: { quality: string; current_quantity: number; roll_number: string }) =>
+    t('create.rollOption', { quality: qualityLabel(roll.quality), amount: roll.current_quantity, number: roll.roll_number });
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
@@ -173,7 +178,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
       note?: string;
       items: ShippingItem[];
     }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('terms:selectOrganization'));
 
       // One call writes the shipping and its rolls, takes the stock and updates the order's progress
       const result = await createShipping(organizationId, {
@@ -207,8 +212,8 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
     },
     onSuccess: (shipping) => {
       toast({
-        title: "成功",
-        description: `出貨單 ${shipping.shipping_number} 已建立`,
+        title: t('terms:success'),
+        description: t('created', { number: shipping.shipping_number }),
       });
       queryClient.invalidateQueries({ queryKey: ['shippings'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-rolls'] });
@@ -226,8 +231,8 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
     onError: (error) => {
       console.error('Error creating shipping:', error);
       toast({
-        title: "錯誤",
-        description: apiErrorMessage(error, '建立出貨單時發生錯誤'),
+        title: t('terms:error'),
+        description: apiErrorMessage(error, t('createError')),
         variant: "destructive",
       });
     },
@@ -315,16 +320,16 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
     const shippingItemErrors: { [key: string]: { rolls?: string; quantities?: string } } = {};
     
     if (!customerId) {
-      errors.customerId = "請選擇客戶";
+      errors.customerId = t('terms:missingCustomer');
     }
     
     if (!orderId) {
-      errors.orderId = "請選擇訂單";
+      errors.orderId = t('create.missingOrder');
     }
 
     // 檢查是否有選擇任何產品
     if (selectedItems.length === 0) {
-      errors.selectedItems = "請至少選擇一個產品進行出貨";
+      errors.selectedItems = t('create.missingProducts');
       setValidationErrors({ ...errors, shippingItems: shippingItemErrors });
       return;
     }
@@ -337,7 +342,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
       // 檢查是否有選擇卷數
       const validRolls = item.rolls.filter(roll => roll.inventory_roll_id);
       if (validRolls.length === 0) {
-        itemErrors.rolls = "請至少選擇一卷布料";
+        itemErrors.rolls = t('create.missingRolls');
       }
       
       // 檢查每個卷數是否有輸入出貨數量
@@ -346,7 +351,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
       );
       
       if (validRolls.length > 0 && !hasValidQuantities) {
-        itemErrors.quantities = "請輸入出貨數量";
+        itemErrors.quantities = t('create.missingQuantity');
       }
       
       if (Object.keys(itemErrors).length > 0) {
@@ -357,7 +362,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
     });
 
     if (!hasValidItems) {
-      errors.selectedItems = "請確保至少有一個產品選擇了卷數並輸入了出貨數量";
+      errors.selectedItems = t('create.missingItems');
     }
 
     if (Object.keys(errors).length > 0 || Object.keys(shippingItemErrors).length > 0) {
@@ -388,19 +393,19 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
       open={open}
       onOpenChange={onOpenChange}
       mode="create"
-      title="新增出貨單"
-      description="選擇客戶訂單並確認要出貨的項目"
+      title={t('new')}
+      description={t('create.description')}
       size="2xl"
       onSubmit={handleSubmit}
       submitting={createShippingMutation.isPending}
-      submitLabel="建立出貨單"
+      submitLabel={t('create.submit')}
     >
 
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* 客戶選擇 */}
             <div className="space-y-2">
-              <Label className="text-gray-800">客戶 *</Label>
+              <Label className="text-gray-800">{t('terms:customerRequired')}</Label>
               <Popover open={customerOpen} onOpenChange={setCustomerOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -412,16 +417,16 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                     )}
                   >
                     <span className="truncate">
-                      {selectedCustomer ? selectedCustomer.name : "選擇客戶..."}
+                      {selectedCustomer ? selectedCustomer.name : t('terms:selectCustomer')}
                     </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white shadow-lg border border-gray-200 z-50">
                   <Command>
-                    <CommandInput placeholder="搜尋客戶..." className="h-9" />
+                    <CommandInput placeholder={t('terms:searchCustomer')} className="h-9" />
                     <CommandList>
-                      <CommandEmpty>未找到客戶。</CommandEmpty>
+                      <CommandEmpty>{t('create.customerEmpty')}</CommandEmpty>
                       <CommandGroup>
                         {customers?.map((customer) => (
                           <CommandItem
@@ -457,7 +462,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
 
             {/* 訂單選擇 */}
             <div className="space-y-2">
-              <Label className="text-gray-800">訂單 *</Label>
+              <Label className="text-gray-800">{t('create.orderRequired')}</Label>
               <Popover open={orderOpen} onOpenChange={setOrderOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -470,16 +475,16 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                     )}
                   >
                     <span className="truncate">
-                      {selectedOrder ? selectedOrder.order_number : "選擇訂單..."}
+                      {selectedOrder ? selectedOrder.order_number : t('create.selectOrder')}
                     </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white shadow-lg border border-gray-200 z-50">
                   <Command>
-                    <CommandInput placeholder="搜尋訂單..." className="h-9" />
+                    <CommandInput placeholder={t('create.searchOrder')} className="h-9" />
                     <CommandList>
-                      <CommandEmpty>未找到訂單。</CommandEmpty>
+                      <CommandEmpty>{t('create.orderEmpty')}</CommandEmpty>
                       <CommandGroup>
                         {orders?.map((order) => (
                           <CommandItem
@@ -513,7 +518,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-800">出貨日期 *</Label>
+              <Label className="text-gray-800">{t('create.dateRequired')}</Label>
               <Input
                 type="date"
                 value={shippingDate}
@@ -523,11 +528,11 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-800">備註</Label>
+              <Label className="text-gray-800">{t('terms:note')}</Label>
               <Textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="輸入備註..."
+                placeholder={t('terms:notePlaceholder')}
                 className="border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
               />
             </div>
@@ -536,7 +541,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
           {orderProducts && orderProducts.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-gray-900">訂單項目</CardTitle>
+                <CardTitle className="text-gray-900">{t('create.items')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {orderProducts.map((product) => {
@@ -560,17 +565,15 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                 {product.products_new.name}
                               </h4>
                               <p className="text-sm text-gray-600">
-                                {product.products_new.color && `顏色: ${product.products_new.color}`}
+                                {product.products_new.color && t('create.color', { color: product.products_new.color })}
                                 {product.products_new.color_code && ` (${product.products_new.color_code})`}
                               </p>
                             </div>
                           <p className="text-sm text-gray-600 mt-1">
-                            訂單數量: {product.quantity}kg | 
-                            已出貨: {product.shipped_quantity || 0}kg | 
-                            待出貨: {remainingQuantity}kg
+                            {t('create.quantities', { ordered: product.quantity, shipped: product.shipped_quantity || 0, outstanding: remainingQuantity })}
                           </p>
                           <p className="text-sm text-blue-600 mt-1">
-                            庫存: {totalStock}kg ({totalRolls} 卷)
+                            {t('create.stock', { amount: totalStock, count: totalRolls })}
                           </p>
                         </div>
                       </div>
@@ -578,20 +581,20 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                       {isSelected && selectedItem && (
                         <div className="pl-6 space-y-3">
                           <div className="flex justify-between items-center">
-                            <Label className="text-gray-800">選擇布卷</Label>
+                            <Label className="text-gray-800">{t('selectRoll')}</Label>
                             {availableRollsForProduct.length > 0 && (
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => addRollToItem(product.id)}
-                                className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label="新增布卷" title="新增布卷">
+                                className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label={t('addRoll')} title={t('addRoll')}>
                                 <Plus className="h-4 w-4" />
                               </Button>
                             )}
                           </div>
 
                            {availableRollsForProduct.length === 0 ? (
-                            <p className="text-sm text-red-600">⚠️ 此產品無庫存布卷可供出貨</p>
+                            <p className="text-sm text-red-600">{t('create.noStock')}</p>
                           ) : (
                             <>
                               {validationErrors.shippingItems?.[product.id]?.rolls && (
@@ -609,7 +612,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                               return (
                                 <div key={rollIndex} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-3 border border-gray-100 rounded">
                                   <div className="space-y-2">
-                                    <Label className="text-gray-800">選擇布卷</Label>
+                                    <Label className="text-gray-800">{t('selectRoll')}</Label>
                                     <Popover 
                                       open={rollSelectors[rollSelectorKey] || false} 
                                       onOpenChange={(open) => setRollSelectors(prev => ({...prev, [rollSelectorKey]: open}))}
@@ -622,8 +625,8 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                         >
                                           <span className="truncate">
                                             {selectedRoll ? 
-                                              `${selectedRoll.quality}級 ${selectedRoll.current_quantity}kg ${selectedRoll.roll_number}` 
-                                              : "選擇布卷"
+                                              rollOptionLabel(selectedRoll) 
+                                              : t('selectRoll')
                                             }
                                           </span>
                                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -631,10 +634,10 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                       </PopoverTrigger>
                                       <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white shadow-lg border border-gray-200 z-50">
                                         <Command>
-                                          <CommandInput placeholder="搜尋布卷..." className="h-9" />
+                                          <CommandInput placeholder={t('create.searchRoll')} className="h-9" />
                                           <ScrollArea className="max-h-60">
                                             <CommandList>
-                                              <CommandEmpty>未找到布卷。</CommandEmpty>
+                                              <CommandEmpty>{t('create.rollEmpty')}</CommandEmpty>
                                               <CommandGroup>
                                                 {availableRollsForProduct.map((availableRoll) => (
                                                   <CommandItem
@@ -648,7 +651,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                                   >
                                                     <div className="flex-1">
                                                       <div className="font-medium">
-                                                        {availableRoll.quality}級 {availableRoll.current_quantity}kg {availableRoll.roll_number}
+                                                        {rollOptionLabel(availableRoll)}
                                                       </div>
                                                     </div>
                                                     <Check
@@ -669,10 +672,10 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
 
                                   <div className="space-y-2">
                                     <Label className="text-gray-800">
-                                      出貨數量 (公斤)
+                                      {t('create.quantityKg')}
                                       {selectedRoll && (
                                         <span className="text-xs text-gray-500 ml-1">
-                                          (最多 {selectedRoll.current_quantity}kg)
+                                          {t('create.maxKg', { amount: selectedRoll.current_quantity })}
                                         </span>
                                       )}
                                     </Label>
@@ -687,7 +690,7 @@ export const CreateShippingDialog: React.FC<CreateShippingDialogProps> = ({
                                     />
                                     {showQuantityValidation && roll.shipped_quantity > maxQuantity && (
                                       <p className="text-xs text-red-600">
-                                        出貨數量不能超過布卷庫存 ({maxQuantity}kg)
+                                        {t('create.overStock', { amount: maxQuantity })}
                                       </p>
                                     )}
                                   </div>

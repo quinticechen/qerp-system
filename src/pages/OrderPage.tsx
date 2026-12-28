@@ -1,16 +1,18 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import OrderManagement from '@/components/OrderManagement';
 
 const OrderPage = () => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
   return (
     <>
       <SEO
-        title="訂單管理"
-        description="管理客戶訂單，追蹤訂單狀態，處理出貨安排。完整的訂單生命週期管理系統。"
-        keywords="訂單管理, 客戶訂單, 訂單追蹤, 出貨管理, 訂單狀態"
+        title={t('common:nav.order')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
       />
       <Layout>
         <div className="space-y-6">

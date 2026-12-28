@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,6 +11,7 @@ import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { ActiveToggleButton } from '@/components/common/ActiveToggleButton';
+import { qualityLabel } from '@/lib/fabricQuality';
 
 interface ShelfDialogProps {
   // Pass the row from the latest list data so the view shows saved changes
@@ -20,16 +22,9 @@ interface ShelfDialogProps {
   existingShelves: Shelf[];
 }
 
-const QUALITY_LABELS: Record<string, string> = {
-  A: 'A級',
-  B: 'B級',
-  C: 'C級',
-  D: 'D級',
-  defective: '瑕疵品',
-};
-
 // A shelf: its name, location and what it holds; a disabled shelf keeps its rolls but cannot receive new ones
 export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, canEdit, existingShelves }) => {
+  const { t } = useTranslation(['shelf', 'terms', 'common']);
   const { toast } = useToast();
   const { data: products, isLoading, error } = useShelfProducts(shelf?.id ?? null);
   const updateShelf = useUpdateShelf();
@@ -70,7 +65,7 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
       { id: shelf.id, changes },
       {
         onSuccess: () => {
-          toast({ title: '已更新貨架', description: '入庫記錄與新增入庫的倉庫選項會同步顯示新名稱' });
+          toast({ title: t('updated'), description: t('updatedHint') });
           setEditing(false);
         },
         onError: (mutationError: Error) => setSaveError(apiErrorMessage(mutationError)),
@@ -84,8 +79,8 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
       {
         onSuccess: () => {
           toast({
-            title: shelf.isActive ? '已停用貨架' : '已啟用貨架',
-            description: shelf.isActive ? `「${shelf.name}」不能再放入新的布卷，現有布卷不受影響` : `「${shelf.name}」可以放入布卷`,
+            title: shelf.isActive ? t('deactivated') : t('activated'),
+            description: shelf.isActive ? t('deactivatedHint', { name: shelf.name }) : t('activatedHint', { name: shelf.name }),
           });
           setEditing(false);
         },
@@ -98,8 +93,8 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
       open
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? '編輯貨架' : `貨架：${shelf.name}`}
-      description={editing ? undefined : '此貨架目前存放的產品與數量（僅計算尚有庫存的布卷）'}
+      title={editing ? t('edit') : t('title', { name: shelf.name })}
+      description={editing ? undefined : t('description')}
       size="lg"
       history={{ recordId: shelf.id }}
       onEdit={canEdit ? startEditing : undefined}
@@ -109,49 +104,49 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
       submitDisabled={!trimmedName || isDuplicate}
       error={saveError}
       editActions={
-        <ActiveToggleButton isActive={shelf.isActive} subject="貨架" onToggle={handleToggleActive} disabled={setShelfActive.isPending} />
+        <ActiveToggleButton isActive={shelf.isActive} subject={t('subject')} onToggle={handleToggleActive} disabled={setShelfActive.isPending} />
       }
     >
       {editing ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="貨架名稱" htmlFor="shelf-name" required error={isDuplicate ? '已有相同名稱的貨架' : undefined}>
-            <Input id="shelf-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：1A 上" />
+          <FormField label={t('name')} htmlFor="shelf-name" required error={isDuplicate ? t('duplicateName') : undefined}>
+            <Input id="shelf-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('nameExample')} />
           </FormField>
-          <FormField label="位置" htmlFor="shelf-location">
-            <Input id="shelf-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="例如：一樓" />
+          <FormField label={t('location')} htmlFor="shelf-location">
+            <Input id="shelf-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t('locationExample')} />
           </FormField>
         </div>
       ) : (
         <>
           <DetailSection fields>
-            <DetailField label="貨架名稱">{shelf.name}</DetailField>
-            <DetailField label="位置">{shelf.location}</DetailField>
-            <DetailField label="狀態">
+            <DetailField label={t('name')}>{shelf.name}</DetailField>
+            <DetailField label={t('location')}>{shelf.location}</DetailField>
+            <DetailField label={t('terms:status')}>
               <Badge
                 variant="outline"
                 className={shelf.isActive ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-300 bg-gray-100 text-gray-600'}
               >
-                {shelf.isActive ? '啟用' : '停用'}
+                {shelf.isActive ? t('terms:active') : t('terms:inactive')}
               </Badge>
             </DetailField>
           </DetailSection>
 
-          <DetailSection title="存放產品">
+          <DetailSection title={t('products')}>
             {isLoading ? (
-              <p className="py-8 text-center text-gray-500">載入中...</p>
+              <p className="py-8 text-center text-gray-500">{t('common:loading')}</p>
             ) : error ? (
-              <p className="py-8 text-center text-red-600">載入失敗：{(error as Error).message}</p>
+              <p className="py-8 text-center text-red-600">{t('loadError', { message: (error as Error).message })}</p>
             ) : !products || products.length === 0 ? (
-              <p className="py-8 text-center text-gray-500">此貨架目前沒有存放任何產品</p>
+              <p className="py-8 text-center text-gray-500">{t('noProducts')}</p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>產品</TableHead>
-                    <TableHead>顏色</TableHead>
-                    <TableHead>品級</TableHead>
-                    <TableHead className="text-right">卷數</TableHead>
-                    <TableHead className="text-right">數量 (kg)</TableHead>
+                    <TableHead>{t('terms:product')}</TableHead>
+                    <TableHead>{t('terms:color')}</TableHead>
+                    <TableHead>{t('grade')}</TableHead>
+                    <TableHead className="text-right">{t('rolls')}</TableHead>
+                    <TableHead className="text-right">{t('quantityKg')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -166,7 +161,7 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
                         <div className="flex flex-wrap gap-1">
                           {product.qualities.map((quality) => (
                             <Badge key={quality} variant="outline">
-                              {QUALITY_LABELS[quality] ?? quality}
+                              {qualityLabel(quality)}
                             </Badge>
                           ))}
                         </div>
@@ -178,7 +173,7 @@ export const ShelfDialog: React.FC<ShelfDialogProps> = ({ shelf, onOpenChange, c
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell colSpan={3}>合計</TableCell>
+                    <TableCell colSpan={3}>{t('total')}</TableCell>
                     <TableCell className="text-right">{totalRolls}</TableCell>
                     <TableCell className="text-right">{totalQuantity.toFixed(2)}</TableCell>
                   </TableRow>

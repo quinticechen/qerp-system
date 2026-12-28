@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import { todayInTaiwan } from '@/lib/dates';
 import { receiveInventory } from '@/lib/api/inventory';
 import { apiErrorMessage } from '@/lib/api/client';
 import { NumberInput } from '@/components/common/NumberInput';
+import { qualityOptions } from '@/lib/fabricQuality';
 
 interface CreateInventoryDialogProps {
   open: boolean;
@@ -59,6 +61,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
   onOpenChange,
   onInventoryCreated,
 }) => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { organizationId, hasOrganization } = useCurrentOrganization();
@@ -226,12 +229,12 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
   const createInventoryMutation = useMutation({
     mutationFn: async () => {
       if (!selectedPurchaseOrderId || selectedProducts.length === 0) {
-        throw new Error('請選擇採購單並新增至少一個產品');
+        throw new Error(t('create.missingSelection'));
       }
 
       const purchaseOrder = purchaseOrders?.find(po => po.id === selectedPurchaseOrderId);
       if (!purchaseOrder) {
-        throw new Error('找不到選中的採購單');
+        throw new Error(t('create.purchaseNotFound'));
       }
 
       const invalidRolls = selectedProducts.some(product => 
@@ -239,10 +242,10 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
       );
 
       if (invalidRolls) {
-        throw new Error('請確保所有布卷都有完整的資訊（倉庫、重量）');
+        throw new Error(t('create.incompleteRolls'));
       }
 
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('terms:selectOrganization'));
 
       // One call writes the batch and all its rolls; the database numbers them and updates the purchase order
       const result = await receiveInventory(organizationId, {
@@ -264,8 +267,8 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
     },
     onSuccess: (inventory) => {
       toast({
-        title: "入庫成功",
-        description: `進貨單 ${inventory.number} 已建立`,
+        title: t('create.success'),
+        description: t('create.created', { number: inventory.number }),
       });
       queryClient.invalidateQueries({ queryKey: ['inventories'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-summary'] });
@@ -280,7 +283,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
     },
     onError: (error: Error) => {
       toast({
-        title: "入庫失敗",
+        title: t('create.error'),
         description: apiErrorMessage(error),
         variant: "destructive",
       });
@@ -301,17 +304,17 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
 
     // 檢查採購單
     if (!selectedPurchaseOrderId) {
-      newErrors.purchaseOrder = '請選擇採購單';
+      newErrors.purchaseOrder = t('create.missingPurchase');
     }
 
     // 檢查到貨日期
     if (!arrivalDate) {
-      newErrors.arrivalDate = '請選擇到貨日期';
+      newErrors.arrivalDate = t('create.missingArrivalDate');
     }
 
     // 檢查是否選擇了產品
     if (selectedProducts.length === 0) {
-      newErrors.products = '請至少選擇一個產品項目';
+      newErrors.products = t('create.missingItems');
     }
 
     // 檢查每個產品的布卷資訊
@@ -320,11 +323,11 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
         const rollKey = `${product.orderItemId}_${rollIndex}`;
         
         if (!roll.warehouseId) {
-          newErrors[`${rollKey}_warehouse`] = '請選擇倉庫';
+          newErrors[`${rollKey}_warehouse`] = t('missingWarehouse');
         }
         
         if (!roll.quantity || roll.quantity <= 0) {
-          newErrors[`${rollKey}_quantity`] = '請輸入有效的重量';
+          newErrors[`${rollKey}_quantity`] = t('create.invalidWeight');
         }
       });
     });
@@ -374,18 +377,18 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
         open={open}
         onOpenChange={onOpenChange}
         mode="create"
-        title="新增入庫"
-        description="選擇採購單並確認要入庫的產品項目"
+        title={t('receive')}
+        description={t('create.description')}
         size="2xl"
         onSubmit={handleSubmit}
         submitting={createInventoryMutation.isPending}
         submitDisabled={!selectedPurchaseOrderId || selectedProducts.length === 0}
-        submitLabel="確認入庫"
+        submitLabel={t('create.submit')}
       >
           
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label className="text-gray-800">採購單 *</Label>
+              <Label className="text-gray-800">{t('create.purchaseRequired')}</Label>
               <Popover open={purchaseOrderSearchOpen} onOpenChange={setPurchaseOrderSearchOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -400,7 +403,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                     <span className="truncate">
                       {selectedPurchaseOrder 
                         ? `${selectedPurchaseOrder.po_number} - ${selectedPurchaseOrder.factories?.name}`
-                        : "選擇採購單..."
+                        : t('create.selectPurchase')
                       }
                     </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -408,10 +411,10 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-white shadow-lg border border-gray-200 z-50">
                   <Command>
-                    <CommandInput placeholder="搜尋採購單..." className="h-9" />
+                    <CommandInput placeholder={t('create.searchPurchase')} className="h-9" />
                     <CommandList>
                       <CommandEmpty>
-                        {isPurchaseOrdersLoading ? "載入中..." : "未找到採購單。"}
+                        {isPurchaseOrdersLoading ? t('common:loading') : t('create.purchaseEmpty')}
                       </CommandEmpty>
                       <CommandGroup>
                         {purchaseOrders?.map((po) => {
@@ -430,7 +433,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                 <span className="font-medium">{po.po_number}</span>
                                 <span className="text-sm text-gray-500">{po.factories?.name}</span>
                                 <div className="text-xs text-blue-600">
-                                  {pendingItemsCount} 項待入庫
+                                  {t('create.pendingItems', { count: pendingItemsCount })}
                                 </div>
                               </div>
                               <Check
@@ -453,7 +456,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-800">到貨日期 *</Label>
+              <Label className="text-gray-800">{t('arrivalDateRequired')}</Label>
               <Input
                 type="date"
                 value={arrivalDate}
@@ -469,11 +472,11 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-800">備註</Label>
+              <Label className="text-gray-800">{t('terms:note')}</Label>
               <Textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="輸入備註..."
+                placeholder={t('terms:notePlaceholder')}
                 className="border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
               />
             </div>
@@ -481,7 +484,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
             {selectedPurchaseOrder && selectedPurchaseOrder.purchase_order_items && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-gray-900">採購單項目</CardTitle>
+                  <CardTitle className="text-gray-900">{t('create.items')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {selectedPurchaseOrder.purchase_order_items.map((item) => {
@@ -504,20 +507,20 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                   {item.products_new.name}
                                 </h4>
                                 <p className="text-sm text-gray-600">
-                                  {item.products_new.color && `顏色: ${item.products_new.color}`}
-                                  {item.products_new.color_code && ` | 色碼: ${item.products_new.color_code}`}
+                                  {item.products_new.color && t('create.color', { color: item.products_new.color })}
+                                  {item.products_new.color_code && t('create.colorCode', { code: item.products_new.color_code })}
                                 </p>
                               </div>
                             </div>
                             <div className="flex space-x-2 mt-2">
                               <Badge variant="outline">
-                                叫貨: {item.ordered_quantity.toFixed(2)} kg
+                                {t('create.ordered', { amount: item.ordered_quantity.toFixed(2) })}
                               </Badge>
                               <Badge variant="secondary">
-                                已收: {(item.received_quantity || 0).toFixed(2)} kg
+                                {t('create.received', { amount: (item.received_quantity || 0).toFixed(2) })}
                               </Badge>
                               <Badge variant="default">
-                                待收: {remainingQuantity.toFixed(2)} kg
+                                {t('create.outstanding', { amount: remainingQuantity.toFixed(2) })}
                               </Badge>
                             </div>
                           </div>
@@ -526,12 +529,12 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                         {isSelected && selectedProduct && (
                           <div className="pl-6 space-y-3">
                             <div className="flex justify-between items-center">
-                              <Label className="text-gray-800">布卷記錄</Label>
+                              <Label className="text-gray-800">{t('create.rolls')}</Label>
                               <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => addRollToProduct(item.id, item.product_id)}
-                                className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label="新增布卷" title="新增布卷">
+                                className="border-gray-300 text-gray-700 hover:bg-gray-50" size="icon" aria-label={t('addRoll')} title={t('addRoll')}>
                                 <Plus className="h-4 w-4" />
                               </Button>
                             </div>
@@ -544,7 +547,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                               return (
                                 <div key={rollIndex} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-3 border border-gray-100 rounded">
                                   <div className="space-y-2">
-                                    <Label className="text-gray-800">重量 (kg) *</Label>
+                                    <Label className="text-gray-800">{t('create.weightRequired')}</Label>
                                     <NumberInput
                                       value={roll.quantity}
                                       onValueChange={(text) => {
@@ -562,7 +565,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label className="text-gray-800">品級</Label>
+                                    <Label className="text-gray-800">{t('grade')}</Label>
                                     <Select
                                       value={roll.quality}
                                       onValueChange={(value) => updateRoll(item.id, rollIndex, 'quality', value)}
@@ -571,17 +574,15 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="A">A級</SelectItem>
-                                        <SelectItem value="B">B級</SelectItem>
-                                        <SelectItem value="C">C級</SelectItem>
-                                        <SelectItem value="D">D級</SelectItem>
-                                        <SelectItem value="defective">瑕疵品</SelectItem>
+                                        {qualityOptions().map((option) => (
+                                          <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                                        ))}
                                       </SelectContent>
                                     </Select>
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label className="text-gray-800">倉庫 *</Label>
+                                    <Label className="text-gray-800">{t('warehouseRequired')}</Label>
                                     <Select
                                       value={roll.warehouseId}
                                       onValueChange={(value) => updateRoll(item.id, rollIndex, 'warehouseId', value)}
@@ -590,7 +591,7 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                         "border-gray-300 focus:border-blue-500 focus:ring-blue-500",
                                         warehouseError && "border-red-500"
                                       )}>
-                                        <SelectValue placeholder="選擇倉庫" />
+                                        <SelectValue placeholder={t('selectWarehouse')} />
                                       </SelectTrigger>
                                       <SelectContent>
                                         {warehouses?.map((warehouse) => (
@@ -606,12 +607,12 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label className="text-gray-800">貨架位置</Label>
+                                    <Label className="text-gray-800">{t('shelfPosition')}</Label>
                                     <div className="flex space-x-2">
                                       <Input
                                         value={roll.shelf || ''}
                                         onChange={(e) => updateRoll(item.id, rollIndex, 'shelf', e.target.value)}
-                                        placeholder="選填"
+                                        placeholder={t('optional')}
                                         className="border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                       />
                                       {selectedProduct.rolls.length > 1 && (
@@ -650,23 +651,23 @@ export const CreateInventoryDialog: React.FC<CreateInventoryDialogProps> = ({
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-orange-600">
               <AlertTriangle className="h-5 w-5" />
-              重量超過叫貨數量
+              {t('create.overweightTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              部分產品的布卷重量總和超過了剩餘的叫貨數量。這可能會導致庫存數據不一致。
+              {t('create.overweightMessage')}
               <br /><br />
-              您是否要繼續進行入庫？
+              {t('create.overweightQuestion')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setShowWeightWarning(false)}>
-              取消，讓我重新調整
+              {t('create.overweightBack')}
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleForceCreate}
               className="bg-orange-600 hover:bg-orange-700"
             >
-              確認繼續入庫
+              {t('create.overweightConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
