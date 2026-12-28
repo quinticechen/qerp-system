@@ -13,14 +13,15 @@
     "deactivate": "Deactivate {{subject}}"
   },
   "header": {
-    "title": "Production Management",
     "userMenu": "User menu",
     "signedInAs": "Signed in",
     "personalSettings": "Personal settings",
     "signOut": "Sign out"
   },
   "nav": {
-    "title": "Management",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "open": "Open menu",
     "group": "Main",
     "dashboard": "Dashboard",
     "product": "Products",
@@ -36,6 +37,7 @@
     "system": "Organization settings"
   },
   "organizationSwitcher": {
+    "trigger": "Switch organization: {{name}}",
     "title": "Switch organization",
     "hint": "Choose the organization to work in",
     "current": "Current",

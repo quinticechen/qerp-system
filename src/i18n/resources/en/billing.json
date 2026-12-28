@@ -63,7 +63,7 @@
     "organization": "Organization",
     "planSummary": "{{plan}} ({{members}} members, {{messages}} Query messages a month)",
     "amount": "Amount (tax included)",
-    "hint": "To subscribe for another organization, switch to it at the top right of the ERP first. The subscription renews automatically; cancel any time under Organization settings.",
+    "hint": "To subscribe for another organization, switch to it at the top of the left sidebar first. The subscription renews automatically; cancel any time under Organization settings.",
     "pay": "Continue to payment",
     "noPermission": "Only the owner or an admin of the organization can subscribe.",
     "stripeNote": "Payments are handled securely by Stripe. QERP never sees your card number",

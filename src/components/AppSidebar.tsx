@@ -7,14 +7,19 @@ import { ROUTE_PERMISSIONS } from '@/lib/routePermissions';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarHeader
+  SidebarHeader,
+  SidebarTrigger,
+  useSidebar
 } from '@/components/ui/sidebar';
+import { OrganizationSwitcher } from '@/components/organization/OrganizationSwitcher';
+import { UserMenu } from '@/components/UserMenu';
 import { 
   Package, 
   Users, 
@@ -35,6 +40,8 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { hasPermission, loading } = usePermissions();
+  const { open, isMobile, setOpenMobile } = useSidebar();
+  const toggleLabel = open || isMobile ? t('nav.collapse') : t('nav.expand');
 
   const menuItems = [
     { id: 'dashboard', label: t('nav.dashboard'), icon: BarChart3, path: '/dashboard' },
@@ -57,36 +64,53 @@ export function AppSidebar() {
     return !permission || (!loading && hasPermission(permission));
   });
 
+  const openPage = (path: string) => {
+    navigate(path);
+    setOpenMobile(false);
+  };
+
   return (
-    <Sidebar className="border-r border-slate-200 dark:border-slate-700">
-      <SidebarHeader className="p-4 border-b border-slate-200 dark:border-slate-700">
-        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200">{t('nav.title')}</h2>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="flex-row items-center gap-1 group-data-[collapsible=icon]:flex-col">
+        <div className="min-w-0 flex-1 group-data-[collapsible=icon]:flex-none">
+          <OrganizationSwitcher />
+        </div>
+        <SidebarTrigger
+          className="h-8 w-8 shrink-0 text-muted-foreground [&_svg]:size-4"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+        />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-slate-600 dark:text-slate-400 font-medium">{t('nav.group')}</SidebarGroupLabel>
+          <SidebarGroupLabel className="font-medium">{t('nav.group')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {visibleItems.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton
-                    onClick={() => navigate(item.path)}
-                    isActive={location.pathname === item.path}
-                    className={`w-full transition-all duration-200 ${
-                      location.pathname === item.path 
-                        ? 'bg-blue-500 text-white hover:bg-blue-600 font-medium shadow-sm' 
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-slate-100'
-                    }`}
-                  >
-                    <item.icon size={20} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {visibleItems.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      onClick={() => openPage(item.path)}
+                      isActive={isActive}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={item.label}
+                      tooltip={item.label}
+                      className="h-9 gap-3 text-sidebar-foreground/80 data-[active=true]:font-semibold"
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border">
+        <UserMenu />
+      </SidebarFooter>
     </Sidebar>
   );
 }

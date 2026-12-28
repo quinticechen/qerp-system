@@ -13,14 +13,15 @@
     "deactivate": "停用{{subject}}"
   },
   "header": {
-    "title": "生產管理系統",
     "userMenu": "使用者選單",
     "signedInAs": "登入帳號",
     "personalSettings": "個人設定",
     "signOut": "登出"
   },
   "nav": {
-    "title": "管理系統",
+    "collapse": "收合選單",
+    "expand": "展開選單",
+    "open": "開啟選單",
     "group": "主要功能",
     "dashboard": "儀表板",
     "product": "產品管理",
@@ -36,6 +37,7 @@
     "system": "組織設定"
   },
   "organizationSwitcher": {
+    "trigger": "切換組織：{{name}}",
     "title": "切換組織",
     "hint": "選擇要工作的組織",
     "current": "目前",

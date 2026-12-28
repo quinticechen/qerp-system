@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: built, release in review. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 built (2026-12-28; email templates drafted but not in Supabase yet), phase 4 built (2026-12-28; the language settings reach production when its PR is merged). Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: done (2026-12-28). Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phase 2 built (2026-12-28), phase 3 built (2026-12-28; email templates pasted into Supabase by the user 2026-12-28), phase 4 built (2026-12-28). Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
