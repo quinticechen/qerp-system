@@ -27,12 +27,13 @@ Details: [requirements/PRICING_AND_BILLING.md](./requirements/PRICING_AND_BILLIN
 | Feature | Page | Description |
 |---------|------|-------------|
 | Sign in, sign up, forgot password | `/login`, `/reset-password` | Email/password or Google sign-in |
-| Personal settings | Top-right menu | Email, name, change password; interface language (not in production yet) |
-| Create organization, switch organization | `/create-organization`, top-right menu | The creator becomes the owner; one account can belong to several organizations |
+| Navigation | Left sidebar | Organization switcher on top, pages by permission, account menu at the bottom. Collapses to icons (button or Ctrl/⌘ + B) and remembers the choice; on mobile it is a drawer opened by the menu button |
+| Personal settings | Account menu at the bottom of the sidebar | Email, name, change password; interface language (not in production yet) |
+| Create organization, switch organization | `/create-organization`, menu at the top of the sidebar | The creator becomes the owner; one account can belong to several organizations |
 | Accept invitation | `/accept-invitation`, invitation card on the dashboard | |
 | User management | `/user` | Invite members, change roles, deactivate (in the member's edit mode), resend invitations, view the activity log |
 | Permission guide | `/permission`, `/organization-roles` | The four fixed roles and what each can use |
-| Organization settings | `/system` | 組織資訊 (organization information): name, address, phone, fax, 統一編號 (business ID), bank account, logo (PNG/JPG up to 2 MB, replaces the default icon next to the organization name in the header); owner and admin edit, others view. Plan and billing. Transfer ownership, delete organization (owner). The other settings cards are not implemented yet and are hidden in production (CLAUDE.md "Unfinished Features") |
+| Organization settings | `/system` | 組織資訊 (organization information): name, address, phone, fax, 統一編號 (business ID), bank account, logo (PNG/JPG up to 2 MB, replaces the default icon next to the organization name in the sidebar); owner and admin edit, others view. Plan and billing. Transfer ownership, delete organization (owner). The other settings cards are not implemented yet and are hidden in production (CLAUDE.md "Unfinished Features") |
 
 ## 2. Master data
 
