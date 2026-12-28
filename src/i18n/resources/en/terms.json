@@ -1,0 +1,91 @@
+{
+  "selectOrganization": "Select an organization first",
+  "success": "Success",
+  "error": "Error",
+  "status": "Status",
+  "active": "Active",
+  "inactive": "Inactive",
+  "createdAt": "Created",
+  "note": "Note",
+  "notePlaceholder": "Enter a note...",
+  "basicInfo": "Basic information",
+  "notSet": "Not set",
+  "customer": "Customer",
+  "customerRequired": "Customer *",
+  "selectCustomer": "Select a customer...",
+  "searchCustomer": "Search customers...",
+  "missingCustomer": "Select a customer",
+  "newCustomer": "New customer",
+  "factory": "Factory",
+  "factoryRequired": "Factory *",
+  "newFactory": "New factory",
+  "product": "Product",
+  "productName": "Product name",
+  "productNameRequired": "Product name *",
+  "selectProduct": "Select a product",
+  "newProduct": "New product",
+  "unknownProduct": "Unknown product",
+  "color": "Color",
+  "colorCode": "Color code",
+  "orderNumber": "Order no.",
+  "relatedOrders": "Related orders",
+  "purchaseNumber": "PO no.",
+  "expectedArrival": "Expected arrival",
+  "shippingDate": "Shipping date",
+  "pendingReceiving": "To receive",
+  "pendingShipping": "To ship",
+  "totalRolls": "Total rolls",
+  "kg": "{{amount}} kg",
+  "rolls_one": "{{count}} roll",
+  "rolls_other": "{{count}} rolls",
+  "shippedKg": "{{amount}} kg shipped",
+  "receivedKg": "{{amount}} kg received",
+  "cancelReason": " (reason: {{reason}})",
+  "removeRoll": "Remove roll {{position}}",
+  "rollsTotal_one": "{{count}} roll, {{amount}} kg",
+  "rollsTotal_other": "{{count}} rolls, {{amount}} kg",
+  "statuses": {
+    "order": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "factory_ordered": "Ordered from factory",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "payment": {
+      "unpaid": "Unpaid",
+      "partial_paid": "Partially paid",
+      "paid": "Paid"
+    },
+    "orderShipping": {
+      "not_started": "Not started",
+      "partial_shipped": "Partially shipped",
+      "shipped": "Shipped"
+    },
+    "purchase": {
+      "pending": "To confirm",
+      "confirmed": "Ordered",
+      "partial_arrived": "Partially arrived",
+      "partial_received": "Partially received",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "shipping": {
+      "shipped": "Shipped",
+      "cancelled": "Cancelled"
+    }
+  },
+  "quality": {
+    "A": "Grade A",
+    "B": "Grade B",
+    "C": "Grade C",
+    "D": "Grade D",
+    "defective": "Defective"
+  },
+  "role": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  }
+}

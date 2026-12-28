@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
 
 export const FactoryList = () => {
+  const { t } = useTranslation(['partner', 'terms', 'common']);
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission('canEditFactories');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -49,35 +51,35 @@ export const FactoryList = () => {
   const columns: TableColumn[] = [
     {
       key: 'name',
-      title: '工廠名稱',
+      title: t('factory.name'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'contact_person',
-      title: '聯絡人',
+      title: t('contactPerson'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'phone',
-      title: '手機',
+      title: t('phone'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'landline_phone',
-      title: '市話',
+      title: t('landlinePhone'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'fax',
-      title: '傳真',
+      title: t('fax'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
@@ -91,7 +93,7 @@ export const FactoryList = () => {
     },
     {
       key: 'address',
-      title: '地址',
+      title: t('address'),
       sortable: false,
       filterable: false,
       render: (value) => (
@@ -102,22 +104,22 @@ export const FactoryList = () => {
     },
     {
       key: 'is_active',
-      title: '狀態',
+      title: t('terms:status'),
       sortable: true,
       filterable: true,
       filterOptions: [
-        { value: 'true', label: '啟用' },
-        { value: 'false', label: '停用' },
+        { value: 'true', label: t('terms:active') },
+        { value: 'false', label: t('terms:inactive') },
       ],
       render: (value) => (
         <Badge variant="outline" className={value ? 'bg-green-100 text-green-800 border-green-200' : 'bg-gray-100 text-gray-600 border-gray-200'}>
-          {value ? '啟用' : '停用'}
+          {value ? t('terms:active') : t('terms:inactive')}
         </Badge>
       )
     },
     {
       key: 'note',
-      title: '備註',
+      title: t('terms:note'),
       sortable: false,
       filterable: false,
       render: (value) => (
@@ -132,7 +134,7 @@ export const FactoryList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -142,7 +144,7 @@ export const FactoryList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">載入中...</div>
+          <div className="text-center text-gray-700">{t('common:loading')}</div>
         </CardContent>
       </Card>
     );
@@ -152,15 +154,15 @@ export const FactoryList = () => {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">工廠列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('factory.list')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EnhancedTable
             columns={columns}
             data={factories || []}
             loading={isLoading}
-            searchPlaceholder="搜尋工廠名稱、聯絡人、電話..."
-            emptyMessage="沒有找到工廠"
+            searchPlaceholder={t('factory.search')}
+            emptyMessage={t('factory.empty')}
             onRowClick={handleView}
           />
         </CardContent>

@@ -1,27 +1,24 @@
-// Status wording shown on pages, in record dialogs and in the edit history
+import i18n from '@/i18n';
 
-export const ORDER_STATUS_LABELS: Record<string, string> = {
-  pending: '待處理',
-  confirmed: '已確認',
-  factory_ordered: '已向工廠下單',
-  completed: '已完成',
-  cancelled: '已取消',
-};
+// Status wording shown on pages, in record dialogs and in the edit history. The labels follow the Interface
+// Locale, so read them while rendering instead of keeping them in a constant.
 
-export const PAYMENT_STATUS_LABELS: Record<string, string> = { unpaid: '未付款', partial_paid: '部分付款', paid: '已付款' };
+const STATUSES = {
+  order: ['pending', 'confirmed', 'factory_ordered', 'completed', 'cancelled'],
+  payment: ['unpaid', 'partial_paid', 'paid'],
+  orderShipping: ['not_started', 'partial_shipped', 'shipped'],
+  purchase: ['pending', 'confirmed', 'partial_arrived', 'partial_received', 'completed', 'cancelled'],
+  shipping: ['shipped', 'cancelled'],
+} as const;
 
-export const ORDER_SHIPPING_STATUS_LABELS: Record<string, string> = { not_started: '未開始', partial_shipped: '部分出貨', shipped: '已出貨' };
+export type StatusKind = keyof typeof STATUSES;
 
-export const PURCHASE_STATUS_LABELS: Record<string, string> = {
-  pending: '待確認',
-  confirmed: '已下單',
-  partial_arrived: '部分到貨',
-  partial_received: '部分入庫',
-  completed: '已完成',
-  cancelled: '已取消',
-};
+export const statusLabels = (kind: StatusKind): Record<string, string> =>
+  Object.fromEntries(STATUSES[kind].map((value) => [value, i18n.t(`terms:statuses.${kind}.${value}` as 'terms:statuses.order.pending')]));
 
-export const SHIPPING_STATUS_LABELS: Record<string, string> = { shipped: '已出貨', cancelled: '已取消' };
+/** For filters and selects, in workflow order. */
+export const statusOptions = (kind: StatusKind): { value: string; label: string }[] =>
+  Object.entries(statusLabels(kind)).map(([value, label]) => ({ value, label }));
 
-export const statusLabel = (labels: Record<string, string>, value: string | null | undefined) =>
-  value ? labels[value] ?? value : '-';
+export const statusLabel = (kind: StatusKind, value: string | null | undefined): string =>
+  value ? statusLabels(kind)[value] ?? value : '-';

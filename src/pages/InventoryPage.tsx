@@ -1,16 +1,18 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import InventoryManagement from '@/components/InventoryManagement';
 
 const InventoryPage = () => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
   return (
     <>
       <SEO
-        title="庫存管理"
-        description="即時監控庫存狀況，設定安全庫存，管理進出庫記錄。智能化庫存管理系統。"
-        keywords="庫存管理, 庫存監控, 安全庫存, 進出庫管理, 庫存統計"
+        title={t('common:nav.inventory')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
       />
       <Layout>
         <div className="space-y-6">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Pencil, Plus, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useProductCatalog, type CatalogColor, type CatalogProduct } from '@/hooks/useProductCatalog';
-import { PRODUCT_CATEGORIES } from '@/lib/api/products';
+import { PRODUCT_CATEGORIES, productCategoryLabel } from '@/lib/api/products';
+import { useFormat } from '@/hooks/useFormat';
 import { cn } from '@/lib/utils';
 import { ProductGroupDialog } from './ProductGroupDialog';
 import { ProductColorDialog } from './ProductColorDialog';
@@ -17,16 +19,17 @@ import { useOpenRecordFromUrl } from '@/hooks/useOpenRecordFromUrl';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 
-const formatQuantity = (value: number) => value.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
-
-const StatusBadge = ({ active }: { active: boolean }) => (
-  <Badge
-    variant="outline"
-    className={active ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-300 bg-gray-100 text-gray-600'}
-  >
-    {active ? '啟用' : '停用'}
-  </Badge>
-);
+const StatusBadge = ({ active }: { active: boolean }) => {
+  const { t } = useTranslation('terms');
+  return (
+    <Badge
+      variant="outline"
+      className={active ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-300 bg-gray-100 text-gray-600'}
+    >
+      {active ? t('active') : t('inactive')}
+    </Badge>
+  );
+};
 
 const ColorSwatch = ({ hex }: { hex: string | null }) => (
   <span
@@ -36,6 +39,9 @@ const ColorSwatch = ({ hex }: { hex: string | null }) => (
 );
 
 const ProductList = () => {
+  const { t } = useTranslation(['product', 'terms', 'common']);
+  const { formatNumber } = useFormat();
+  const formatQuantity = (value: number) => formatNumber(value, { maximumFractionDigits: 2 });
   const { hasOrganization } = useCurrentOrganization();
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission('canEditProducts');
@@ -107,7 +113,7 @@ const ProductList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -117,7 +123,7 @@ const ProductList = () => {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">產品列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('list.title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -126,31 +132,31 @@ const ProductList = () => {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="搜尋產品名稱、顏色、色號..."
+                placeholder={t('list.search')}
                 className="pl-9"
               />
             </div>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="sm:w-32" aria-label="類別">
+              <SelectTrigger className="sm:w-32" aria-label={t('category')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">全部類別</SelectItem>
+                <SelectItem value="all">{t('list.allCategories')}</SelectItem>
                 {PRODUCT_CATEGORIES.map((item) => (
                   <SelectItem key={item} value={item}>
-                    {item}
+                    {productCategoryLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={status} onValueChange={(value) => setStatus(value as StatusFilter)}>
-              <SelectTrigger className="sm:w-32" aria-label="狀態">
+              <SelectTrigger className="sm:w-32" aria-label={t('terms:status')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">全部狀態</SelectItem>
-                <SelectItem value="active">啟用</SelectItem>
-                <SelectItem value="inactive">停用</SelectItem>
+                <SelectItem value="all">{t('list.allStatuses')}</SelectItem>
+                <SelectItem value="active">{t('terms:active')}</SelectItem>
+                <SelectItem value="inactive">{t('terms:inactive')}</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -160,8 +166,8 @@ const ProductList = () => {
               className="shrink-0"
               onClick={toggleAll}
               disabled={rows.length === 0}
-              aria-label={allExpanded ? '全部收合' : '全部展開'}
-              title={allExpanded ? '全部收合' : '全部展開'}
+              aria-label={allExpanded ? t('list.collapseAll') : t('list.expandAll')}
+              title={allExpanded ? t('list.collapseAll') : t('list.expandAll')}
             >
               {allExpanded ? <ChevronsDownUp className="h-4 w-4" /> : <ChevronsUpDown className="h-4 w-4" />}
             </Button>
@@ -172,12 +178,12 @@ const ProductList = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10" />
-                  <TableHead className="text-left">產品 / 顏色</TableHead>
-                  <TableHead>色號</TableHead>
-                  <TableHead>類別</TableHead>
-                  <TableHead className="text-right">庫存</TableHead>
-                  <TableHead className="text-right">安全庫存</TableHead>
-                  <TableHead>狀態</TableHead>
+                  <TableHead className="text-left">{t('list.productAndColor')}</TableHead>
+                  <TableHead>{t('colorNumber')}</TableHead>
+                  <TableHead>{t('category')}</TableHead>
+                  <TableHead className="text-right">{t('stock')}</TableHead>
+                  <TableHead className="text-right">{t('safetyStock')}</TableHead>
+                  <TableHead>{t('terms:status')}</TableHead>
                   <TableHead className="w-28" />
                 </TableRow>
               </TableHeader>
@@ -185,21 +191,21 @@ const ProductList = () => {
                 {isLoading && (
                   <TableRow>
                     <TableCell colSpan={8} className="py-8 text-center text-gray-700">
-                      載入中...
+                      {t('common:loading')}
                     </TableCell>
                   </TableRow>
                 )}
                 {error && (
                   <TableRow>
                     <TableCell colSpan={8} className="py-8 text-center text-red-600">
-                      載入產品失敗，請重新整理
+                      {t('list.loadError')}
                     </TableCell>
                   </TableRow>
                 )}
                 {!isLoading && !error && rows.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={8} className="py-8 text-center text-gray-700">
-                      沒有找到產品
+                      {t('list.empty')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -216,15 +222,15 @@ const ProductList = () => {
                         </TableCell>
                         <TableCell className="text-left">
                           <span className="font-medium text-gray-900">{product.name}</span>
-                          <span className="ml-2 text-xs text-gray-500">{product.colors.length} 色</span>
+                          <span className="ml-2 text-xs text-gray-500">{t('list.colors', { count: product.colors.length })}</span>
                           {product.lowStockCount > 0 && (
                             <Badge variant="outline" className="ml-2 border-amber-200 bg-amber-50 text-amber-700">
-                              {product.lowStockCount} 色低庫存
+                              {t('list.lowStock', { count: product.lowStockCount })}
                             </Badge>
                           )}
                         </TableCell>
                         <TableCell />
-                        <TableCell className="text-gray-700">{product.category}</TableCell>
+                        <TableCell className="text-gray-700">{productCategoryLabel(product.category)}</TableCell>
                         <TableCell className="text-right text-gray-900">
                           {formatQuantity(product.stockQuantity)} {product.unitOfMeasure}
                         </TableCell>
@@ -240,8 +246,8 @@ const ProductList = () => {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8"
-                                title="新增顏色"
-                                aria-label={`新增顏色到 ${product.name}`}
+                                title={t('create.addColor')}
+                                aria-label={t('list.addColorTo', { name: product.name })}
                                 onClick={() => setColorDialog({ productId: product.id, colorId: null })}
                               >
                                 <Plus className="h-4 w-4" />
@@ -252,8 +258,8 @@ const ProductList = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              title={canEdit ? '編輯產品' : '查看產品'}
-                              aria-label={`${canEdit ? '編輯' : '查看'}產品 ${product.name}`}
+                              title={canEdit ? t('group.edit') : t('list.viewProduct')}
+                              aria-label={canEdit ? t('list.editNamed', { name: product.name }) : t('list.viewNamed', { name: product.name })}
                               onClick={() => setProductDialog(product.id)}
                             >
                               <Pencil className="h-4 w-4" />
@@ -273,17 +279,17 @@ const ProductList = () => {
                             <TableCell>
                               <div className="flex items-center gap-2 pl-4">
                                 <ColorSwatch hex={color.colorHex} />
-                                <span className="text-gray-900">{color.color || '未設定顏色'}</span>
+                                <span className="text-gray-900">{color.color || t('list.noColor')}</span>
                               </div>
                             </TableCell>
                             <TableCell className="text-gray-700">{color.colorCode || '—'}</TableCell>
                             <TableCell />
                             <TableCell className={cn('text-right', color.isLowStock ? 'font-medium text-amber-700' : 'text-gray-700')}>
                               {formatQuantity(color.stockQuantity)} {product.unitOfMeasure}
-                              <span className="ml-1 text-xs text-gray-500">（{color.stockRolls} 卷）</span>
+                              <span className="ml-1 text-xs text-gray-500">{t('rollCount', { count: color.stockRolls })}</span>
                             </TableCell>
                             <TableCell className="text-right text-gray-700">
-                              {color.stockThreshold == null ? '未設定' : `${formatQuantity(color.stockThreshold)} ${product.unitOfMeasure}`}
+                              {color.stockThreshold == null ? t('terms:notSet') : `${formatQuantity(color.stockThreshold)} ${product.unitOfMeasure}`}
                             </TableCell>
                             <TableCell>
                               <StatusBadge active={color.isActive} />

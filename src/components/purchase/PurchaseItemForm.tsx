@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -47,6 +48,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
   setColorOpen,
   errors,
 }) => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
   console.log(`PurchaseItemForm ${index} - Received item:`, item);
   console.log(`PurchaseItemForm ${index} - selected_product_name:`, item.selected_product_name);
 
@@ -101,7 +103,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
       <div className="grid flex-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Product Name Selection */}
         <div className="space-y-2">
-          <Label>產品名稱 *</Label>
+          <Label>{t('terms:productNameRequired')}</Label>
           <Popover open={productNameOpen} onOpenChange={setProductNameOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -110,17 +112,17 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
                 className="w-full justify-between"
               >
                 <span className="truncate">
-                  {item.selected_product_name || "選擇產品名稱..."}
+                  {item.selected_product_name || t('form.selectProductName')}
                 </span>
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
               <Command>
-                <CommandInput placeholder="搜尋產品名稱..." />
+                <CommandInput placeholder={t('form.searchProductName')} />
                 <CommandList>
                   <CommandEmpty>
-                    {uniqueProductNames.length === 0 ? "無產品資料，請先在產品管理中新增產品" : "未找到產品。"}
+                    {uniqueProductNames.length === 0 ? t('form.noProducts') : t('form.productEmpty')}
                   </CommandEmpty>
                   <CommandGroup>
                     {uniqueProductNames.map((name) => (
@@ -150,7 +152,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
 
         {/* Color/Color Code Selection */}
         <div className="space-y-2">
-          <Label>顏色/色碼 *</Label>
+          <Label>{t('form.colorRequired')}</Label>
           <Popover open={colorOpen} onOpenChange={setColorOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -162,11 +164,11 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
                 <span className="truncate">
                   {selectedProduct ? (
                     <span>
-                      {selectedProduct.color || '無顏色'} 
+                      {selectedProduct.color || t('form.noColor')} 
                       {selectedProduct.color_code ? ` (${selectedProduct.color_code})` : ''}
                     </span>
                   ) : (
-                    "選擇顏色..."
+                    t('form.selectColor')
                   )}
                 </span>
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -174,18 +176,18 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
               <Command>
-                <CommandInput placeholder="搜尋顏色..." />
+                <CommandInput placeholder={t('form.searchColor')} />
                 <CommandList>
-                  <CommandEmpty>未找到顏色。</CommandEmpty>
+                  <CommandEmpty>{t('form.colorEmpty')}</CommandEmpty>
                   <CommandGroup>
                     {availableColorVariants.map((variant) => (
                       <CommandItem
                         key={variant.id}
-                        value={`${variant.color || '無顏色'} ${variant.color_code || ''}`}
+                        value={`${variant.color || t('form.noColor')} ${variant.color_code || ''}`}
                         onSelect={() => handleColorSelect(variant.id)}
                       >
                         <span className="flex-1">
-                          {variant.color || '無顏色'} 
+                          {variant.color || t('form.noColor')} 
                           {variant.color_code ? ` (${variant.color_code})` : ''}
                         </span>
                         <Check
@@ -208,11 +210,11 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
 
         {/* Quantity Input */}
         <div className="space-y-2">
-          <Label>訂購數量 (公斤) *</Label>
+          <Label>{t('form.quantityRequired')}</Label>
           <NumberInput
             value={item.ordered_quantity}
             onValueChange={(text) => updateItem(index, 'ordered_quantity', parseFloat(text) || 0)}
-            placeholder="輸入數量"
+            placeholder={t('form.quantityPlaceholder')}
           />
           {errors?.ordered_quantity && (
             <p className="text-sm text-red-600">{errors.ordered_quantity}</p>
@@ -221,11 +223,11 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
 
         {/* Unit Price Input */}
         <div className="space-y-2">
-          <Label>單價 *</Label>
+          <Label>{t('form.unitPriceRequired')}</Label>
           <NumberInput
             value={item.unit_price}
             onValueChange={(text) => updateItem(index, 'unit_price', parseFloat(text) || 0)}
-            placeholder="輸入單價"
+            placeholder={t('form.unitPricePlaceholder')}
           />
           {errors?.unit_price && (
             <p className="text-sm text-red-600">{errors.unit_price}</p>
@@ -240,8 +242,8 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
             size="icon"
             onClick={() => removeItem(index)}
             className="mt-8 shrink-0 border-red-300 text-red-700 hover:bg-red-50"
-            aria-label={`刪除第 ${index + 1} 項`}
-            title="刪除此項"
+            aria-label={t('form.removeItemCell', { position: index + 1 })}
+            title={t('form.removeItem')}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -251,7 +253,7 @@ export const PurchaseItemForm: React.FC<PurchaseItemFormProps> = ({
       {/* Subtotal Display */}
       {item.ordered_quantity > 0 && item.unit_price > 0 && (
         <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
-          小計: ${(item.ordered_quantity * item.unit_price).toFixed(2)}
+          {t('form.subtotal', { amount: (item.ordered_quantity * item.unit_price).toFixed(2) })}
         </div>
       )}
     </div>

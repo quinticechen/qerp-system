@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
@@ -46,7 +47,7 @@ export const callApi = async <F extends ApiFunction>(fn: F, args: ApiArgs<F>): P
 };
 
 // The message to show for a failed call; business-API messages are already written for users
-export const apiErrorMessage = (error: unknown, fallback = '操作失敗，請稍後再試'): string =>
+export const apiErrorMessage = (error: unknown, fallback = i18n.t('common:errors.actionFailed')): string =>
   error instanceof ApiError || error instanceof Error ? error.message || fallback : fallback;
 
 export type ApiChanges = Record<string, Json>;

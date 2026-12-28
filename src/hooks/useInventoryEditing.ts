@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { InventoryRollPayload, newLineItemKey } from '@/lib/documentItemsService';
@@ -40,21 +41,25 @@ export const useFactoryOptions = (organizationId: string | null | undefined) =>
     enabled: !!organizationId,
   });
 
-export const useWarehouseOptions = (organizationId: string | null | undefined) =>
-  useQuery({
+export const useWarehouseOptions = (organizationId: string | null | undefined) => {
+  const { t } = useTranslation('inventory');
+  return useQuery({
     queryKey: ['warehouse-options', organizationId],
-    queryFn: async (): Promise<NamedOption[]> => {
+    queryFn: async () => {
       const { data, error } = await supabase
         .from('warehouses')
         .select('id, name, is_active')
         .eq('organization_id', organizationId!)
         .order('name');
       if (error) throw error;
-      // Rolls already on a disabled shelf keep showing it; it cannot be picked for other rolls
-      return (data ?? []).map((shelf) => ({ id: shelf.id, name: shelf.is_active === false ? `${shelf.name}（已停用）` : shelf.name }));
+      return data ?? [];
     },
+    // Rolls already on a disabled shelf keep showing it; it cannot be picked for other rolls
+    select: (shelves): NamedOption[] =>
+      shelves.map((shelf) => ({ id: shelf.id, name: shelf.is_active === false ? t('inactiveOption', { name: shelf.name }) : shelf.name })),
     enabled: !!organizationId,
   });
+};
 
 const useInvalidateInventory = () => {
   const queryClient = useQueryClient();

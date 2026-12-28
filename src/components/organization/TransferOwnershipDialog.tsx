@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,6 +23,7 @@ interface TransferForm {
 }
 
 export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: TransferOwnershipDialogProps) => {
+  const { t } = useTranslation(['organization', 'terms', 'common']);
   const { handleSubmit, setValue, watch, formState: { isSubmitting } } = useForm<TransferForm>();
   const { toast } = useToast();
   const { currentOrganization } = useOrganizationContext();
@@ -79,8 +81,8 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
       if (error) throw error;
 
       toast({
-        title: "所有權轉移成功",
-        description: "組織所有權已成功轉移",
+        title: t('transfer.doneTitle'),
+        description: t('transfer.done'),
       });
 
       onOpenChange(false);
@@ -88,8 +90,8 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
     } catch (error: any) {
       console.error('Error transferring ownership:', error);
       toast({
-        title: "轉移失敗",
-        description: error?.message || "無法轉移組織所有權，請稍後再試",
+        title: t('transfer.errorTitle'),
+        description: error?.message || t('transfer.error'),
         variant: "destructive",
       });
     }
@@ -99,18 +101,18 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>轉移組織所有權</DialogTitle>
+          <DialogTitle>{t('transfer.title')}</DialogTitle>
           <DialogDescription>
-            選擇要轉移所有權的組織成員。此操作不可撤銷，請謹慎選擇。
+            {t('transfer.description')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new_owner_id">選擇新擁有者 *</Label>
+            <Label htmlFor="new_owner_id">{t('transfer.newOwner')}</Label>
             <Select onValueChange={(value) => setValue('new_owner_id', value)} value={selectedUserId}>
               <SelectTrigger>
-                <SelectValue placeholder="選擇組織成員" />
+                <SelectValue placeholder={t('transfer.selectMember')} />
               </SelectTrigger>
               <SelectContent>
                 {members.map((member) => (
@@ -121,13 +123,13 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
               </SelectContent>
             </Select>
             {members.length === 0 && (
-              <p className="text-sm text-gray-500">目前沒有其他組織成員可以轉移所有權</p>
+              <p className="text-sm text-gray-500">{t('transfer.noMembers')}</p>
             )}
           </div>
 
           <div className="bg-amber-50 border border-amber-200 rounded-md p-3">
             <p className="text-sm text-amber-800">
-              <strong>警告：</strong>轉移所有權後，您將失去組織的最高管理權限，此操作無法撤銷。
+              <Trans t={t} i18nKey="transfer.warning" components={{ strong: <strong /> }} />
             </p>
           </div>
 
@@ -138,14 +140,14 @@ export const TransferOwnershipDialog = ({ open, onOpenChange, onSuccess }: Trans
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              取消
+              {t('common:actions.cancel')}
             </Button>
             <Button 
               type="submit" 
               variant="destructive"
               disabled={isSubmitting || !selectedUserId || members.length === 0}
             >
-              {isSubmitting ? '轉移中...' : '確認轉移'}
+              {isSubmitting ? t('transfer.pending') : t('transfer.confirm')}
             </Button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import type { Database } from "@/integrations/supabase/types";
 import { updateInventory, updateInventoryRollApi } from "@/lib/api/inventory";
 
@@ -20,7 +21,7 @@ export const updateInventoryRoll = async (organizationId: string, roll: RollSnap
     // Shipped weight (quantity - current_quantity) stays fixed when the received weight is corrected
     const shipped = roll.quantity - roll.current_quantity;
     if (edits.quantity < shipped) {
-      throw new Error(`入庫重量不可低於已出貨重量 ${shipped.toFixed(2)} 公斤`);
+      throw new Error(i18n.t('inventory:belowShipped', { amount: shipped.toFixed(2) }));
     }
   }
   await updateInventoryRollApi(organizationId, roll.id, edits);

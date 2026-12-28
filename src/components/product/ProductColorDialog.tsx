@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +19,7 @@ import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { ActiveToggleButton } from '@/components/common/ActiveToggleButton';
+import { useFormat } from '@/hooks/useFormat';
 
 interface ProductColorDialogProps {
   open: boolean;
@@ -47,6 +49,8 @@ const toForm = (color: CatalogColor | null): ColorForm => ({
 
 // The color layer: what orders, purchases and stock refer to. A null color opens the dialog in create mode.
 export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, onOpenChange, product, color, readOnly = false }) => {
+  const { t } = useTranslation(['product', 'terms', 'common']);
+  const { formatNumber } = useFormat();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
   const [form, setForm] = useState<ColorForm>(toForm(color));
@@ -86,7 +90,7 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
           color_hex: form.colorHex,
           stock_threshold: threshold,
         });
-        toast.success(`已新增顏色到「${product.name}」`);
+        toast.success(t('colorDialog.added', { name: product.name }));
         await refresh();
         onOpenChange(false);
         return;
@@ -99,12 +103,12 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
       if (form.stockThreshold.trim() !== original.stockThreshold) changes.stock_threshold = threshold;
       if (Object.keys(changes).length > 0) {
         await updateProductColor(organizationId, color.id, changes);
-        toast.success('顏色已更新');
+        toast.success(t('colorDialog.updated'));
         await refresh();
       }
       setEditing(false);
     } catch (error) {
-      toast.error(`${isNew ? '新增' : '更新'}顏色失敗：${apiErrorMessage(error)}`);
+      toast.error(isNew ? t('colorDialog.addError', { message: apiErrorMessage(error) }) : t('colorDialog.updateError', { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -115,18 +119,18 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
     setSaving(true);
     try {
       await setProductColorActive(organizationId, color.id, !color.isActive);
-      toast.success(color.isActive ? '顏色已停用，不能再下新訂單' : '顏色已啟用');
+      toast.success(color.isActive ? t('colorDialog.deactivated') : t('colorDialog.activated'));
       await refresh();
       setEditing(false);
     } catch (error) {
-      toast.error(`變更狀態失敗：${apiErrorMessage(error)}`);
+      toast.error(t('statusError', { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
   };
 
   const mode = isNew ? 'create' : editing ? 'edit' : 'view';
-  const title = isNew ? '新增顏色' : editing ? '編輯顏色' : '顏色詳情';
+  const title = isNew ? t('create.addColor') : editing ? t('colorDialog.edit') : t('colorDialog.details');
 
   return (
     <RecordDialog
@@ -134,21 +138,21 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
       onOpenChange={onOpenChange}
       mode={mode}
       title={title}
-      description={`產品：${product.name}`}
+      description={t('colorDialog.product', { name: product.name })}
       history={color ? { recordId: color.id, creation: { tableName: 'products_new', createdBy: color.createdBy, createdAt: color.createdAt } } : undefined}
       onEdit={readOnly ? undefined : startEditing}
       onCancelEdit={() => setEditing(false)}
       onSubmit={handleSubmit}
       submitting={saving}
       submitDisabled={!form.color.trim() || !hexValid}
-      submitLabel={isNew ? '新增' : undefined}
-      editActions={color && <ActiveToggleButton isActive={color.isActive} subject="顏色" onToggle={handleToggleActive} disabled={saving} />}
+      submitLabel={isNew ? t('colorDialog.add') : undefined}
+      editActions={color && <ActiveToggleButton isActive={color.isActive} subject={t('colorDialog.subject')} onToggle={handleToggleActive} disabled={saving} />}
     >
       {mode === 'view' && color ? (
         <DetailSection fields>
-          <DetailField label="顏色">{color.color}</DetailField>
-          <DetailField label="色號">{color.colorCode}</DetailField>
-          <DetailField label="色值">
+          <DetailField label={t('terms:color')}>{color.color}</DetailField>
+          <DetailField label={t('colorNumber')}>{color.colorCode}</DetailField>
+          <DetailField label={t('colorValue')}>
             {color.colorHex && (
               <span className="inline-flex items-center gap-2">
                 <span className="h-4 w-4 rounded border border-gray-300" style={{ backgroundColor: color.colorHex }} />
@@ -156,29 +160,29 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
               </span>
             )}
           </DetailField>
-          <DetailField label={`安全庫存（${product.unitOfMeasure}）`}>{color.stockThreshold}</DetailField>
-          <DetailField label="狀態">
+          <DetailField label={t('colorDialog.safetyStock', { unit: product.unitOfMeasure })}>{color.stockThreshold}</DetailField>
+          <DetailField label={t('terms:status')}>
             <Badge variant="outline" className={color.isActive ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-300 text-gray-600'}>
-              {color.isActive ? '啟用' : '已停用'}
+              {color.isActive ? t('terms:active') : t('inactiveNow')}
             </Badge>
           </DetailField>
-          <DetailField label="目前庫存">
-            {`${color.stockQuantity.toLocaleString('zh-TW')} ${product.unitOfMeasure}（${color.stockRolls} 卷）`}
+          <DetailField label={t('currentStock')}>
+            {t('stockWithRolls', { quantity: formatNumber(color.stockQuantity), unit: product.unitOfMeasure, count: color.stockRolls })}
           </DetailField>
         </DetailSection>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="顏色" htmlFor="color-name" required>
-            <Input id="color-name" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} placeholder="如：米白" />
+          <FormField label={t('terms:color')} htmlFor="color-name" required>
+            <Input id="color-name" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} placeholder={t('colorExample')} />
           </FormField>
-          <FormField label="色號" htmlFor="color-code">
-            <Input id="color-code" value={form.colorCode} onChange={(e) => setForm({ ...form, colorCode: e.target.value })} placeholder="如：W01" />
+          <FormField label={t('colorNumber')} htmlFor="color-code">
+            <Input id="color-code" value={form.colorCode} onChange={(e) => setForm({ ...form, colorCode: e.target.value })} placeholder={t('colorNumberExample')} />
           </FormField>
-          <FormField label="色值" htmlFor="color-hex" error={hexValid ? undefined : '請使用 #RRGGBB 格式'}>
+          <FormField label={t('colorValue')} htmlFor="color-hex" error={hexValid ? undefined : t('colorValueFormat')}>
             <div className="flex items-center gap-2">
               <Input
                 type="color"
-                aria-label="選擇色值"
+                aria-label={t('pickColorValue')}
                 value={HEX_PATTERN.test(form.colorHex) ? form.colorHex : '#ffffff'}
                 onChange={(e) => setForm({ ...form, colorHex: e.target.value.toUpperCase() })}
                 className="h-10 w-12 shrink-0 cursor-pointer p-1"
@@ -192,12 +196,12 @@ export const ProductColorDialog: React.FC<ProductColorDialogProps> = ({ open, on
               />
             </div>
           </FormField>
-          <FormField label={`安全庫存（${product.unitOfMeasure}）`} htmlFor="color-threshold">
+          <FormField label={t('colorDialog.safetyStock', { unit: product.unitOfMeasure })} htmlFor="color-threshold">
             <NumberInput
               id="color-threshold"
               value={form.stockThreshold}
               onValueChange={(value) => setForm({ ...form, stockThreshold: value })}
-              placeholder="如：100"
+              placeholder={t('thresholdExample')}
             />
           </FormField>
         </div>

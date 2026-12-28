@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { LineItemLock, ProductLineItemsEditor } from '@/components/common/ProductLineItemsEditor';
 import { EditableOrderItem, newOrderItem } from '@/hooks/useOrderItems';
 import { ProductOption } from '@/hooks/useProductOptions';
@@ -12,10 +13,11 @@ interface OrderItemsEditorProps {
 }
 
 export const OrderItemsEditor = ({ items, onChange, products, purchasedProductIds }: OrderItemsEditorProps) => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
   const getLock = (item: EditableOrderItem): LineItemLock => {
     const reasons: string[] = [];
-    if (item.shipped_quantity > 0) reasons.push(`已出貨 ${item.shipped_quantity} 公斤`);
-    if (item.id && purchasedProductIds.has(item.product_id)) reasons.push('已採購');
+    if (item.shipped_quantity > 0) reasons.push(t('terms:shippedKg', { amount: item.shipped_quantity }));
+    if (item.id && purchasedProductIds.has(item.product_id)) reasons.push(t('purchased'));
     return { reasons, minQuantity: item.shipped_quantity };
   };
 
@@ -26,8 +28,8 @@ export const OrderItemsEditor = ({ items, onChange, products, purchasedProductId
       products={products}
       createItem={newOrderItem}
       getLock={getLock}
-      quantityLabel="數量（公斤）"
-      totalLabel="訂單總額"
+      quantityLabel={t('quantityKg')}
+      totalLabel={t('total')}
     />
   );
 };

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { supabase } from '@/integrations/supabase/client';
 import { ORGANIZATION_LOGO_BUCKET, logoObjectPath } from '@/lib/organizationLogo';
 import { callApi, type ApiChanges } from './client';
@@ -14,7 +15,7 @@ export const uploadOrganizationLogo = async (organizationId: string, file: File)
   const { error } = await supabase.storage
     .from(ORGANIZATION_LOGO_BUCKET)
     .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
-  if (error) throw new Error('組織標誌上傳失敗，請確認是 2 MB 以內的 PNG 或 JPG');
+  if (error) throw new Error(i18n.t('organization:logo.uploadError'));
   return path;
 };
 

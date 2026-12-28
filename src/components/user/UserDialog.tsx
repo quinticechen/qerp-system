@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -7,13 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { useAuth } from '@/hooks/useAuth';
-import { MEMBER_ROLES, ROLE_BADGE_CLASSES, ROLE_LABELS, isMemberRole, type MemberRole } from '@/lib/roles';
+import { MEMBER_ROLES, ROLE_BADGE_CLASSES, isMemberRole, roleDescription, roleLabel, type MemberRole } from '@/lib/roles';
 import type { OrganizationMember } from '@/types/organizationMember';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { ActiveToggleButton } from '@/components/common/ActiveToggleButton';
+import { useFormat } from '@/hooks/useFormat';
 
 interface UserDialogProps {
   // Pass the row from the latest list data so the view shows saved changes
@@ -27,21 +29,24 @@ interface UserDialogProps {
 }
 
 const StatusBadge = ({ user }: { user: OrganizationMember }) => {
+  const { t } = useTranslation(['user', 'terms', 'common']);
   if (user.is_pending) {
     return user.is_expired ? (
-      <Badge variant="outline" className="border-red-200 bg-red-100 text-red-800">已過期</Badge>
+      <Badge variant="outline" className="border-red-200 bg-red-100 text-red-800">{t('invitation.expired')}</Badge>
     ) : (
-      <Badge variant="outline" className="border-amber-200 bg-amber-100 text-amber-800">邀請中</Badge>
+      <Badge variant="outline" className="border-amber-200 bg-amber-100 text-amber-800">{t('invitation.pending')}</Badge>
     );
   }
   return (
     <Badge variant="outline" className={user.is_active ? 'border-green-200 bg-green-100 text-green-800' : 'border-red-200 bg-red-100 text-red-800'}>
-      {user.is_active ? '啟用' : '停用'}
+      {user.is_active ? t('terms:active') : t('terms:inactive')}
     </Badge>
   );
 };
 
 export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }: UserDialogProps) => {
+  const { t } = useTranslation(['user', 'terms', 'common']);
+  const { formatDateTime } = useFormat();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
   const { user: currentUser } = useAuth();
@@ -59,9 +64,9 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
 
   // Nobody can change their own role or the owner's (enforced again by set_member_role)
   const canChangeRole = !user.is_owner && user.id !== currentUser?.id;
-  const roleDescription = user.is_owner
-    ? '擁有組織的所有權限，並可以轉移擁有權'
-    : MEMBER_ROLES.find((option) => option.value === user.role)?.description;
+  const description = user.is_owner
+    ? t('dialog.ownerDescription')
+    : roleDescription(user.role);
 
   const startEditing = () => {
     setFullName(user.full_name || '');
@@ -94,10 +99,10 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
       });
 
       await queryClient.invalidateQueries({ queryKey: ['organization_users'] });
-      toast.success('使用者資料更新成功');
+      toast.success(t('dialog.updated'));
       setEditing(false);
     } catch (error) {
-      toast.error(`更新使用者資料失敗：${(error as { message?: string }).message ?? '未知錯誤'}`);
+      toast.error(t('dialog.updateError', { message: (error as { message?: string }).message ?? t('unknownError') }));
     } finally {
       setSaving(false);
     }
@@ -119,7 +124,7 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
       open={open}
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? '編輯使用者' : '使用者詳情'}
+      title={editing ? t('dialog.edit') : t('dialog.details')}
       description={user.email}
       size="lg"
       history={{ recordId: user.id }}
@@ -128,71 +133,71 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
       onSubmit={handleSave}
       submitting={saving}
       editActions={
-        onToggleActive && <ActiveToggleButton isActive={user.is_active} subject="使用者" onToggle={handleToggle} disabled={saving} />
+        onToggleActive && <ActiveToggleButton isActive={user.is_active} subject={t('dialog.subject')} onToggle={handleToggle} disabled={saving} />
       }
     >
       {editing ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <DetailField label="電子信箱">{user.email}</DetailField>
-          <FormField label="姓名" htmlFor="user-full-name">
-            <Input id="user-full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="請輸入姓名" />
+          <DetailField label={t('email')}>{user.email}</DetailField>
+          <FormField label={t('name')} htmlFor="user-full-name">
+            <Input id="user-full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('namePlaceholder')} />
           </FormField>
-          <FormField label="電話" htmlFor="user-phone">
-            <Input id="user-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="請輸入電話" />
+          <FormField label={t('phone')} htmlFor="user-phone">
+            <Input id="user-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
           </FormField>
           <FormField
-            label="角色"
+            label={t('role')}
             htmlFor="user-role"
             hint={
               canChangeRole
-                ? MEMBER_ROLES.find((option) => option.value === role)?.description
+                ? role && roleDescription(role)
                 : user.is_owner
-                  ? '擁有者的角色只能經由轉移擁有權變更'
-                  : '不能修改自己的角色'
+                  ? t('dialog.ownerLocked')
+                  : t('dialog.selfLocked')
             }
           >
             {canChangeRole ? (
               <Select value={role} onValueChange={(value) => setRole(value as MemberRole)}>
                 <SelectTrigger id="user-role">
-                  <SelectValue placeholder="選擇角色" />
+                  <SelectValue placeholder={t('selectRole')} />
                 </SelectTrigger>
                 <SelectContent>
                   {MEMBER_ROLES.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                    <SelectItem key={option} value={option}>
+                      {roleLabel(option)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             ) : (
-              <Input id="user-role" value={ROLE_LABELS[user.role]} disabled className="bg-gray-50" />
+              <Input id="user-role" value={roleLabel(user.role)} disabled className="bg-gray-50" />
             )}
           </FormField>
         </div>
       ) : (
         <>
-          <DetailSection title="基本資料" fields>
-            <DetailField label="電子信箱">{user.email}</DetailField>
-            <DetailField label="姓名">{user.full_name}</DetailField>
-            <DetailField label="電話">{user.phone}</DetailField>
-            <DetailField label="狀態">
+          <DetailSection title={t('dialog.basicInfo')} fields>
+            <DetailField label={t('email')}>{user.email}</DetailField>
+            <DetailField label={t('name')}>{user.full_name}</DetailField>
+            <DetailField label={t('phone')}>{user.phone}</DetailField>
+            <DetailField label={t('terms:status')}>
               <StatusBadge user={user} />
             </DetailField>
           </DetailSection>
 
-          <DetailSection title="角色權限">
+          <DetailSection title={t('dialog.rolePermissions')}>
             <div className="flex items-center gap-3 rounded-lg border p-3">
               <Badge variant="outline" className={ROLE_BADGE_CLASSES[user.role]}>
-                {ROLE_LABELS[user.role]}
+                {roleLabel(user.role)}
               </Badge>
-              <p className="text-sm text-gray-600">{roleDescription}</p>
+              <p className="text-sm text-gray-600">{description}</p>
             </div>
-            {user.is_pending && <p className="text-sm text-gray-500">接受邀請後才會取得此角色的權限</p>}
+            {user.is_pending && <p className="text-sm text-gray-500">{t('dialog.pendingRole')}</p>}
           </DetailSection>
 
-          <DetailSection title="時間資訊" fields>
-            <DetailField label="建立時間">{new Date(user.created_at).toLocaleString('zh-TW')}</DetailField>
-            <DetailField label="最後更新">{user.updated_at ? new Date(user.updated_at).toLocaleString('zh-TW') : null}</DetailField>
+          <DetailSection title={t('dialog.timestamps')} fields>
+            <DetailField label={t('terms:createdAt')}>{formatDateTime(user.created_at)}</DetailField>
+            <DetailField label={t('dialog.updatedAt')}>{user.updated_at ? formatDateTime(user.updated_at) : null}</DetailField>
           </DetailSection>
         </>
       )}

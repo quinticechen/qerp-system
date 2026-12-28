@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
@@ -33,6 +34,7 @@ export const OrderBasicInfo: React.FC<OrderBasicInfoProps> = ({
   onCreateFactory,
   customerError,
 }) => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
   // Prepare customer options for combobox
   const customerOptions = customers?.map(customer => ({
     value: customer.id,
@@ -43,23 +45,23 @@ export const OrderBasicInfo: React.FC<OrderBasicInfoProps> = ({
     <div className="space-y-6">
       {/* Order Number Preview */}
       <div className="bg-blue-50 p-4 rounded-lg">
-        <Label className="text-gray-800 font-semibold">預計訂單編號 (自動生成)</Label>
+        <Label className="text-gray-800 font-semibold">{t('form.expectedNumber')}</Label>
         <div className="text-lg font-mono text-blue-800 mt-1">{generatedOrderNumber}</div>
-        <div className="text-xs text-gray-600 mt-1">格式：B＋年月日＋四位流水號；實際編號於建立時產生</div>
+        <div className="text-xs text-gray-600 mt-1">{t('form.numberHint')}</div>
       </div>
 
       {/* Customer Selection */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-gray-800">客戶 *</Label>
+          <Label className="text-gray-800">{t('terms:customerRequired')}</Label>
           <Button
             type="button"
             variant="outline"
             size="icon"
             className="h-8 w-8"
             onClick={onCreateCustomer}
-            aria-label="新增客戶"
-            title="新增客戶"
+            aria-label={t('terms:newCustomer')}
+            title={t('terms:newCustomer')}
           >
             <Plus className="h-4 w-4" />
           </Button>
@@ -68,9 +70,9 @@ export const OrderBasicInfo: React.FC<OrderBasicInfoProps> = ({
           options={customerOptions}
           value={selectedCustomer}
           onValueChange={onCustomerChange}
-          placeholder="選擇客戶..."
-          searchPlaceholder="搜尋客戶..."
-          emptyText="未找到客戶"
+          placeholder={t('terms:selectCustomer')}
+          searchPlaceholder={t('terms:searchCustomer')}
+          emptyText={t('form.customerEmpty')}
           className="w-full"
         />
         {customerError && (
@@ -81,15 +83,15 @@ export const OrderBasicInfo: React.FC<OrderBasicInfoProps> = ({
       {/* Factory Selection */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-gray-800">關聯工廠 (可選擇多個)</Label>
+          <Label className="text-gray-800">{t('form.factories')}</Label>
           <Button
             type="button"
             variant="outline"
             size="icon"
             className="h-8 w-8"
             onClick={onCreateFactory}
-            aria-label="新增工廠"
-            title="新增工廠"
+            aria-label={t('terms:newFactory')}
+            title={t('terms:newFactory')}
           >
             <Plus className="h-4 w-4" />
           </Button>

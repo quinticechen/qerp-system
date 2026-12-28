@@ -1,0 +1,89 @@
+{
+  "selectOrganization": "請先選擇組織",
+  "success": "成功",
+  "error": "錯誤",
+  "status": "狀態",
+  "active": "啟用",
+  "inactive": "停用",
+  "createdAt": "建立時間",
+  "note": "備註",
+  "notePlaceholder": "輸入備註...",
+  "basicInfo": "基本資訊",
+  "notSet": "未設定",
+  "customer": "客戶",
+  "customerRequired": "客戶 *",
+  "selectCustomer": "選擇客戶...",
+  "searchCustomer": "搜尋客戶...",
+  "missingCustomer": "請選擇客戶",
+  "newCustomer": "新增客戶",
+  "factory": "工廠",
+  "factoryRequired": "工廠 *",
+  "newFactory": "新增工廠",
+  "product": "產品",
+  "productName": "產品名稱",
+  "productNameRequired": "產品名稱 *",
+  "selectProduct": "選擇產品",
+  "newProduct": "新增產品",
+  "unknownProduct": "未知產品",
+  "color": "顏色",
+  "colorCode": "色碼",
+  "orderNumber": "訂單號",
+  "relatedOrders": "關聯訂單",
+  "purchaseNumber": "採購單號",
+  "expectedArrival": "預計到貨日期",
+  "shippingDate": "出貨日期",
+  "pendingReceiving": "待入庫",
+  "pendingShipping": "待出貨",
+  "totalRolls": "總卷數",
+  "kg": "{{amount}} 公斤",
+  "rolls_other": "{{count}} 卷",
+  "shippedKg": "已出貨 {{amount}} 公斤",
+  "receivedKg": "已入庫 {{amount}} 公斤",
+  "cancelReason": "，原因：{{reason}}",
+  "removeRoll": "刪除第 {{position}} 卷",
+  "rollsTotal_other": "共 {{count}} 卷，{{amount}} 公斤",
+  "statuses": {
+    "order": {
+      "pending": "待處理",
+      "confirmed": "已確認",
+      "factory_ordered": "已向工廠下單",
+      "completed": "已完成",
+      "cancelled": "已取消"
+    },
+    "payment": {
+      "unpaid": "未付款",
+      "partial_paid": "部分付款",
+      "paid": "已付款"
+    },
+    "orderShipping": {
+      "not_started": "未開始",
+      "partial_shipped": "部分出貨",
+      "shipped": "已出貨"
+    },
+    "purchase": {
+      "pending": "待確認",
+      "confirmed": "已下單",
+      "partial_arrived": "部分到貨",
+      "partial_received": "部分入庫",
+      "completed": "已完成",
+      "cancelled": "已取消"
+    },
+    "shipping": {
+      "shipped": "已出貨",
+      "cancelled": "已取消"
+    }
+  },
+  "quality": {
+    "A": "A級",
+    "B": "B級",
+    "C": "C級",
+    "D": "D級",
+    "defective": "瑕疵"
+  },
+  "role": {
+    "owner": "擁有者",
+    "admin": "管理員",
+    "editor": "編輯者",
+    "viewer": "訪客"
+  }
+}

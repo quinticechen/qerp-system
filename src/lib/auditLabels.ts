@@ -1,10 +1,4 @@
-import {
-  ORDER_SHIPPING_STATUS_LABELS,
-  ORDER_STATUS_LABELS,
-  PAYMENT_STATUS_LABELS,
-  PURCHASE_STATUS_LABELS,
-  SHIPPING_STATUS_LABELS,
-} from './statusLabels';
+import { statusLabels } from './statusLabels';
 import { LOCALE_NAMES } from '@/i18n/locales';
 
 // Display labels for record_audit_logs entries
@@ -106,20 +100,20 @@ export const formatAuditValue = (value: unknown): string => {
   return String(value);
 };
 
-// Coded values by `table.field`, worded as on the pages
+// Coded values by `table.field`, worded as on the pages; read while rendering, since some follow the Interface Locale
 const QUALITY_LABELS = { A: 'A 級', B: 'B 級', C: 'C 級', D: 'D 級', defective: '瑕疵' };
 
-export const AUDIT_VALUE_LABELS: Record<string, Record<string, string>> = {
-  'orders.status': ORDER_STATUS_LABELS,
-  'orders.payment_status': PAYMENT_STATUS_LABELS,
-  'orders.shipping_status': ORDER_SHIPPING_STATUS_LABELS,
-  'order_products.status': { pending: '未出貨', partial_shipped: '部分出貨', shipped: '已出貨' },
-  'purchase_orders.status': PURCHASE_STATUS_LABELS,
-  'purchase_order_items.status': { pending: '未入庫', partial_received: '部分入庫', received: '已入庫' },
-  'shippings.status': SHIPPING_STATUS_LABELS,
-  'products_new.status': { Available: '可用', Unavailable: '停用' },
-  'inventory_rolls.quality': QUALITY_LABELS,
-  'organizations.default_locale': LOCALE_NAMES,
+export const AUDIT_VALUE_LABELS: Record<string, () => Record<string, string>> = {
+  'orders.status': () => statusLabels('order'),
+  'orders.payment_status': () => statusLabels('payment'),
+  'orders.shipping_status': () => statusLabels('orderShipping'),
+  'order_products.status': () => ({ pending: '未出貨', partial_shipped: '部分出貨', shipped: '已出貨' }),
+  'purchase_orders.status': () => statusLabels('purchase'),
+  'purchase_order_items.status': () => ({ pending: '未入庫', partial_received: '部分入庫', received: '已入庫' }),
+  'shippings.status': () => statusLabels('shipping'),
+  'products_new.status': () => ({ Available: '可用', Unavailable: '停用' }),
+  'inventory_rolls.quality': () => QUALITY_LABELS,
+  'organizations.default_locale': () => LOCALE_NAMES,
 };
 
 // Bookkeeping columns left out when showing the contents of an added or removed row

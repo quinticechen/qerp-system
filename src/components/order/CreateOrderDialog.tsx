@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { OrderBasicInfo, OrderProductSection } from './components';
@@ -35,6 +36,7 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
   open,
   onOpenChange,
 }) => {
+  const { t } = useTranslation(['order', 'terms', 'common']);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
@@ -139,7 +141,7 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
       note: string;
       products: OrderProduct[];
     }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('terms:selectOrganization'));
       // One call creates the order, its lines and factories together and numbers it
       return createOrder(organizationId, {
         customerId: orderData.customer_id,
@@ -155,8 +157,8 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
     },
     onSuccess: (result) => {
       toast({
-        title: "成功",
-        description: `訂單 ${result.number} 已成功建立`,
+        title: t('terms:success'),
+        description: t('created', { number: result.number }),
       });
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       onOpenChange(false);
@@ -165,8 +167,8 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
     onError: (error: Error) => {
       console.error('Error creating order:', error);
       toast({
-        title: "錯誤",
-        description: apiErrorMessage(error, "建立訂單時發生錯誤"),
+        title: t('terms:error'),
+        description: apiErrorMessage(error, t('createError')),
         variant: "destructive",
       });
     },
@@ -236,7 +238,7 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
     
     // Validate customer selection
     if (!selectedCustomer) {
-      errors.selectedCustomer = "請選擇客戶";
+      errors.selectedCustomer = t('terms:missingCustomer');
     }
     
     // Validate products
@@ -247,13 +249,13 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
       const productError: { product_id?: string; quantity?: string; unit_price?: string } = {};
       
       if (!product.product_id) {
-        productError.product_id = "請選擇產品和顏色";
+        productError.product_id = t('missingProductColor');
       }
       if (!(Number(product.quantity) > 0)) {
-        productError.quantity = "請輸入有效的數量";
+        productError.quantity = t('invalidQuantity');
       }
       if (!(Number(product.unit_price) > 0)) {
-        productError.unit_price = "請輸入有效的單價";
+        productError.unit_price = t('invalidUnitPrice');
       }
       
       if (Object.keys(productError).length > 0) {
@@ -299,12 +301,12 @@ export const CreateOrderDialog: React.FC<CreateOrderDialogProps> = ({
         open={open}
         onOpenChange={onOpenChange}
         mode="create"
-        title="新增訂單"
-        description="建立新的客戶訂單"
+        title={t('new')}
+        description={t('createDescription')}
         size="xl"
         onSubmit={handleSubmit}
         submitting={createOrderMutation.isPending}
-        submitLabel="建立訂單"
+        submitLabel={t('create')}
       >
           <div className="space-y-6">
             <OrderBasicInfo

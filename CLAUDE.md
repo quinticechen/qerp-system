@@ -133,10 +133,11 @@ Every record a page lists (customers, factories, products, colors, shelves, orde
 
 QERP is being translated in phases (`docs/requirements/MULTI_LANGUAGE.md`); language terms are defined in `CONTEXT.md`.
 
-- **New or changed UI text goes into `src/i18n/resources/<locale>/<area>.json`** for every language, never into a component. Read it with `useTranslation()`; outside React use `i18n.t()` at the moment the text is needed, not in a module constant. Pages not yet migrated still hold Chinese text: move a component's text when you change it.
+- **New or changed UI text goes into `src/i18n/resources/<locale>/<area>.json`** for every language, never into a component. Read it with `useTranslation()`; outside React use `i18n.t()` at the moment the text is needed, not in a module constant. `src/i18n/untranslatedText.test.ts` fails on Chinese text in code outside its allowed list (public pages, and Query AI, edit history and database errors until phase 3).
 - Keys describe meaning, not wording. Use named placeholders (`{{name}}`) for values; never join translated fragments. `src/i18n/i18n.test.ts` fails when a language lacks a text or a placeholder.
 - Dates and numbers: `useFormat()` (`src/hooks/useFormat.ts`), never `toLocaleString('zh-TW')`. Time zone (Taiwan) and currency (TWD) do not follow the language.
-- What users typed and stored values are data and are not translated.
+- Words used in several areas are in `terms.json`; the rest is in the file of its area.
+- What users typed and stored values are data and are not translated. For stored codes, show the label from its helper while rendering: `statusLabel()`, `qualityLabel()`, `roleLabel()`, `productCategoryLabel()`, `planLabel()`. Never save, compare or reset a form to a label.
 - Tests run in `zh-TW` and find elements by their Chinese text.
 - Until every signed-in page is translated, `MULTI_LANGUAGE_ENABLED` (`src/lib/appEnvironment.ts`) hides the language settings in production, which always shows `zh-TW`.
 - The public pages (home, pricing) stay in Chinese and pass `locale="zh-TW"` to `SEO`.

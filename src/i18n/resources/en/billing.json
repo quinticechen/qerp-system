@@ -1,0 +1,72 @@
+{
+  "plan": {
+    "free": "Free",
+    "standard": "Standard",
+    "pro": "Pro"
+  },
+  "planName": "{{plan}} plan",
+  "period": {
+    "month": "Monthly",
+    "year": "Yearly",
+    "two_years": "Every two years"
+  },
+  "periodUnit": {
+    "month": "/ month",
+    "year": "/ year",
+    "two_years": "/ 2 years"
+  },
+  "planLabel": "Plan",
+  "periodLabel": "Billing period",
+  "card": {
+    "status": {
+      "pending": "Not activated",
+      "active": "Active",
+      "past_due": "Payment failed"
+    },
+    "portalError": "Could not open the billing page. Try again later",
+    "endsAsFree": " (then moves to the Free plan)",
+    "title": "Plan and billing",
+    "description": "Your plan sets the number of members and the Query AI allowance",
+    "renewal": "Next renewal",
+    "members": "Members",
+    "membersUsed": "{{used}} / {{limit}}",
+    "queryUsage": "Query messages this month",
+    "queryUsed": "{{used}} / {{limit}}",
+    "pastDue": "The last payment failed. Update your payment method to keep your plan.",
+    "manage": "Manage plan and payment",
+    "upgrade": "Upgrade"
+  },
+  "gate": {
+    "title": "\"{{name}}\" is not activated yet",
+    "description": "Choose a paid plan to activate it as soon as you pay, or request a free trial and we will call you to activate it. If you have already requested a trial, please wait for our call.",
+    "pricing": "See plans and pricing",
+    "trial": "Request a free trial"
+  },
+  "success": {
+    "seoTitle": "Payment complete",
+    "seoDescription": "QERP subscription payment complete",
+    "activatedTitle": "All set",
+    "activated_one": "{{organization}} is now on the {{plan}} plan with up to {{count}} member.",
+    "activated_other": "{{organization}} is now on the {{plan}} plan with up to {{count}} members.",
+    "start": "Get started",
+    "slowTitle": "Payment complete",
+    "slow": "Activation is taking longer than usual. Refresh in a moment, and contact us if it is still not active after a few minutes.",
+    "refresh": "Refresh",
+    "pendingTitle": "Payment complete, activating…",
+    "pending": "This usually takes a few seconds. Please keep this page open."
+  },
+  "checkout": {
+    "error": "Could not open the payment page. Try again later",
+    "title": "Confirm subscription",
+    "seoDescription": "Confirm your QERP subscription",
+    "loading": "Loading",
+    "organization": "Organization",
+    "planSummary": "{{plan}} ({{members}} members, {{messages}} Query messages a month)",
+    "amount": "Amount (tax included)",
+    "hint": "To subscribe for another organization, switch to it at the top right of the ERP first. The subscription renews automatically; cancel any time under Organization settings.",
+    "pay": "Continue to payment",
+    "noPermission": "Only the owner or an admin of the organization can subscribe.",
+    "stripeNote": "Payments are handled securely by Stripe. QERP never sees your card number",
+    "back": "Back to plans and pricing"
+  }
+}

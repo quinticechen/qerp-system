@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -9,6 +10,7 @@ import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { EnhancedTable, TableColumn } from '@/components/ui/enhanced-table';
 import { StockBadge } from './StockBadge';
 import { ProductRollsDialog, ProductRollsTarget } from './ProductRollsDialog';
+import { qualityLabel } from '@/lib/fabricQuality';
 
 interface InventorySummaryItem {
   product_id: string;
@@ -44,6 +46,7 @@ interface EnhancedInventorySummaryProps {
 }
 
 export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventorySummaryProps) => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
   const { organizationId, hasOrganization } = useCurrentOrganization();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<ProductRollsTarget | null>(null);
@@ -89,7 +92,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
       // Transform data to match our interface
       const transformedData: InventorySummaryItem[] = (data || []).map((item: any) => ({
         product_id: item.product_id || '',
-        product_name: item.product_name || '未知產品',
+        product_name: item.product_name || t('terms:unknownProduct'),
         color: item.color,
         color_code: item.color_code,
         stock_thresholds: item.stock_thresholds,
@@ -129,13 +132,13 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
   };
 
   const formatDetailsArray = (details: string[] | null, gradeName: string, rolls: number) => {
-    if (!details || details.length === 0) return `${gradeName}: 0 卷 = 0 kg`;
+    if (!details || details.length === 0) return t('summary.noRolls', { grade: gradeName });
     
     const values = details.map(d => parseFloat(d));
     const total = values.reduce((sum, val) => sum + val, 0);
     const calculation = values.join(' + ');
     
-    return `${gradeName}: ${rolls} 卷 ${calculation} = ${total.toFixed(2)} kg`;
+    return t('summary.rollWeights', { grade: gradeName, count: rolls, weights: calculation, total: total.toFixed(2) });
   };
 
   const getTotalStock = () => {
@@ -167,30 +170,30 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
   const columns: TableColumn[] = [
     {
       key: 'product_name',
-      title: '產品名稱',
+      title: t('terms:productName'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium">{value}</span>
     },
     {
       key: 'color',
-      title: '顏色',
+      title: t('terms:color'),
       sortable: true,
       filterable: false,
-      render: (value) => value || '無'
+      render: (value) => value || t('summary.none')
     },
     {
       key: 'color_code',
-      title: '色碼',
+      title: t('terms:colorCode'),
       sortable: false,
       filterable: false,
       render: (value) => value ? (
         <span className="text-sm">{value}</span>
-      ) : '無'
+      ) : t('summary.none')
     },
     {
       key: 'total_stock',
-      title: '總庫存',
+      title: t('summary.totalStock'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -203,7 +206,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'total_rolls',
-      title: '總卷數',
+      title: t('terms:totalRolls'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -214,11 +217,11 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             </TooltipTrigger>
             <TooltipContent>
               <div className="text-sm">
-                <div>{formatDetailsArray(row.a_grade_details, 'A 級', row.a_grade_rolls)}</div>
-                <div>{formatDetailsArray(row.b_grade_details, 'B 級', row.b_grade_rolls)}</div>
-                <div>{formatDetailsArray(row.c_grade_details, 'C 級', row.c_grade_rolls)}</div>
-                <div>{formatDetailsArray(row.d_grade_details, 'D 級', row.d_grade_rolls)}</div>
-                <div>{formatDetailsArray(row.defective_details, '瑕疵品', row.defective_rolls)}</div>
+                <div>{formatDetailsArray(row.a_grade_details, qualityLabel('A'), row.a_grade_rolls)}</div>
+                <div>{formatDetailsArray(row.b_grade_details, qualityLabel('B'), row.b_grade_rolls)}</div>
+                <div>{formatDetailsArray(row.c_grade_details, qualityLabel('C'), row.c_grade_rolls)}</div>
+                <div>{formatDetailsArray(row.d_grade_details, qualityLabel('D'), row.d_grade_rolls)}</div>
+                <div>{formatDetailsArray(row.defective_details, t('summary.defective'), row.defective_rolls)}</div>
               </div>
             </TooltipContent>
           </Tooltip>
@@ -227,7 +230,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'a_grade_stock',
-      title: 'A級',
+      title: qualityLabel('A'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -245,7 +248,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'b_grade_stock',
-      title: 'B級',
+      title: qualityLabel('B'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -263,7 +266,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'c_grade_stock',
-      title: 'C級',
+      title: qualityLabel('C'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -281,7 +284,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'd_grade_stock',
-      title: 'D級',
+      title: qualityLabel('D'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -299,7 +302,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'defective_stock',
-      title: '瑕疵品',
+      title: t('summary.defective'),
       sortable: true,
       filterable: false,
       render: (value, row) => (
@@ -317,14 +320,14 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     },
     {
       key: 'pending_in_quantity',
-      title: '待入庫',
+      title: t('terms:pendingReceiving'),
       sortable: true,
       filterable: false,
       render: (value) => <StockBadge currentStock={value} type="pending-in" />
     },
     {
       key: 'pending_out_quantity',
-      title: '待出貨',
+      title: t('terms:pendingShipping'),
       sortable: true,
       filterable: false,
       render: (value) => <StockBadge currentStock={value} type="pending-out" />
@@ -335,7 +338,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
@@ -345,7 +348,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
     return (
       <Card>
         <CardHeader>
-          <CardTitle>庫存統計</CardTitle>
+          <CardTitle>{t('tabs.summary')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex justify-center py-8">
@@ -365,7 +368,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             <div className="flex items-center">
               <Package className="h-8 w-8 text-blue-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">總庫存重量</p>
+                <p className="text-sm font-medium text-gray-600">{t('summary.totalWeight')}</p>
                 <p className="text-2xl font-bold text-gray-900">{getTotalStock().toFixed(2)} KG</p>
               </div>
             </div>
@@ -377,7 +380,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             <div className="flex items-center">
               <TrendingUp className="h-8 w-8 text-green-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">總布卷數</p>
+                <p className="text-sm font-medium text-gray-600">{t('summary.totalRolls')}</p>
                 <p className="text-2xl font-bold text-gray-900">{getTotalRolls()}</p>
               </div>
             </div>
@@ -389,7 +392,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             <div className="flex items-center">
               <TrendingUp className="h-8 w-8 text-orange-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">待入庫</p>
+                <p className="text-sm font-medium text-gray-600">{t('terms:pendingReceiving')}</p>
                 <p className="text-2xl font-bold text-orange-600">{getTotalPendingIn().toFixed(2)} KG</p>
               </div>
             </div>
@@ -401,7 +404,7 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             <div className="flex items-center">
               <TrendingDown className="h-8 w-8 text-blue-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">待出貨</p>
+                <p className="text-sm font-medium text-gray-600">{t('terms:pendingShipping')}</p>
                 <p className="text-2xl font-bold text-blue-600">{getTotalPendingOut().toFixed(2)} KG</p>
               </div>
             </div>
@@ -412,9 +415,9 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
       {/* 詳細庫存表格 */}
       <Card>
         <CardHeader>
-          <CardTitle>產品庫存明細</CardTitle>
+          <CardTitle>{t('summary.title')}</CardTitle>
           <CardDescription>
-            按產品分類的詳細庫存信息，包含各等級庫存分布。點擊產品可查看並編輯布卷
+            {t('summary.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -424,8 +427,8 @@ export const EnhancedInventorySummary = ({ readOnly = false }: EnhancedInventory
             loading={isLoading}
             searchTerm={searchTerm}
             onSearch={search}
-            searchPlaceholder="搜尋產品名稱、顏色..."
-            emptyMessage="暫無庫存數據"
+            searchPlaceholder={t('summary.search')}
+            emptyMessage={t('summary.empty')}
             onRowClick={(row: InventorySummaryItem) =>
               setSelectedProduct({ productId: row.product_id, productName: row.product_name, color: row.color })
             }

@@ -1,4 +1,5 @@
 
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -27,6 +28,7 @@ export interface UserOrganization {
 }
 
 export const useOrganization = () => {
+  const { t } = useTranslation('organization');
   const { user, loading: authLoading } = useAuth();
   const [organizations, setOrganizations] = useState<UserOrganization[]>([]);
   const [currentOrganization, setCurrentOrganization] = useState<Organization | null>(null);
@@ -130,7 +132,7 @@ export const useOrganization = () => {
 
   const createOrganization = async (name: string, description?: string) => {
     if (!user) {
-      throw new Error('用戶未登入');
+      throw new Error(t('create.notSignedIn'));
     }
 
     try {
@@ -141,7 +143,7 @@ export const useOrganization = () => {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session) {
         console.error('Session error:', sessionError);
-        throw new Error('認證會話無效，請重新登入');
+        throw new Error(t('create.sessionExpired'));
       }
       
       console.log('Current session user:', session.user.id);

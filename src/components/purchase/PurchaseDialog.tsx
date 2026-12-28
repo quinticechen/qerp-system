@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -15,7 +16,7 @@ import { productLabel, useProductOptions } from '@/hooks/useProductOptions';
 import { cancelPurchaseOrder, updatePurchaseOrder, type PurchaseOrderChanges } from '@/lib/api/purchases';
 import { apiErrorMessage } from '@/lib/api/client';
 import { arrivalDatesOf, lastArrivalDate, type PurchaseReceipt } from '@/lib/purchaseArrivals';
-import { PURCHASE_STATUS_LABELS, statusLabel } from '@/lib/statusLabels';
+import { statusLabel } from '@/lib/statusLabels';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
@@ -23,6 +24,7 @@ import { FormField } from '@/components/common/FormField';
 import { CancelRecordButton } from '@/components/common/CancelRecordButton';
 import { ProductLinesView } from '@/components/common/ProductLinesView';
 import { PurchaseLineItemsEditor } from './PurchaseLineItemsEditor';
+import { useFormat } from '@/hooks/useFormat';
 
 type EditableStatus = NonNullable<PurchaseOrderChanges['status']>;
 
@@ -53,9 +55,10 @@ interface PurchaseDialogProps {
   canEdit: boolean;
 }
 
-const formatDate = (value: string | null | undefined) => (value ? new Date(value).toLocaleDateString('zh-TW') : null);
-
 export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: PurchaseDialogProps) => {
+  const { t } = useTranslation(['purchase', 'terms', 'common']);
+  const { formatDate: formatDay, formatDateTime } = useFormat();
+  const formatDate = (value: string | null | undefined) => (value ? formatDay(value) : null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   // Cancelled purchase orders are frozen; nobody can edit them
@@ -107,36 +110,36 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
         ...(status !== purchase.status ? { status } : {}),
       }),
     onSuccess: () => {
-      toast({ title: '成功', description: '採購單已更新' });
+      toast({ title: t('terms:success'), description: t('updated') });
       refresh();
       setEditing(false);
     },
-    onError: (error: Error) => setSaveError(apiErrorMessage(error, '更新採購單失敗')),
+    onError: (error: Error) => setSaveError(apiErrorMessage(error, t('updateError'))),
   });
 
   // Cancelling is refused once goods have been received against the purchase order
   const cancelPurchaseMutation = useMutation({
     mutationFn: (reason: string) => cancelPurchaseOrder(purchase.organization_id, purchase.id, reason),
     onSuccess: () => {
-      toast({ title: '成功', description: `採購單 ${purchase.po_number} 已取消` });
+      toast({ title: t('terms:success'), description: t('cancelled', { number: purchase.po_number }) });
       refresh();
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       setEditing(false);
     },
-    onError: (error: Error) => setSaveError(apiErrorMessage(error, '取消採購單失敗')),
+    onError: (error: Error) => setSaveError(apiErrorMessage(error, t('cancelError'))),
   });
 
   const handleSubmit = () => {
     if (items.length === 0) {
-      setSaveError('採購單至少需要一項產品');
+      setSaveError(t('missingItems'));
       return;
     }
     if (items.some((item) => !item.product_id)) {
-      setSaveError('請為每一項選擇產品');
+      setSaveError(t('missingItemProduct'));
       return;
     }
     if (items.some((item) => !(Number(item.quantity) > 0) || item.unit_price === '' || Number(item.unit_price) < 0)) {
-      setSaveError('請填寫正確的採購數量與單價');
+      setSaveError(t('invalidAmounts'));
       return;
     }
     setSaveError(null);
@@ -151,14 +154,14 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
   // Each product shows what has been received and on which dates
   const viewLines = (itemRows ?? []).map((row) => {
     const received = Number(row.received_quantity ?? 0);
-    const dates = arrivalDatesOf(receipts, row.product_id).map((date) => `入庫 ${formatDate(date)}`);
+    const dates = arrivalDatesOf(receipts, row.product_id).map((date) => t('receivedOn', { date: formatDate(date) }));
     return {
       key: row.id,
       product: productName(row.product_id),
       quantity: Number(row.ordered_quantity),
       unitPrice: Number(row.unit_price),
       rolls: row.ordered_rolls,
-      notes: [...(received > 0 ? [`已入庫 ${received} 公斤`] : []), ...dates],
+      notes: [...(received > 0 ? [t('terms:receivedKg', { amount: received })] : []), ...dates],
     };
   });
 
@@ -171,8 +174,8 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
       open={open}
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? '編輯採購單' : '採購單詳情'}
-      description={`採購單號：${purchase.po_number}`}
+      title={editing ? t('edit') : t('details')}
+      description={t('number', { number: purchase.po_number })}
       size="xl"
       history={{
         recordId: purchase.id,
@@ -185,9 +188,9 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
       error={saveError}
       editActions={
         <CancelRecordButton
-          label="取消採購單"
+          label={t('cancel')}
           subject={purchase.po_number}
-          description="取消後採購單不能再修改；關聯訂單若沒有其他進行中的採購單，會改回「已確認」。已有入庫紀錄的採購單無法取消。"
+          description={t('cancelHint')}
           pending={cancelPurchaseMutation.isPending}
           onConfirm={(reason) => cancelPurchaseMutation.mutateAsync(reason).catch(() => undefined)}
         />
@@ -195,15 +198,15 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
     >
       {isCancelled && (
         <p className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
-          此採購單已取消{purchase.cancel_reason ? `，原因：${purchase.cancel_reason}` : ''}，不能再修改。
+          {t('cancelledNotice', { reason: purchase.cancel_reason ? t('terms:cancelReason', { reason: purchase.cancel_reason }) : '' })}
         </p>
       )}
 
       {editing ? (
         <>
-          <DetailSection title="基本資訊">
+          <DetailSection title={t('terms:basicInfo')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="狀態" htmlFor="purchase-status">
+              <FormField label={t('terms:status')} htmlFor="purchase-status">
                 <Select value={status} onValueChange={(value: EditableStatus) => setStatus(value)}>
                   <SelectTrigger id="purchase-status">
                     <SelectValue />
@@ -211,13 +214,13 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
                   <SelectContent>
                     {EDITABLE_STATUSES.map((value) => (
                       <SelectItem key={value} value={value}>
-                        {PURCHASE_STATUS_LABELS[value]}
+                        {statusLabel('purchase', value)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </FormField>
-              <FormField label="預計到貨日期" htmlFor="purchase-expected-arrival">
+              <FormField label={t('terms:expectedArrival')} htmlFor="purchase-expected-arrival">
                 <Input
                   id="purchase-expected-arrival"
                   type="date"
@@ -225,36 +228,36 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
                   onChange={(e) => setExpectedArrivalDate(e.target.value)}
                 />
               </FormField>
-              <FormField label="備註" htmlFor="purchase-note" wide>
-                <Textarea id="purchase-note" placeholder="輸入備註..." value={note} onChange={(e) => setNote(e.target.value)} />
+              <FormField label={t('terms:note')} htmlFor="purchase-note" wide>
+                <Textarea id="purchase-note" placeholder={t('terms:notePlaceholder')} value={note} onChange={(e) => setNote(e.target.value)} />
               </FormField>
             </div>
           </DetailSection>
 
-          <DetailSection title="採購產品">
+          <DetailSection title={t('products')}>
             <PurchaseLineItemsEditor items={items} onChange={setItems} products={products} />
           </DetailSection>
         </>
       ) : (
         <>
-          <DetailSection title="基本資訊" fields>
-            <DetailField label="工廠">{purchase.factories?.name}</DetailField>
-            <DetailField label="狀態">
-              <Badge variant="outline">{statusLabel(PURCHASE_STATUS_LABELS, purchase.status)}</Badge>
+          <DetailSection title={t('terms:basicInfo')} fields>
+            <DetailField label={t('terms:factory')}>{purchase.factories?.name}</DetailField>
+            <DetailField label={t('terms:status')}>
+              <Badge variant="outline">{statusLabel('purchase', purchase.status)}</Badge>
             </DetailField>
-            <DetailField label="下單日期">{formatDate(purchase.order_date)}</DetailField>
-            <DetailField label="預計到貨日期">{formatDate(purchase.expected_arrival_date)}</DetailField>
-            <DetailField label="最近入庫">{formatDate(lastArrivalDate(receipts))}</DetailField>
-            <DetailField label="建立時間">{purchase.created_at ? new Date(purchase.created_at).toLocaleString('zh-TW') : null}</DetailField>
-            <DetailField label="備註" wide>{purchase.note}</DetailField>
+            <DetailField label={t('orderDate')}>{formatDate(purchase.order_date)}</DetailField>
+            <DetailField label={t('terms:expectedArrival')}>{formatDate(purchase.expected_arrival_date)}</DetailField>
+            <DetailField label={t('lastReceived')}>{formatDate(lastArrivalDate(receipts))}</DetailField>
+            <DetailField label={t('terms:createdAt')}>{purchase.created_at ? formatDateTime(purchase.created_at) : null}</DetailField>
+            <DetailField label={t('terms:note')} wide>{purchase.note}</DetailField>
           </DetailSection>
 
-          <DetailSection title="採購產品">
-            <ProductLinesView lines={viewLines} quantityLabel="採購數量（公斤）" totalLabel="採購總額" showRolls />
+          <DetailSection title={t('products')}>
+            <ProductLinesView lines={viewLines} quantityLabel={t('quantityKg')} totalLabel={t('total')} showRolls />
           </DetailSection>
 
           {relatedOrders.length > 0 && (
-            <DetailSection title="關聯訂單">
+            <DetailSection title={t('terms:relatedOrders')}>
               <div className="space-y-2">
                 {relatedOrders.map((order) => (
                   <div key={order.order_number} className="rounded-md border border-gray-200 p-3 text-sm">
@@ -267,7 +270,7 @@ export const PurchaseDialog = ({ purchase, open, onOpenChange, canEdit }: Purcha
           )}
 
           {receipts.length > 0 && (
-            <DetailSection title="入庫紀錄">
+            <DetailSection title={t('receivingRecords')}>
               <div className="space-y-2">
                 {[...receipts]
                   .sort((a, b) => (a.arrival_date ?? '').localeCompare(b.arrival_date ?? ''))

@@ -1,0 +1,21 @@
+{
+  "title": "系統總覽",
+  "createPurchase": "建立採購單",
+  "arrangeShipping": "安排出貨",
+  "totalOrders": "總訂單",
+  "stockedProducts": "庫存產品",
+  "activeCustomers": "活躍客戶",
+  "statistics": "營運統計",
+  "comparedToLastMonth": "{{change}} 較上月",
+  "recentOrders": "最近訂單",
+  "viewAll": "查看全部",
+  "recentOrdersHint": "最新的客戶訂單記錄",
+  "noOrders": "暫無訂單資料",
+  "quickActions": "快速操作",
+  "quickActionsHint": "常用功能快速入口",
+  "viewOnly": "您的角色只能查看資料",
+  "seo": {
+    "description": "紡織業 ERP 系統總覽儀表板，查看訂單統計、庫存狀態、客戶資訊及待出貨項目。即時掌握企業營運狀況。",
+    "keywords": "ERP儀表板, 紡織業管理, 訂單統計, 庫存管理, 營運總覽"
+  }
+}

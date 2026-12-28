@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -16,13 +17,14 @@ import {
 } from '@/hooks/useShippingItems';
 import { cancelShipping, updateShipping } from '@/lib/api/shipping';
 import { apiErrorMessage } from '@/lib/api/client';
-import { SHIPPING_STATUS_LABELS, statusLabel } from '@/lib/statusLabels';
+import { statusLabel } from '@/lib/statusLabels';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { CancelRecordButton } from '@/components/common/CancelRecordButton';
 import { ShippingItemsEditor } from './ShippingItemsEditor';
+import { useFormat } from '@/hooks/useFormat';
 
 // The shipping fields the dialog shows; the list row has more
 export interface ShippingRecord {
@@ -64,6 +66,8 @@ const AFFECTED_QUERIES = [
 ];
 
 export const ShippingDialog: React.FC<ShippingDialogProps> = ({ shipping, open, onOpenChange, canEdit }) => {
+  const { t } = useTranslation(['shipping', 'terms', 'common']);
+  const { formatDate, formatDateTime } = useFormat();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   // Cancelled shippings are frozen; nobody can edit them
@@ -114,33 +118,33 @@ export const ShippingDialog: React.FC<ShippingDialogProps> = ({ shipping, open, 
     mutationFn: () =>
       updateShipping(shipping.organization_id, shipping.id, { shipping_date: shippingDate, note, items: toShippingItemsPayload(items) }),
     onSuccess: () => {
-      toast({ title: '成功', description: '出貨單已成功更新' });
+      toast({ title: t('terms:success'), description: t('updated') });
       refresh();
       setEditing(false);
     },
-    onError: (error: Error) => setSaveError(apiErrorMessage(error, '更新出貨單時發生錯誤')),
+    onError: (error: Error) => setSaveError(apiErrorMessage(error, t('updateError'))),
   });
 
   // Cancelling puts the shipped weight back on each roll and recalculates the order
   const cancelShippingMutation = useMutation({
     mutationFn: (reason: string) => cancelShipping(shipping.organization_id, shipping.id, reason),
     onSuccess: () => {
-      toast({ title: '成功', description: `出貨單 ${shipping.shipping_number} 已取消，庫存已歸還` });
+      toast({ title: t('terms:success'), description: t('cancelled', { number: shipping.shipping_number }) });
       refresh();
       setEditing(false);
     },
-    onError: (error: Error) => setSaveError(apiErrorMessage(error, '取消出貨單時發生錯誤')),
+    onError: (error: Error) => setSaveError(apiErrorMessage(error, t('cancelError'))),
   });
 
   const validateItems = (): string | null => {
-    if (items.length === 0) return '出貨單至少需要一卷布';
-    if (items.some((item) => !item.inventory_roll_id)) return '請為每一列選擇布卷';
-    if (items.some((item) => !(Number(item.shipped_quantity) > 0))) return '請填寫正確的出貨重量';
+    if (items.length === 0) return t('missingRolls');
+    if (items.some((item) => !item.inventory_roll_id)) return t('missingRoll');
+    if (items.some((item) => !(Number(item.shipped_quantity) > 0))) return t('invalidWeight');
     for (const item of items) {
       const capacity = capacityOf(item.inventory_roll_id);
       if (Number(item.shipped_quantity) > capacity) {
         const rollNumber = rolls.find((roll) => roll.id === item.inventory_roll_id)?.roll_number ?? '';
-        return `布卷「${rollNumber}」最多可出貨 ${capacity} 公斤`;
+        return t('overweight', { number: rollNumber, amount: capacity });
       }
     }
     return null;
@@ -158,8 +162,8 @@ export const ShippingDialog: React.FC<ShippingDialogProps> = ({ shipping, open, 
       open={open}
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? '編輯出貨單' : '出貨單詳情'}
-      description={`出貨單號：${shipping.shipping_number}`}
+      title={editing ? t('edit') : t('details')}
+      description={t('numberLabel', { number: shipping.shipping_number })}
       size="lg"
       history={{
         recordId: shipping.id,
@@ -172,9 +176,9 @@ export const ShippingDialog: React.FC<ShippingDialogProps> = ({ shipping, open, 
       error={saveError}
       editActions={
         <CancelRecordButton
-          label="取消出貨單"
+          label={t('cancel')}
           subject={shipping.shipping_number}
-          description="取消後出貨的重量會加回各布卷的庫存，訂單的出貨進度會重新計算，出貨單不能再修改。"
+          description={t('cancelHint')}
           pending={cancelShippingMutation.isPending}
           onConfirm={(reason) => cancelShippingMutation.mutateAsync(reason).catch(() => undefined)}
         />
@@ -182,49 +186,49 @@ export const ShippingDialog: React.FC<ShippingDialogProps> = ({ shipping, open, 
     >
       {isCancelled && (
         <p className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
-          此出貨單已取消{shipping.cancel_reason ? `，原因：${shipping.cancel_reason}` : ''}；出貨的重量已歸還庫存，不能再修改。
+          {t('cancelledNotice', { reason: shipping.cancel_reason ? t('terms:cancelReason', { reason: shipping.cancel_reason }) : '' })}
         </p>
       )}
 
       {editing ? (
         <>
-          <DetailSection title="基本資訊">
+          <DetailSection title={t('terms:basicInfo')}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="出貨日期" htmlFor="shipping-date">
+              <FormField label={t('terms:shippingDate')} htmlFor="shipping-date">
                 <Input id="shipping-date" type="date" value={shippingDate} onChange={(e) => setShippingDate(e.target.value)} />
               </FormField>
-              <FormField label="備註" htmlFor="shipping-note" wide>
-                <Textarea id="shipping-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="輸入備註..." />
+              <FormField label={t('terms:note')} htmlFor="shipping-note" wide>
+                <Textarea id="shipping-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('terms:notePlaceholder')} />
               </FormField>
             </div>
           </DetailSection>
 
-          <DetailSection title="出貨布卷">
+          <DetailSection title={t('rolls')}>
             <ShippingItemsEditor items={items} onChange={setItems} rolls={rolls} capacityOf={capacityOf} />
           </DetailSection>
         </>
       ) : (
         <>
-          <DetailSection title="基本資訊" fields>
-            <DetailField label="客戶">{shipping.customers?.name}</DetailField>
-            <DetailField label="關聯訂單">{shipping.orders?.order_number}</DetailField>
-            <DetailField label="出貨日期">{new Date(shipping.shipping_date).toLocaleDateString('zh-TW')}</DetailField>
-            <DetailField label="狀態">
-              <Badge variant="outline">{statusLabel(SHIPPING_STATUS_LABELS, shipping.status)}</Badge>
+          <DetailSection title={t('terms:basicInfo')} fields>
+            <DetailField label={t('terms:customer')}>{shipping.customers?.name}</DetailField>
+            <DetailField label={t('terms:relatedOrders')}>{shipping.orders?.order_number}</DetailField>
+            <DetailField label={t('terms:shippingDate')}>{formatDate(shipping.shipping_date)}</DetailField>
+            <DetailField label={t('terms:status')}>
+              <Badge variant="outline">{statusLabel('shipping', shipping.status)}</Badge>
             </DetailField>
-            <DetailField label="總重量">{`${shipping.total_shipped_quantity} 公斤`}</DetailField>
-            <DetailField label="總卷數">{`${shipping.total_shipped_rolls} 卷`}</DetailField>
-            <DetailField label="建立時間">{new Date(shipping.created_at).toLocaleString('zh-TW')}</DetailField>
-            <DetailField label="備註" wide>{shipping.note}</DetailField>
+            <DetailField label={t('totalWeight')}>{t('terms:kg', { amount: shipping.total_shipped_quantity })}</DetailField>
+            <DetailField label={t('terms:totalRolls')}>{t('terms:rolls', { count: shipping.total_shipped_rolls })}</DetailField>
+            <DetailField label={t('terms:createdAt')}>{formatDateTime(shipping.created_at)}</DetailField>
+            <DetailField label={t('terms:note')} wide>{shipping.note}</DetailField>
           </DetailSection>
 
-          <DetailSection title="出貨布卷">
+          <DetailSection title={t('rolls')}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>布卷編號</TableHead>
-                  <TableHead>產品</TableHead>
-                  <TableHead className="text-right">出貨重量（公斤）</TableHead>
+                  <TableHead>{t('rollNumber')}</TableHead>
+                  <TableHead>{t('terms:product')}</TableHead>
+                  <TableHead className="text-right">{t('weightKg')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

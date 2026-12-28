@@ -1,15 +1,17 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import { ShelfManagement } from '@/components/inventory/ShelfManagement';
 
 const ShelfPage = () => {
+  const { t } = useTranslation(['shelf', 'terms', 'common']);
   return (
     <>
       <SEO
-        title="貨架管理"
-        description="管理倉庫貨架，查看每個貨架存放的產品與數量。"
-        keywords="貨架管理, 倉庫貨架, 庫存位置, 布卷存放"
+        title={t('common:nav.shelf')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
       />
       <Layout>
         <div className="space-y-6">

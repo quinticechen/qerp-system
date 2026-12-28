@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { useFormat } from '@/hooks/useFormat';
 import { useAcceptInvitation, usePendingInvitations } from '@/hooks/useInvitations';
+import { roleNameLabel } from '@/lib/roles';
 
 interface PendingInvitationsCardProps {
   /** Show an empty-state message instead of rendering nothing when there are no invitations. */
@@ -66,7 +67,7 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
             <div className="space-y-1">
               <div className="font-medium text-gray-900">{invitation.organizationName}</div>
               <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                {invitation.roleDisplayName && <Badge variant="outline">{invitation.roleDisplayName}</Badge>}
+                {invitation.roleDisplayName && <Badge variant="outline">{roleNameLabel(invitation.roleDisplayName)}</Badge>}
                 <span>{t('invitations.invitedAt', { date: formatDate(invitation.invitedAt) })}</span>
               </div>
             </div>

@@ -12,10 +12,10 @@ import { DEFAULT_LOCALE, LOCALE_NAMES, SUPPORTED_LOCALES, toLocale, type Locale 
 import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { apiErrorMessage } from '@/lib/api/client';
 import { useOrganizationInfo, useUpdateOrganizationInfo, type LogoEdit } from '@/hooks/useOrganizationInfo';
-import { LOGO_ACCEPT, LOGO_HINT, validateLogoFile } from '@/lib/organizationLogo';
+import { LOGO_ACCEPT, validateLogoFile } from '@/lib/organizationLogo';
 import { OrganizationLogo } from './OrganizationLogo';
 import {
-  ORGANIZATION_INFO_FIELDS,
+  organizationInfoFields,
   organizationInfoChanges,
   toOrganizationInfoForm,
   validateOrganizationInfo,
@@ -32,7 +32,7 @@ const FORM_ID = 'organization-info-form';
 
 /** 組織資訊 on 組織設定: view first; 編輯 switches to a form with 取消 and 更新, like RecordDialog. */
 export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationInfoCardProps) {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['organization', 'settings', 'terms', 'common']);
   const { data: info, isLoading, error: loadError } = useOrganizationInfo(organizationId);
   const update = useUpdateOrganizationInfo(organizationId);
   const [form, setForm] = useState<OrganizationInfoForm | null>(null);
@@ -115,10 +115,10 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
     setSaveError(null);
     try {
       await update.mutateAsync({ changes, logo, previousLogoPath: info.logo_path });
-      toast.success('組織資訊已更新');
+      toast.success(t('info.updated'));
       cancelEdit();
     } catch (err) {
-      setSaveError(apiErrorMessage(err, '更新組織資訊失敗，請稍後再試'));
+      setSaveError(apiErrorMessage(err, t('info.updateError')));
     }
   };
 
@@ -127,38 +127,38 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Building2 className="h-5 w-5" aria-hidden="true" />
-          組織資訊
+          {t('info.title')}
         </CardTitle>
-        <CardDescription>組織的基本資料，例如地址、統一編號與收款帳號</CardDescription>
+        <CardDescription>{t('info.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {isLoading && <p className="text-sm text-gray-500">載入中...</p>}
+        {isLoading && <p className="text-sm text-gray-500">{t('common:loading')}</p>}
         {loadError && (
-          <p role="alert" className="text-sm text-red-700">無法載入組織資訊，請重新整理頁面</p>
+          <p role="alert" className="text-sm text-red-700">{t('info.loadError')}</p>
         )}
 
         {info && !editing && (
           <>
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <DetailField label="組織標誌" wide>
+              <DetailField label={t('logo.label')} wide>
                 {info.logo_path && (
                   <OrganizationLogo logoPath={info.logo_path} name={info.name} className="h-16 w-16 rounded border bg-white p-1" />
                 )}
               </DetailField>
-              {ORGANIZATION_INFO_FIELDS.map((field) => (
+              {organizationInfoFields().map((field) => (
                 <DetailField key={field.key} label={field.label} wide={field.wide}>
                   {info[field.key]}
                 </DetailField>
               ))}
               {MULTI_LANGUAGE_ENABLED && (
-                <DetailField label={t('defaultLocale.label')}>
+                <DetailField label={t('settings:defaultLocale.label')}>
                   {LOCALE_NAMES[toLocale(info.default_locale) ?? DEFAULT_LOCALE]}
                 </DetailField>
               )}
             </dl>
             {canEdit && (
               <div className="flex justify-end border-t pt-4">
-                <Button size="icon" onClick={startEdit} aria-label="編輯" title="編輯">
+                <Button size="icon" onClick={startEdit} aria-label={t('common:actions.edit')} title={t('common:actions.edit')}>
                   <Pencil className="h-4 w-4" />
                 </Button>
               </div>
@@ -169,7 +169,7 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
         {info && editing && form && (
           <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="組織標誌" htmlFor="organization-logo" error={logoError ?? undefined} hint={LOGO_HINT} wide>
+              <FormField label={t('logo.label')} htmlFor="organization-logo" error={logoError ?? undefined} hint={t('logo.hint')} wide>
                 <div className="flex items-center gap-3">
                   {hasEditLogo ? (
                     <OrganizationLogo
@@ -196,19 +196,19 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                     variant="outline"
                     size="icon"
                     onClick={() => fileInputRef.current?.click()}
-                    aria-label="上傳標誌"
-                    title="上傳標誌"
+                    aria-label={t('logo.upload')}
+                    title={t('logo.upload')}
                   >
                     <ImageUp className="h-4 w-4" />
                   </Button>
                   {hasEditLogo && (
-                    <Button type="button" variant="outline" size="icon" onClick={removeLogo} aria-label="移除標誌" title="移除標誌">
+                    <Button type="button" variant="outline" size="icon" onClick={removeLogo} aria-label={t('logo.remove')} title={t('logo.remove')}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
                 </div>
               </FormField>
-              {ORGANIZATION_INFO_FIELDS.map((field) => {
+              {organizationInfoFields().map((field) => {
                 const id = `organization-${field.key}`;
                 return (
                   <FormField
@@ -234,7 +234,7 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                 );
               })}
               {MULTI_LANGUAGE_ENABLED && (
-                <FormField label={t('defaultLocale.label')} htmlFor="organization-default-locale" hint={t('defaultLocale.hint')}>
+                <FormField label={t('settings:defaultLocale.label')} htmlFor="organization-default-locale" hint={t('settings:defaultLocale.hint')}>
                   <Select value={locale} onValueChange={(value) => setLocale(toLocale(value) ?? DEFAULT_LOCALE)}>
                     <SelectTrigger id="organization-default-locale">
                       <SelectValue />
@@ -257,10 +257,10 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
             )}
             <div className="flex justify-end gap-2 border-t pt-4">
               <Button type="button" variant="outline" onClick={cancelEdit} disabled={update.isPending}>
-                取消
+                {t('common:actions.cancel')}
               </Button>
               <Button type="submit" disabled={update.isPending}>
-                {update.isPending ? '更新中...' : '更新'}
+                {update.isPending ? t('common:actions.updating') : t('common:actions.update')}
               </Button>
             </div>
           </form>

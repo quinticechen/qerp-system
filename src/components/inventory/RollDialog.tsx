@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useUpdateInventoryRoll, useWarehouseOptions, type ProductRoll } from '@/hooks/useInventoryEditing';
 import type { RollEdits } from '@/lib/inventoryService';
-import { FabricQuality, QUALITY_OPTIONS } from '@/lib/fabricQuality';
+import { FabricQuality, qualityLabel, qualityOptions } from '@/lib/fabricQuality';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { NumberInput } from '@/components/common/NumberInput';
+import { useFormat } from '@/hooks/useFormat';
 
 interface RollDialogProps {
   // Pass the row from the latest list data so the view shows saved changes
@@ -19,10 +21,11 @@ interface RollDialogProps {
   canEdit: boolean;
 }
 
-const qualityLabel = (quality: string) => QUALITY_OPTIONS.find((option) => option.value === quality)?.label ?? quality;
 
 // One roll of stock: where it is, its grade and weight; the shipped weight stays fixed when the weight changes
 export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: RollDialogProps) => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const { data: warehouses } = useWarehouseOptions(editing ? organizationId : null);
@@ -55,7 +58,7 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
 
   const handleSave = () => {
     if (!quantityIsValid) {
-      setSaveError('請輸入正確的入庫重量');
+      setSaveError(t('roll.invalidWeight'));
       return;
     }
 
@@ -78,7 +81,7 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
       { organizationId, roll, edits },
       {
         onSuccess: () => {
-          toast({ title: '已更新布卷', description: roll.roll_number });
+          toast({ title: t('roll.updated'), description: roll.roll_number });
           setEditing(false);
         },
         onError: (error: Error) => setSaveError(error.message),
@@ -91,8 +94,8 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
       open
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? `編輯布卷 ${roll.roll_number}` : `布卷 ${roll.roll_number}`}
-      description={editing ? `已出貨 ${shipped.toFixed(2)} 公斤會保留不變` : undefined}
+      title={editing ? t('roll.edit', { number: roll.roll_number }) : t('roll.title', { number: roll.roll_number })}
+      description={editing ? t('roll.shippedKept', { amount: shipped.toFixed(2) }) : undefined}
       history={{ recordId: roll.id }}
       onEdit={canEdit ? startEditing : undefined}
       onCancelEdit={() => setEditing(false)}
@@ -102,10 +105,10 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
     >
       {editing ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="倉庫" htmlFor="roll-warehouse">
+          <FormField label={t('warehouse')} htmlFor="roll-warehouse">
             <Select value={warehouseId} onValueChange={setWarehouseId}>
               <SelectTrigger id="roll-warehouse">
-                <SelectValue placeholder="選擇倉庫" />
+                <SelectValue placeholder={t('selectWarehouse')} />
               </SelectTrigger>
               <SelectContent>
                 {warehouses?.map((warehouse) => (
@@ -116,16 +119,16 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
               </SelectContent>
             </Select>
           </FormField>
-          <FormField label="貨架" htmlFor="roll-shelf">
-            <Input id="roll-shelf" value={shelf} onChange={(e) => setShelf(e.target.value)} placeholder="例如 A-01" />
+          <FormField label={t('shelf')} htmlFor="roll-shelf">
+            <Input id="roll-shelf" value={shelf} onChange={(e) => setShelf(e.target.value)} placeholder={t('shelfExample')} />
           </FormField>
-          <FormField label="品質" htmlFor="roll-quality">
+          <FormField label={t('quality')} htmlFor="roll-quality">
             <Select value={quality} onValueChange={(value) => setQuality(value as FabricQuality)}>
               <SelectTrigger id="roll-quality">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {QUALITY_OPTIONS.map((option) => (
+                {qualityOptions().map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
@@ -133,22 +136,22 @@ export const RollDialog = ({ roll, organizationId, onOpenChange, canEdit }: Roll
               </SelectContent>
             </Select>
           </FormField>
-          <FormField label="入庫重量（公斤）" htmlFor="roll-quantity" hint={`當前重量 ${previewCurrent.toFixed(2)} 公斤`}>
+          <FormField label={t('receivedWeightKg')} htmlFor="roll-quantity" hint={t('currentWeightKg', { amount: previewCurrent.toFixed(2) })}>
             <NumberInput id="roll-quantity" value={quantity} onValueChange={setQuantity} />
           </FormField>
         </div>
       ) : (
         <DetailSection fields>
-          <DetailField label="採購單號">{roll.inventories?.purchase_orders?.po_number}</DetailField>
-          <DetailField label="到貨日期">
-            {roll.inventories?.arrival_date ? new Date(roll.inventories.arrival_date).toLocaleDateString('zh-TW') : null}
+          <DetailField label={t('terms:purchaseNumber')}>{roll.inventories?.purchase_orders?.po_number}</DetailField>
+          <DetailField label={t('arrivalDate')}>
+            {roll.inventories?.arrival_date ? formatDate(roll.inventories.arrival_date) : null}
           </DetailField>
-          <DetailField label="倉庫">{roll.warehouses?.name}</DetailField>
-          <DetailField label="貨架">{roll.shelf}</DetailField>
-          <DetailField label="品質">{qualityLabel(roll.quality)}</DetailField>
-          <DetailField label="已出貨">{`${shipped.toFixed(2)} 公斤`}</DetailField>
-          <DetailField label="入庫重量">{`${roll.quantity.toFixed(2)} 公斤`}</DetailField>
-          <DetailField label="當前重量">{`${roll.current_quantity.toFixed(2)} 公斤`}</DetailField>
+          <DetailField label={t('warehouse')}>{roll.warehouses?.name}</DetailField>
+          <DetailField label={t('shelf')}>{roll.shelf}</DetailField>
+          <DetailField label={t('quality')}>{qualityLabel(roll.quality)}</DetailField>
+          <DetailField label={t('shippedWeight')}>{t('terms:kg', { amount: shipped.toFixed(2) })}</DetailField>
+          <DetailField label={t('receivedWeight')}>{t('terms:kg', { amount: roll.quantity.toFixed(2) })}</DetailField>
+          <DetailField label={t('currentWeight')}>{t('terms:kg', { amount: roll.current_quantity.toFixed(2) })}</DetailField>
         </DetailSection>
       )}
     </RecordDialog>

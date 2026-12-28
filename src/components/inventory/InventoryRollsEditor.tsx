@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EditableInventoryRoll, NamedOption, newInventoryRoll } from '@/hooks/useInventoryEditing';
 import { ProductOption, productLabel } from '@/hooks/useProductOptions';
-import { FabricQuality, QUALITY_OPTIONS } from '@/lib/fabricQuality';
+import { FabricQuality, qualityOptions } from '@/lib/fabricQuality';
 import { NumberInput } from '@/components/common/NumberInput';
 
 interface InventoryRollsEditorProps {
@@ -18,6 +19,7 @@ interface InventoryRollsEditorProps {
 }
 
 export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: InventoryRollsEditorProps) => {
+  const { t } = useTranslation(['inventory', 'terms', 'common']);
   const updateRoll = (key: string, changes: Partial<EditableInventoryRoll>) =>
     onChange(rolls.map((roll) => (roll.key === key ? { ...roll, ...changes } : roll)));
 
@@ -29,12 +31,12 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>布卷編號</TableHead>
-              <TableHead className="min-w-[160px]">產品</TableHead>
-              <TableHead className="min-w-[120px]">倉庫</TableHead>
-              <TableHead>貨架</TableHead>
-              <TableHead className="min-w-[100px]">品質</TableHead>
-              <TableHead>入庫重量（公斤）</TableHead>
+              <TableHead>{t('rollNumber')}</TableHead>
+              <TableHead className="min-w-[160px]">{t('terms:product')}</TableHead>
+              <TableHead className="min-w-[120px]">{t('warehouse')}</TableHead>
+              <TableHead>{t('shelf')}</TableHead>
+              <TableHead className="min-w-[100px]">{t('quality')}</TableHead>
+              <TableHead>{t('receivedWeightKg')}</TableHead>
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -50,14 +52,14 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                       <span className="font-medium text-gray-900">{roll.roll_number}</span>
                     ) : (
                       <Input
-                        aria-label={`第 ${position} 卷布卷編號`}
+                        aria-label={t('rollCell.rollNumber', { position })}
                         value={roll.roll_number}
                         onChange={(e) => updateRoll(roll.key, { roll_number: e.target.value })}
                       />
                     )}
                     {isShipped && (
                       <Badge variant="outline" className="border-orange-200 bg-orange-50 text-orange-700">
-                        已出貨 {roll.shipped} 公斤
+                        {t('terms:shippedKg', { amount: roll.shipped })}
                       </Badge>
                     )}
                   </TableCell>
@@ -67,8 +69,8 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                       onValueChange={(value) => updateRoll(roll.key, { product_id: value })}
                       disabled={isShipped}
                     >
-                      <SelectTrigger aria-label={`第 ${position} 卷產品`}>
-                        <SelectValue placeholder="選擇產品" />
+                      <SelectTrigger aria-label={t('rollCell.product', { position })}>
+                        <SelectValue placeholder={t('terms:selectProduct')} />
                       </SelectTrigger>
                       <SelectContent>
                         {products.map((product) => (
@@ -81,8 +83,8 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                   </TableCell>
                   <TableCell>
                     <Select value={roll.warehouse_id} onValueChange={(value) => updateRoll(roll.key, { warehouse_id: value })}>
-                      <SelectTrigger aria-label={`第 ${position} 卷倉庫`}>
-                        <SelectValue placeholder="選擇倉庫" />
+                      <SelectTrigger aria-label={t('rollCell.warehouse', { position })}>
+                        <SelectValue placeholder={t('selectWarehouse')} />
                       </SelectTrigger>
                       <SelectContent>
                         {warehouses.map((warehouse) => (
@@ -95,19 +97,19 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                   </TableCell>
                   <TableCell>
                     <Input
-                      aria-label={`第 ${position} 卷貨架`}
+                      aria-label={t('rollCell.shelf', { position })}
                       value={roll.shelf}
                       onChange={(e) => updateRoll(roll.key, { shelf: e.target.value })}
-                      placeholder="例如 A-01"
+                      placeholder={t('shelfExample')}
                     />
                   </TableCell>
                   <TableCell>
                     <Select value={roll.quality} onValueChange={(value) => updateRoll(roll.key, { quality: value as FabricQuality })}>
-                      <SelectTrigger aria-label={`第 ${position} 卷品質`}>
+                      <SelectTrigger aria-label={t('rollCell.quality', { position })}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {QUALITY_OPTIONS.map((option) => (
+                        {qualityOptions().map((option) => (
                           <SelectItem key={option.value} value={option.value}>
                             {option.label}
                           </SelectItem>
@@ -117,7 +119,7 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                   </TableCell>
                   <TableCell>
                     <NumberInput
-                      aria-label={`第 ${position} 卷入庫重量（公斤）`}
+                      aria-label={t('rollCell.weight', { position })}
                       value={roll.quantity}
                       onValueChange={(value) => updateRoll(roll.key, { quantity: value })}
                     />
@@ -127,8 +129,8 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
                       type="button"
                       variant="ghost"
                       size="sm"
-                      aria-label={`刪除第 ${position} 卷`}
-                      title={isShipped ? '已出貨的布卷不可刪除' : undefined}
+                      aria-label={t('terms:removeRoll', { position })}
+                      title={isShipped ? t('rollCell.shippedLocked') : undefined}
                       disabled={isShipped}
                       onClick={() => onChange(rolls.filter((other) => other.key !== roll.key))}
                     >
@@ -143,11 +145,11 @@ export const InventoryRollsEditor = ({ rolls, onChange, products, warehouses }: 
       </div>
 
       <div className="flex items-center justify-between">
-        <Button type="button" variant="outline" onClick={() => onChange([...rolls, newInventoryRoll()])} size="icon" aria-label="新增布卷" title="新增布卷">
+        <Button type="button" variant="outline" onClick={() => onChange([...rolls, newInventoryRoll()])} size="icon" aria-label={t('addRoll')} title={t('addRoll')}>
           <Plus className="h-4 w-4" />
         </Button>
         <span className="text-sm font-medium text-gray-900">
-          共 {rolls.length} 卷，{totalWeight.toFixed(2)} 公斤
+          {t('terms:rollsTotal', { count: rolls.length, amount: totalWeight.toFixed(2) })}
         </span>
       </div>
     </div>

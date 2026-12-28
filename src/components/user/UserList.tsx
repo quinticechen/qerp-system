@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,13 +13,16 @@ import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganizationPermissions } from '@/hooks/useOrganizationPermissions';
 import { getInvitationRedirectUrl, sendExistingUserInvitationEmail } from '@/hooks/useInvitations';
-import { ROLE_BADGE_CLASSES, ROLE_LABELS, isMemberRole } from '@/lib/roles';
+import { MEMBER_ROLES, ROLE_BADGE_CLASSES, isMemberRole, roleLabel } from '@/lib/roles';
 import type { OrganizationMember } from '@/types/organizationMember';
+import { useFormat } from '@/hooks/useFormat';
 
 // 邀請啟用有效期限：7 天，超過後邀請視為已過期，需由有新增使用者權限的角色重新發送
 const INVITATION_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const UserList = () => {
+  const { t } = useTranslation(['user', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { organizationId, organization, hasOrganization } = useCurrentOrganization();
@@ -142,9 +146,9 @@ export const UserList = () => {
         });
 
       queryClient.invalidateQueries({ queryKey: ['organization_users'] });
-      toast.success(currentStatus ? '使用者已停用' : '使用者已啟用');
+      toast.success(currentStatus ? t('list.deactivated') : t('list.activated'));
     } catch (error) {
-      toast.error(`操作失敗: ${(error as { message?: string }).message ?? '未知錯誤'}`);
+      toast.error(t('list.actionError', { message: (error as { message?: string }).message ?? t('unknownError') }));
       throw error;
     }
   };
@@ -177,93 +181,88 @@ export const UserList = () => {
       if (updateError) throw updateError;
 
       queryClient.invalidateQueries({ queryKey: ['organization_users'] });
-      toast.success('邀請信已重新發送');
+      toast.success(t('list.resent'));
     } catch (error) {
       console.error('Error resending invitation:', error);
-      toast.error(`重新發送邀請失敗: ${(error as { message?: string }).message ?? '未知錯誤'}`);
+      toast.error(t('list.resendError', { message: (error as { message?: string }).message ?? t('unknownError') }));
     }
   };
 
   const columns: TableColumn[] = [
     {
       key: 'email',
-      title: '電子信箱',
+      title: t('email'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="font-medium text-gray-900">{value}</span>
     },
     {
       key: 'full_name', 
-      title: '姓名',
+      title: t('name'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'phone',
-      title: '電話',
+      title: t('phone'),
       sortable: true,
       filterable: false,
       render: (value) => <span className="text-gray-700">{value || '-'}</span>
     },
     {
       key: 'role',
-      title: '角色',
+      title: t('role'),
       sortable: true,
       filterable: true,
-      filterOptions: [
-        { value: 'owner', label: ROLE_LABELS.owner },
-        { value: 'admin', label: ROLE_LABELS.admin },
-        { value: 'editor', label: ROLE_LABELS.editor },
-        { value: 'viewer', label: ROLE_LABELS.viewer },
-      ],
+      filterOptions: (['owner', ...MEMBER_ROLES] as const).map((role) => ({ value: role, label: roleLabel(role) })),
       render: (value: OrganizationMember['role']) => (
         <Badge variant="outline" className={`text-xs ${ROLE_BADGE_CLASSES[value]}`}>
-          {ROLE_LABELS[value]}
+          {roleLabel(value)}
         </Badge>
       )
     },
     {
       key: 'is_active',
-      title: '狀態',
+      title: t('terms:status'),
       sortable: true,
       filterable: true,
       filterOptions: [
-        { value: 'true', label: '啟用' },
-        { value: 'false', label: '停用' }
+        { value: 'true', label: t('terms:active') },
+        { value: 'false', label: t('terms:inactive') }
       ],
       render: (value, row) => (
         row.is_pending ? (
           row.is_expired ? (
             <Badge variant="outline" className="bg-red-100 text-red-800 border-red-200">
-              已過期
+              {t('invitation.expired')}
             </Badge>
           ) : (
             <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200">
-              邀請中
+              {t('invitation.pending')}
             </Badge>
           )
         ) : (
           <Badge variant="outline" className={value ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'}>
-            {value ? '啟用' : '停用'}
+            {value ? t('terms:active') : t('terms:inactive')}
           </Badge>
         )
       )
     },
     {
       key: 'joined_at',
-      title: '加入時間',
+      title: t('list.joinedAt'),
       sortable: true,
       filterable: false,
       render: (value) => (
         <span className="text-gray-700">
-          {value ? new Date(value).toLocaleDateString('zh-TW') : '-'}
+          {value ? formatDate(value) : '-'}
         </span>
       )
     },
     {
       key: 'actions',
-      title: '操作',
+      title: t('list.actions'),
       sortable: false,
       filterable: false,
       render: (value, row) => (
@@ -279,7 +278,7 @@ export const UserList = () => {
               className="border-blue-300 text-blue-700 hover:bg-blue-50"
             >
               <Send className="h-4 w-4 mr-1" />
-              重新發送邀請
+              {t('list.resend')}
             </Button>
           )}
         </div>
@@ -291,14 +290,14 @@ export const UserList = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-gray-700">請先選擇組織</div>
+          <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
         </CardContent>
       </Card>
     );
   }
 
   if (isLoading) {
-    return <div className="text-center py-8 text-gray-500">載入中...</div>;
+    return <div className="text-center py-8 text-gray-500">{t('common:loading')}</div>;
   }
 
   const selectedUser = (users ?? []).find((user) => user.id === selectedId) ?? null;
@@ -307,15 +306,15 @@ export const UserList = () => {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-gray-900">組織成員列表</CardTitle>
+          <CardTitle className="text-gray-900">{t('list.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <EnhancedTable
             columns={columns}
             data={users || []}
             loading={isLoading}
-            searchPlaceholder="搜尋使用者姓名、電子信箱、電話..."
-            emptyMessage="沒有找到使用者"
+            searchPlaceholder={t('list.search')}
+            emptyMessage={t('list.empty')}
             onRowClick={handleView}
           />
         </CardContent>

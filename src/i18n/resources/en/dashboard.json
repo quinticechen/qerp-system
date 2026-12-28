@@ -1,0 +1,21 @@
+{
+  "title": "Overview",
+  "createPurchase": "New purchase order",
+  "arrangeShipping": "New shipment",
+  "totalOrders": "Total orders",
+  "stockedProducts": "Products in stock",
+  "activeCustomers": "Active customers",
+  "statistics": "Key figures",
+  "comparedToLastMonth": "{{change}} from last month",
+  "recentOrders": "Recent orders",
+  "viewAll": "View all",
+  "recentOrdersHint": "The latest customer orders",
+  "noOrders": "No orders yet",
+  "quickActions": "Quick actions",
+  "quickActionsHint": "Shortcuts to common tasks",
+  "viewOnly": "Your role can only view data",
+  "seo": {
+    "description": "Orders, stock, customers and pending shipments at a glance.",
+    "keywords": "ERP dashboard, textile management, order statistics, inventory"
+  }
+}

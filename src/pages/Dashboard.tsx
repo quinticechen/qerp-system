@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,6 +29,8 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { UnfinishedFeature } from '@/components/common/UnfinishedFeature';
 import type { PermissionKey } from '@/lib/permissionLabels';
 import type { LucideIcon } from 'lucide-react';
+import { statusLabel } from '@/lib/statusLabels';
+import { useFormat } from '@/hooks/useFormat';
 
 interface QuickAction {
   permission: PermissionKey;
@@ -37,6 +40,8 @@ interface QuickAction {
 }
 
 const Dashboard = () => {
+  const { t } = useTranslation(['dashboard', 'terms', 'common']);
+  const { formatDate } = useFormat();
   const { organization, organizationId, hasOrganization } = useCurrentOrganization();
   const navigate = useNavigate();
   const [createProductOpen, setCreateProductOpen] = useState(false);
@@ -47,10 +52,10 @@ const Dashboard = () => {
 
   // Shortcuts only for what the member's role may create
   const allQuickActions: QuickAction[] = [
-    { permission: 'canCreateProducts', label: '新增產品', icon: Package, onClick: () => setCreateProductOpen(true) },
-    { permission: 'canCreateCustomers', label: '新增客戶', icon: Users, onClick: () => setCreateCustomerOpen(true) },
-    { permission: 'canCreatePurchases', label: '建立採購單', icon: ShoppingCart, onClick: () => setCreatePurchaseOpen(true) },
-    { permission: 'canCreateShipping', label: '安排出貨', icon: Truck, onClick: () => setCreateShippingOpen(true) },
+    { permission: 'canCreateProducts', label: t('terms:newProduct'), icon: Package, onClick: () => setCreateProductOpen(true) },
+    { permission: 'canCreateCustomers', label: t('terms:newCustomer'), icon: Users, onClick: () => setCreateCustomerOpen(true) },
+    { permission: 'canCreatePurchases', label: t('createPurchase'), icon: ShoppingCart, onClick: () => setCreatePurchaseOpen(true) },
+    { permission: 'canCreateShipping', label: t('arrangeShipping'), icon: Truck, onClick: () => setCreateShippingOpen(true) },
   ];
   const quickActions = allQuickActions.filter((action) => hasPermission(action.permission));
 
@@ -120,10 +125,10 @@ const Dashboard = () => {
   });
 
   const statsData = [
-    { title: '總訂單', value: stats?.totalOrders || 0, change: '+12%', icon: ShoppingCart, color: 'text-blue-600' },
-    { title: '庫存產品', value: stats?.totalProducts || 0, change: '+5%', icon: Package, color: 'text-green-600' },
-    { title: '活躍客戶', value: stats?.totalCustomers || 0, change: '+8%', icon: Users, color: 'text-purple-600' },
-    { title: '待出貨', value: stats?.pendingShipments || 0, change: '-3%', icon: Truck, color: 'text-orange-600' }
+    { title: t('totalOrders'), value: stats?.totalOrders || 0, change: '+12%', icon: ShoppingCart, color: 'text-blue-600' },
+    { title: t('stockedProducts'), value: stats?.totalProducts || 0, change: '+5%', icon: Package, color: 'text-green-600' },
+    { title: t('activeCustomers'), value: stats?.totalCustomers || 0, change: '+8%', icon: Users, color: 'text-purple-600' },
+    { title: t('terms:pendingShipping'), value: stats?.pendingShipments || 0, change: '-3%', icon: Truck, color: 'text-orange-600' }
   ];
 
   const getStatusColor = (status: string) => {
@@ -135,18 +140,6 @@ const Dashboard = () => {
       case 'cancelled': return 'bg-red-100 text-red-800';
       case 'factory_ordered': return 'bg-purple-100 text-purple-800';
       default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'pending': return '待處理';
-      case 'confirmed': return '已確認';
-      case 'shipped': return '已出貨';
-      case 'completed': return '已完成';
-      case 'cancelled': return '已取消';
-      case 'factory_ordered': return '已向工廠下單';
-      default: return status;
     }
   };
 
@@ -175,11 +168,11 @@ const Dashboard = () => {
       <Layout>
         <div className="space-y-6">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-slate-800">系統總覽</h2>
+            <h2 className="text-2xl font-bold text-slate-800">{t('title')}</h2>
           </div>
           <Card>
             <CardContent className="p-6">
-              <div className="text-center text-gray-700">請先選擇組織</div>
+              <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
             </CardContent>
           </Card>
         </div>
@@ -190,9 +183,9 @@ const Dashboard = () => {
   return (
     <>
       <SEO
-        title="系統總覽"
-        description="紡織業 ERP 系統總覽儀表板，查看訂單統計、庫存狀態、客戶資訊及待出貨項目。即時掌握企業營運狀況。"
-        keywords="ERP儀表板, 紡織業管理, 訂單統計, 庫存管理, 營運總覽"
+        title={t('title')}
+        description={t('seo.description')}
+        keywords={t('seo.keywords')}
       />
       <Layout>
         <div className="space-y-6">
@@ -201,7 +194,7 @@ const Dashboard = () => {
             <>
               {/* 統計卡片 */}
               <section>
-                <h2 className="text-xl font-semibold text-slate-800 mb-4">營運統計</h2>
+                <h2 className="text-xl font-semibold text-slate-800 mb-4">{t('statistics')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {statsData.map((stat, index) => (
                     <Card key={index} className="hover:shadow-lg transition-shadow">
@@ -213,7 +206,7 @@ const Dashboard = () => {
                             {/* The month-over-month change is a fixed placeholder, not computed yet */}
                             <UnfinishedFeature variant="inline">
                               <span className={`text-sm ${stat.change.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
-                                {stat.change} 較上月
+                                {t('comparedToLastMonth', { change: stat.change })}
                               </span>
                             </UnfinishedFeature>
                           </div>
@@ -233,12 +226,12 @@ const Dashboard = () => {
                   <Card>
                     <div className="p-6">
                       <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold">最近訂單</h2>
-                        <Button variant="outline" onClick={() => navigate('/order')} size="icon" aria-label="查看全部" title="查看全部">
+                        <h2 className="text-lg font-semibold">{t('recentOrders')}</h2>
+                        <Button variant="outline" onClick={() => navigate('/order')} size="icon" aria-label={t('viewAll')} title={t('viewAll')}>
                           <Eye className="" />
                         </Button>
                       </div>
-                      <h3 className="text-sm text-slate-600 mb-4">最新的客戶訂單記錄</h3>
+                      <h3 className="text-sm text-slate-600 mb-4">{t('recentOrdersHint')}</h3>
                       <div className="space-y-4">
                         {recentOrders?.map((order) => (
                           <div key={order.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
@@ -248,15 +241,15 @@ const Dashboard = () => {
                             </div>
                             <div className="text-right">
                               <Badge className={getStatusColor(order.status)}>
-                                {getStatusText(order.status)}
+                                {statusLabel('order', order.status)}
                               </Badge>
                               <p className="text-sm text-slate-600 mt-1">
-                                {new Date(order.created_at).toLocaleDateString('zh-TW')}
+                                {formatDate(order.created_at)}
                               </p>
                             </div>
                           </div>
                         )) || (
-                          <div className="text-center py-4 text-slate-500">暫無訂單資料</div>
+                          <div className="text-center py-4 text-slate-500">{t('noOrders')}</div>
                         )}
                       </div>
                     </div>
@@ -269,9 +262,9 @@ const Dashboard = () => {
                     <div className="p-6">
                       <div className="flex items-center text-blue-600 mb-4">
                         <TrendingUp size={20} className="mr-2" />
-                        <h2 className="text-lg font-semibold">快速操作</h2>
+                        <h2 className="text-lg font-semibold">{t('quickActions')}</h2>
                       </div>
-                      <h3 className="text-sm text-slate-600 mb-4">常用功能快速入口</h3>
+                      <h3 className="text-sm text-slate-600 mb-4">{t('quickActionsHint')}</h3>
                       <div className="space-y-3">
                         {quickActions.length > 0 ? quickActions.map(({ label, icon: Icon, onClick }) => (
                           <Button
@@ -284,7 +277,7 @@ const Dashboard = () => {
                             {label}
                           </Button>
                         )) : (
-                          <p className="text-sm text-slate-500">您的角色只能查看資料</p>
+                          <p className="text-sm text-slate-500">{t('viewOnly')}</p>
                         )}
                       </div>
                     </div>
@@ -295,7 +288,7 @@ const Dashboard = () => {
           ) : (
             <Card>
               <CardContent className="p-6">
-                <div className="text-center text-gray-700">請先選擇組織</div>
+                <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
               </CardContent>
             </Card>
           )}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
@@ -59,6 +60,7 @@ export const useShelves = () => {
 };
 
 export const useShelfProducts = (shelfId: string | null) => {
+  const { t } = useTranslation('terms');
   return useQuery({
     queryKey: ['shelf-products', shelfId],
     queryFn: async (): Promise<ShelfProduct[]> => {
@@ -82,7 +84,7 @@ export const useShelfProducts = (shelfId: string | null) => {
         } else {
           productMap.set(roll.product_id, {
             productId: roll.product_id,
-            productName: roll.products_new?.name || '未知產品',
+            productName: roll.products_new?.name || t('unknownProduct'),
             color: roll.products_new?.color ?? null,
             colorCode: roll.products_new?.color_code ?? null,
             rollCount: 1,
@@ -101,12 +103,13 @@ export const useShelfProducts = (shelfId: string | null) => {
 };
 
 export const useCreateShelf = () => {
+  const { t } = useTranslation('terms');
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
 
   return useMutation({
     mutationFn: async (shelf: { name: string; location?: string }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('selectOrganization'));
       await createShelf(organizationId, shelf);
     },
     onSuccess: () => {
@@ -117,13 +120,14 @@ export const useCreateShelf = () => {
 };
 
 export const useUpdateShelf = () => {
+  const { t } = useTranslation('terms');
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
 
   return useMutation({
     // Only the given fields change; an empty location clears it
     mutationFn: async ({ id, changes }: { id: string; changes: ShelfChanges }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('selectOrganization'));
       await updateShelf(organizationId, id, changes);
     },
     onSuccess: () => {
@@ -134,12 +138,13 @@ export const useUpdateShelf = () => {
 };
 
 export const useSetShelfActive = () => {
+  const { t } = useTranslation('terms');
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
 
   return useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      if (!organizationId) throw new Error('請先選擇組織');
+      if (!organizationId) throw new Error(t('selectOrganization'));
       await setShelfActive(organizationId, id, isActive);
     },
     onSuccess: () => {

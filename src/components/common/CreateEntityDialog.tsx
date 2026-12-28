@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { createPartner, type PartnerKind } from '@/lib/api/partners';
 import { apiErrorMessage } from '@/lib/api/client';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
-import { EMPTY_PARTNER_FORM, PARTNER_LABELS, validatePartnerForm, type PartnerFieldKey, type PartnerForm } from '@/lib/partnerForm';
+import { EMPTY_PARTNER_FORM, validatePartnerForm, type PartnerFieldKey, type PartnerForm } from '@/lib/partnerForm';
 import { RecordDialog } from './RecordDialog';
 import { PartnerFormFields } from './PartnerFormFields';
 
@@ -17,12 +18,12 @@ interface CreateEntityDialogProps {
 
 // Creates a customer or factory with the same form its edit mode uses
 export const CreateEntityDialog: React.FC<CreateEntityDialogProps> = ({ open, onOpenChange, onEntityCreated, entityType }) => {
+  const { t } = useTranslation(['partner', 'terms']);
   const [saving, setSaving] = useState(false);
   const { organizationId } = useCurrentOrganization();
   const queryClient = useQueryClient();
   const [form, setForm] = useState<PartnerForm>(EMPTY_PARTNER_FORM);
   const [errors, setErrors] = useState<Partial<Record<PartnerFieldKey, string>>>({});
-  const label = PARTNER_LABELS[entityType];
 
   const reset = () => {
     setForm(EMPTY_PARTNER_FORM);
@@ -34,7 +35,7 @@ export const CreateEntityDialog: React.FC<CreateEntityDialogProps> = ({ open, on
     setErrors(problems);
     if (Object.keys(problems).length > 0) return;
     if (!organizationId) {
-      toast.error('請先選擇組織');
+      toast.error(t('terms:selectOrganization'));
       return;
     }
 
@@ -42,14 +43,14 @@ export const CreateEntityDialog: React.FC<CreateEntityDialogProps> = ({ open, on
     try {
       // The API applies the same rules again and is the one that decides
       await createPartner(entityType, organizationId, form);
-      toast.success(`${label}已建立`);
+      toast.success(t(`${entityType}.created`));
       // Lists and pickers of this entity refresh without reloading the page
       queryClient.invalidateQueries({ queryKey: [entityType === 'customer' ? 'customers' : 'factories'] });
       reset();
       onEntityCreated();
       onOpenChange(false);
     } catch (error) {
-      toast.error(`建立${label}失敗：${apiErrorMessage(error)}`);
+      toast.error(t(`${entityType}.createError`, { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -63,7 +64,7 @@ export const CreateEntityDialog: React.FC<CreateEntityDialogProps> = ({ open, on
         onOpenChange(next);
       }}
       mode="create"
-      title={`新增${label}`}
+      title={t(`${entityType}.new`)}
       size="lg"
       onSubmit={handleSubmit}
       submitting={saving}

@@ -1,16 +1,18 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Layout from '@/components/Layout';
 import { SEO } from '@/components/SEO';
 import FactoryManagement from '@/components/FactoryManagement';
 
 const FactoryPage = () => {
+  const { t } = useTranslation(['partner', 'terms', 'common']);
   return (
     <>
       <SEO
-        title="工廠管理"
-        description="管理合作工廠資料，追蹤生產進度，協調製造排程。完整的工廠協作管理系統。"
-        keywords="工廠管理, 生產管理, 製造排程, 工廠協作, 生產進度"
+        title={t('common:nav.factory')}
+        description={t('factory.seoDescription')}
+        keywords={t('factory.seoKeywords')}
       />
       <Layout>
         <div className="space-y-6">

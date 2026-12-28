@@ -45,4 +45,4 @@ Section headings in create forms use `Label` (the same as the new-order form), n
 - "Add customer" and "Add factory" in the new-order form became icon buttons.
 - When inviting a new user, the phone number is written at sign-up (`supabase/migrations/20261009163659_signup_profile_phone.sql`), so the edit history no longer gets an extra "修改用戶資料" (user profile changed) entry.
 - The record ID in the edit history became an icon at the top right of the card.
-- Status text comes from `src/lib/statusLabels.ts` everywhere, so pages, record dialogs and the edit history use the same words.
+- Status text comes from `src/lib/statusLabels.ts` (in the interface language) everywhere, so pages, record dialogs and the edit history use the same words.

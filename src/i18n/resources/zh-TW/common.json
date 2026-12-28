@@ -106,5 +106,8 @@
   "unfinished": {
     "label": "尚未實作",
     "description": "尚未實作的功能"
+  },
+  "errors": {
+    "actionFailed": "操作失敗，請稍後再試"
   }
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -6,13 +7,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { PRODUCT_CATALOG_QUERY_KEY, type CatalogProduct } from '@/hooks/useProductCatalog';
-import { PRODUCT_CATEGORIES, setProductActive, updateProduct, type ProductChanges } from '@/lib/api/products';
+import { DEFAULT_PRODUCT_CATEGORY, PRODUCT_CATEGORIES, productCategoryLabel, setProductActive, updateProduct, type ProductChanges } from '@/lib/api/products';
 import { apiErrorMessage } from '@/lib/api/client';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { DetailSection } from '@/components/common/DetailSection';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
 import { ActiveToggleButton } from '@/components/common/ActiveToggleButton';
+import { useFormat } from '@/hooks/useFormat';
 
 interface ProductGroupDialogProps {
   open: boolean;
@@ -24,11 +26,13 @@ interface ProductGroupDialogProps {
 
 // The product layer: name, category and unit shared by all its colors, and whether it can be ordered
 export const ProductGroupDialog: React.FC<ProductGroupDialogProps> = ({ open, onOpenChange, product, readOnly = false }) => {
+  const { t } = useTranslation(['product', 'terms', 'common']);
+  const { formatNumber } = useFormat();
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('布料');
+  const [category, setCategory] = useState(DEFAULT_PRODUCT_CATEGORY);
   const [unitOfMeasure, setUnitOfMeasure] = useState('KG');
   const [saving, setSaving] = useState(false);
 
@@ -62,11 +66,11 @@ export const ProductGroupDialog: React.FC<ProductGroupDialogProps> = ({ open, on
     setSaving(true);
     try {
       await updateProduct(organizationId, product.id, changes);
-      toast.success('產品已更新');
+      toast.success(t('group.updated'));
       await refresh();
       setEditing(false);
     } catch (error) {
-      toast.error(`更新產品失敗：${apiErrorMessage(error)}`);
+      toast.error(t('group.updateError', { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -77,11 +81,11 @@ export const ProductGroupDialog: React.FC<ProductGroupDialogProps> = ({ open, on
     setSaving(true);
     try {
       await setProductActive(organizationId, product.id, !product.isActive);
-      toast.success(product.isActive ? '產品已停用，所有顏色都不能再下新訂單' : '產品已啟用');
+      toast.success(product.isActive ? t('group.deactivated') : t('group.activated'));
       await refresh();
       setEditing(false);
     } catch (error) {
-      toast.error(`變更狀態失敗：${apiErrorMessage(error)}`);
+      toast.error(t('statusError', { message: apiErrorMessage(error) }));
     } finally {
       setSaving(false);
     }
@@ -92,22 +96,22 @@ export const ProductGroupDialog: React.FC<ProductGroupDialogProps> = ({ open, on
       open={open}
       onOpenChange={onOpenChange}
       mode={editing ? 'edit' : 'view'}
-      title={editing ? '編輯產品' : '產品詳情'}
-      description={editing ? `名稱、類別和單位會套用到此產品的 ${product.colors.length} 個顏色` : product.name}
+      title={editing ? t('group.edit') : t('group.details')}
+      description={editing ? t('group.scope', { count: product.colors.length }) : product.name}
       history={{ recordId: product.id, creation: { tableName: 'product_groups', createdBy: product.createdBy, createdAt: product.createdAt } }}
       onEdit={readOnly ? undefined : startEditing}
       onCancelEdit={() => setEditing(false)}
       onSubmit={handleSave}
       submitting={saving}
       submitDisabled={!name.trim()}
-      editActions={<ActiveToggleButton isActive={product.isActive} subject="產品" onToggle={handleToggleActive} disabled={saving} />}
+      editActions={<ActiveToggleButton isActive={product.isActive} subject={t('group.subject')} onToggle={handleToggleActive} disabled={saving} />}
     >
       {editing ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField label="產品名稱" htmlFor="product-name" required wide>
+          <FormField label={t('terms:productName')} htmlFor="product-name" required wide>
             <Input id="product-name" value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>
-          <FormField label="類別" htmlFor="product-category">
+          <FormField label={t('category')} htmlFor="product-category">
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger id="product-category">
                 <SelectValue />
@@ -115,28 +119,28 @@ export const ProductGroupDialog: React.FC<ProductGroupDialogProps> = ({ open, on
               <SelectContent>
                 {PRODUCT_CATEGORIES.map((item) => (
                   <SelectItem key={item} value={item}>
-                    {item}
+                    {productCategoryLabel(item)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </FormField>
-          <FormField label="計量單位" htmlFor="product-unit">
+          <FormField label={t('unit')} htmlFor="product-unit">
             <Input id="product-unit" value={unitOfMeasure} onChange={(e) => setUnitOfMeasure(e.target.value)} />
           </FormField>
         </div>
       ) : (
         <DetailSection fields>
-          <DetailField label="產品名稱">{product.name}</DetailField>
-          <DetailField label="狀態">
+          <DetailField label={t('terms:productName')}>{product.name}</DetailField>
+          <DetailField label={t('terms:status')}>
             <Badge variant="outline" className={product.isActive ? 'border-green-200 bg-green-100 text-green-800' : 'border-gray-300 text-gray-600'}>
-              {product.isActive ? '啟用' : '已停用'}
+              {product.isActive ? t('terms:active') : t('inactiveNow')}
             </Badge>
           </DetailField>
-          <DetailField label="類別">{product.category}</DetailField>
-          <DetailField label="計量單位">{product.unitOfMeasure}</DetailField>
-          <DetailField label="顏色數">{`${product.colors.length} 個`}</DetailField>
-          <DetailField label="目前庫存">{`${product.stockQuantity.toLocaleString('zh-TW')} ${product.unitOfMeasure}`}</DetailField>
+          <DetailField label={t('category')}>{productCategoryLabel(product.category)}</DetailField>
+          <DetailField label={t('unit')}>{product.unitOfMeasure}</DetailField>
+          <DetailField label={t('group.colorCount')}>{t('group.colors', { count: product.colors.length })}</DetailField>
+          <DetailField label={t('currentStock')}>{`${formatNumber(product.stockQuantity)} ${product.unitOfMeasure}`}</DetailField>
         </DetailSection>
       )}
     </RecordDialog>

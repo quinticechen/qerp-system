@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import { BillingCard } from '@/components/billing/BillingCard';
 import { OrganizationInfoCard } from '@/components/organization/OrganizationInfoCard';
 
 const SystemSettings = () => {
+  const { t } = useTranslation(['organization', 'terms', 'common']);
   const { organization, hasOrganization } = useCurrentOrganization();
   const { isOwner, hasPermission } = useOrganizationPermissions();
   const canEdit = hasPermission('canEditSystemSettings');
@@ -25,11 +27,11 @@ const SystemSettings = () => {
     return (
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-slate-800">組織設定</h2>
+          <h2 className="text-2xl font-bold text-slate-800">{t('common:nav.system')}</h2>
         </div>
         <Card>
           <CardContent className="p-6">
-            <div className="text-center text-gray-700">請先選擇組織</div>
+            <div className="text-center text-gray-700">{t('terms:selectOrganization')}</div>
           </CardContent>
         </Card>
       </div>
@@ -40,7 +42,7 @@ const SystemSettings = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800">組織設定</h2>
+          <h2 className="text-2xl font-bold text-slate-800">{t('common:nav.system')}</h2>
         </div>
         <RecordAuditHistoryButton recordId={organization?.id} />
       </div>
@@ -58,18 +60,18 @@ const SystemSettings = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Bell className="mr-2" size={20} />
-                通知設定
+                {t('settings.notifications')}
               </CardTitle>
               <CardDescription>
-                管理組織內的通知和警告設定
+                {t('settings.notificationsHint')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">庫存低量警告</Label>
+                  <Label className="text-base">{t('settings.lowStock')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    當產品庫存低於設定閾值時發送通知
+                    {t('settings.lowStockHint')}
                   </p>
                 </div>
                 <Switch />
@@ -77,9 +79,9 @@ const SystemSettings = () => {
               <Separator />
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">新訂單通知</Label>
+                  <Label className="text-base">{t('settings.newOrder')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    收到新訂單時即時通知組織成員
+                    {t('settings.newOrderHint')}
                   </p>
                 </div>
                 <Switch />
@@ -87,9 +89,9 @@ const SystemSettings = () => {
               <Separator />
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">出貨提醒</Label>
+                  <Label className="text-base">{t('settings.shippingReminder')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    訂單需要出貨時提醒倉庫人員
+                    {t('settings.shippingReminderHint')}
                   </p>
                 </div>
                 <Switch />
@@ -104,26 +106,26 @@ const SystemSettings = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Shield className="mr-2" size={20} />
-                權限管理
+                {t('settings.permissions')}
               </CardTitle>
               <CardDescription>
-                管理組織內使用者角色和權限設定
+                {t('settings.permissionsHint')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>預設新使用者角色</Label>
+                <Label>{t('settings.defaultRole')}</Label>
                 <select className="w-full p-2 border border-input rounded-md">
-                  <option value="viewer">訪客</option>
-                  <option value="editor">編輯者</option>
+                  <option value="viewer">{t('terms:role.viewer')}</option>
+                  <option value="editor">{t('terms:role.editor')}</option>
                 </select>
               </div>
               <Separator />
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">自動帳號啟用</Label>
+                  <Label className="text-base">{t('settings.autoActivate')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    新邀請使用者自動啟用帳號
+                    {t('settings.autoActivateHint')}
                   </p>
                 </div>
                 <Switch />
@@ -138,15 +140,15 @@ const SystemSettings = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Database className="mr-2" size={20} />
-                庫存設定
+                {t('settings.inventory')}
               </CardTitle>
               <CardDescription>
-                設定組織的庫存管理相關參數
+                {t('settings.inventoryHint')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="global-threshold">全域庫存閾值 (KG)</Label>
+                <Label htmlFor="global-threshold">{t('settings.globalThreshold')}</Label>
                 <Input
                   id="global-threshold"
                   type="number"
@@ -154,15 +156,15 @@ const SystemSettings = () => {
                   className="w-full"
                 />
                 <p className="text-sm text-muted-foreground">
-                  未設定個別閾值的產品將使用此預設值
+                  {t('settings.globalThresholdHint')}
                 </p>
               </div>
               <Separator />
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">自動採購建議</Label>
+                  <Label className="text-base">{t('settings.autoPurchase')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    庫存不足時自動產生採購建議
+                    {t('settings.autoPurchaseHint')}
                   </p>
                 </div>
                 <Switch />
@@ -177,15 +179,15 @@ const SystemSettings = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Mail className="mr-2" size={20} />
-                郵件設定
+                {t('settings.email')}
               </CardTitle>
               <CardDescription>
-                配置組織的郵件發送設定
+                {t('settings.emailHint')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="smtp-server">SMTP 伺服器</Label>
+                <Label htmlFor="smtp-server">{t('settings.smtpServer')}</Label>
                 <Input
                   id="smtp-server"
                   placeholder="smtp.gmail.com"
@@ -194,7 +196,7 @@ const SystemSettings = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="smtp-port">連接埠</Label>
+                  <Label htmlFor="smtp-port">{t('settings.smtpPort')}</Label>
                   <Input
                     id="smtp-port"
                     type="number"
@@ -202,7 +204,7 @@ const SystemSettings = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="from-email">寄件者信箱</Label>
+                  <Label htmlFor="from-email">{t('settings.senderEmail')}</Label>
                   <Input
                     id="from-email"
                     type="email"
@@ -212,9 +214,9 @@ const SystemSettings = () => {
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label className="text-base">啟用 SSL/TLS</Label>
+                  <Label className="text-base">{t('settings.useTls')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    使用安全連線發送郵件
+                    {t('settings.useTlsHint')}
                   </p>
                 </div>
                 <Switch defaultChecked />
@@ -231,22 +233,22 @@ const SystemSettings = () => {
           <CardHeader>
             <CardTitle className="flex items-center text-red-600">
               <AlertTriangle className="mr-2" size={20} />
-              危險區域
+              {t('settings.danger')}
             </CardTitle>
             <CardDescription>
-              以下操作無法復原，請謹慎執行
+              {t('settings.dangerHint')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4">
               <div className="space-y-0.5">
-                <Label className="text-base text-red-700">刪除組織</Label>
+                <Label className="text-base text-red-700">{t('delete.action')}</Label>
                 <p className="text-sm text-red-600/80">
-                  將「{organization?.name}」從介面中移除，您與團隊將無法再存取或找回
+                  {t('delete.hint', { name: organization?.name })}
                 </p>
               </div>
               <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
-                刪除組織
+                {t('delete.action')}
               </Button>
             </div>
           </CardContent>
@@ -258,10 +260,10 @@ const SystemSettings = () => {
         <UnfinishedFeature>
         <div className="flex justify-end space-x-4 rounded-lg p-4 pr-28">
           <Button variant="outline">
-            重設為預設值
+            {t('settings.reset')}
           </Button>
           <Button className="bg-blue-600 hover:bg-blue-700">
-            保存設定
+            {t('settings.save')}
           </Button>
         </div>
         </UnfinishedFeature>

@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { RecordDialog } from '@/components/common/RecordDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +12,7 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCurrentOrganization } from '@/hooks/useCurrentOrganization';
 import { getInvitationRedirectUrl, sendExistingUserInvitationEmail } from '@/hooks/useInvitations';
-import { MEMBER_ROLES, type MemberRole } from '@/lib/roles';
+import { MEMBER_ROLES, roleDescription, roleLabel, type MemberRole } from '@/lib/roles';
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ interface CreateUserForm {
 const DEFAULT_VALUES: CreateUserForm = { email: '', full_name: '', phone: '', role: 'viewer' };
 
 export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) => {
+  const { t } = useTranslation(['user', 'terms', 'common']);
   const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<CreateUserForm>({ defaultValues: DEFAULT_VALUES });
   const queryClient = useQueryClient();
   const { organizationId } = useCurrentOrganization();
@@ -37,7 +39,7 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
 
   const onSubmit = async (data: CreateUserForm) => {
     if (!organizationId) {
-      toast.error('請先選擇組織');
+      toast.error(t('terms:selectOrganization'));
       return;
     }
 
@@ -63,11 +65,11 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
         queryClient.invalidateQueries({ queryKey: ['organization_users'] });
         try {
           await sendExistingUserInvitationEmail(data.email);
-          toast.success('邀請郵件已發送，對方接受邀請後才會成為組織成員');
+          toast.success(t('invite.sent'));
         } catch (emailError) {
           console.error('Error sending invitation email:', emailError);
           toast.warning(
-            `邀請已建立，但邀請郵件發送失敗：${(emailError as { message?: string }).message ?? '未知錯誤'}。可稍後在使用者列表點「重新發送邀請」`
+            t('invite.emailError', { message: (emailError as { message?: string }).message ?? t('unknownError') })
           );
         }
         reset(DEFAULT_VALUES);
@@ -99,12 +101,12 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
       }
 
       if (!signUpData.user) {
-        throw new Error('建立帳號失敗，請稍後再試');
+        throw new Error(t('invite.accountError'));
       }
 
       // 空的 identities 代表信箱已被註冊，回傳的 user id 是假的，不能拿去寫入組織
       if (signUpData.user.identities?.length === 0) {
-        throw new Error('此信箱已被註冊，請稍後再試一次');
+        throw new Error(t('invite.emailTaken'));
       }
 
       // 補 profile 欄位、加入組織、指派角色、寫操作紀錄全部收進一個
@@ -123,12 +125,12 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
       }
 
       queryClient.invalidateQueries({ queryKey: ['organization_users'] });
-      toast.success('邀請郵件已發送，對方完成註冊並接受邀請後才會成為組織成員');
+      toast.success(t('invite.sentNewAccount'));
       reset(DEFAULT_VALUES);
       onOpenChange(false);
     } catch (error) {
       console.error('Error creating user:', error);
-      toast.error(`創建使用者失敗: ${(error as { message?: string }).message ?? '未知錯誤'}`);
+      toast.error(t('invite.error', { message: (error as { message?: string }).message ?? t('unknownError') }));
     }
   };
 
@@ -137,57 +139,57 @@ export const CreateUserDialog = ({ open, onOpenChange }: CreateUserDialogProps) 
       open={open}
       onOpenChange={onOpenChange}
       mode="create"
-      title="新增使用者"
-      description="輸入使用者資訊，系統將發送邀請郵件讓用戶完成註冊"
+      title={t('new')}
+      description={t('invite.description')}
       formId="create-user-form"
       submitting={isSubmitting}
-      submitLabel="建立使用者"
+      submitLabel={t('invite.submit')}
     >
         <form id="create-user-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">電子信箱 *</Label>
+            <Label htmlFor="email">{t('emailRequired')}</Label>
             <Input
               id="email"
               type="email"
               {...register('email', { required: true })}
-              placeholder="請輸入電子信箱"
+              placeholder={t('emailPlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="full_name">姓名</Label>
+            <Label htmlFor="full_name">{t('name')}</Label>
             <Input
               id="full_name"
               {...register('full_name')}
-              placeholder="請輸入姓名"
+              placeholder={t('namePlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phone">電話</Label>
+            <Label htmlFor="phone">{t('phone')}</Label>
             <Input
               id="phone"
               {...register('phone')}
-              placeholder="請輸入電話"
+              placeholder={t('phonePlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="role">角色 *</Label>
+            <Label htmlFor="role">{t('roleRequired')}</Label>
             <Select onValueChange={(value) => setValue('role', value as MemberRole)} value={selectedRole}>
               <SelectTrigger id="role">
-                <SelectValue placeholder="選擇角色" />
+                <SelectValue placeholder={t('selectRole')} />
               </SelectTrigger>
               <SelectContent>
                 {MEMBER_ROLES.map((role) => (
-                  <SelectItem key={role.value} value={role.value}>
-                    {role.label}
+                  <SelectItem key={role} value={role}>
+                    {roleLabel(role)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-sm text-gray-500">
-              {MEMBER_ROLES.find((role) => role.value === selectedRole)?.description}
+              {selectedRole && roleDescription(selectedRole)}
             </p>
           </div>
         </form>
