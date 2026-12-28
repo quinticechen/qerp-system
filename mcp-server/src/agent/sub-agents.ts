@@ -6,6 +6,7 @@ import { aiGenerateText, unavailableToolReply } from "./ai-gateway.js";
 import { getAllTools } from "../tools/index.js";
 import { entityNote } from "./memory.js";
 import type { CoreMessage } from "ai";
+import { languageNote } from "../locale/locale.js";
 import { type QueryRun, normalizeToolName } from "./observer.js";
 
 /** Rules every sub-agent shares: names not IDs, drafts not writes, how to show errors. */
@@ -191,8 +192,12 @@ export const SINGLE_AGENT_PROMPT = `你是 Query，紡織業 ERP 的智慧助理
 
 export type ConversationMessage = { role: "user" | "assistant"; content: string };
 
-/** Wording that tells the user a confirmation card is waiting. The eval checks replies with it too. */
-export const CLAIMS_DRAFT = /確認卡片|已建立.{0,20}草稿|草稿已建立/;
+/**
+ * Wording that tells the user a confirmation card is waiting, in every language Query answers in.
+ * The eval checks replies with it too.
+ */
+export const CLAIMS_DRAFT =
+  /確認卡片|已建立.{0,20}草稿|草稿已建立|\bconfirmation card|(?<!\b(?:no|not|never)\b[^.]{0,20}|n['’]t [^.]{0,20})\b(?:created|prepared|drafted|made|set up)\b[^.\n]{0,40}\bdraft|(?<!\bno )\bdraft\b[^.\n]{0,40}\b(?:is|are|was|were|has been|have been) (?:now )?(?:created|prepared|ready|made)/i;
 
 /**
  * Tells the model which tools in its scope this account lacks, so a workflow step in the prompt
@@ -321,7 +326,7 @@ export async function runSubAgent(
   if (groupTools.length === 0) return noGroupPermission(group);
   const base = await systemPrompt(PROMPT_NAMES.agent(group), AGENT_SYSTEM_PROMPTS[group], run);
   return (await runAgent(
-    { label: group, system: base.text + permissionNote(TOOL_GROUPS[group], groupTools) + note, prompt: base.link, tools: groupTools, permitted: allowedTools },
+    { label: group, system: base.text + permissionNote(TOOL_GROUPS[group], groupTools) + note + languageNote(run.replyLocale), prompt: base.link, tools: groupTools, permitted: allowedTools },
     task, ctx, history, run
   )).text;
 }
@@ -362,7 +367,7 @@ export async function runSingleAgent(
   const scope = [...new Set(ROUTABLE_GROUPS.flatMap((g) => TOOL_GROUPS[g]))];
   const base = await systemPrompt(PROMPT_NAMES.single, SINGLE_AGENT_PROMPT, run);
   return (await runAgent(
-    { label: "all", system: base.text + permissionNote(scope, allowedTools), prompt: base.link, tools: allowedTools, permitted: allowedTools },
+    { label: "all", system: base.text + permissionNote(scope, allowedTools) + languageNote(run.replyLocale), prompt: base.link, tools: allowedTools, permitted: allowedTools },
     message, ctx, history, run
   )).text;
 }

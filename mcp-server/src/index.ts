@@ -13,6 +13,8 @@ import { StripeClient } from "./billing/stripe-client.js";
 import { verifyStripeSignature } from "./billing/signature.js";
 import { handleStripeEvent, type StripeEvent } from "./billing/webhook.js";
 import { supabaseSubscriptionStore } from "./billing/admin-store.js";
+import { DEFAULT_LOCALE, toLocale, type Locale } from "./locale/locale.js";
+import { localizeError } from "./locale/text.js";
 import { createCheckout, createPortal } from "./billing/checkout.js";
 
 const PORT = parseInt(process.env.PORT || "3100", 10);
@@ -71,11 +73,11 @@ function stripeClient(): StripeClient {
   return new StripeClient(key, undefined, process.env.STRIPE_PORTAL_CONFIGURATION);
 }
 
-function sendError(res: http.ServerResponse, err: unknown) {
+function sendError(res: http.ServerResponse, err: unknown, locale: Locale = DEFAULT_LOCALE) {
   const status = err instanceof AccessError ? err.status : 500;
   const message = err instanceof Error ? err.message : String(err);
   res.writeHead(status, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ error: message }));
+  res.end(JSON.stringify({ error: localizeError(message, locale) }));
 }
 
 const httpServer = http.createServer(async (req, res) => {
@@ -135,16 +137,19 @@ const httpServer = http.createServer(async (req, res) => {
     }
 
     const supabase = createUserClient(jwt);
+    // The Interface Locale, read from the body of every POST the app sends
+    let locale: Locale = DEFAULT_LOCALE;
 
     // ── POST /query/actions/:id/confirm|cancel — 確認或取消 AI 建立的草稿 ─────
     if (actionRoute && req.method === "POST") {
       try {
         const [, actionId, verb] = actionRoute;
-        const result = verb === "confirm" ? await confirmAction(supabase, actionId) : await cancelAction(supabase, actionId);
+        locale = toLocale((await readBody(req)).locale);
+        const result = verb === "confirm" ? await confirmAction(supabase, actionId, locale) : await cancelAction(supabase, actionId, locale);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {
-        sendError(res, err);
+        sendError(res, err, locale);
       }
       return;
     }
@@ -153,11 +158,12 @@ const httpServer = http.createServer(async (req, res) => {
     if (feedbackRoute && req.method === "POST") {
       try {
         const body = await readBody(req);
+        locale = toLocale(body.locale);
         const result = await setFeedback(supabase, feedbackRoute[1], parseFeedbackValue(body.value ?? null));
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {
-        sendError(res, err);
+        sendError(res, err, locale);
       }
       return;
     }
@@ -166,13 +172,14 @@ const httpServer = http.createServer(async (req, res) => {
     if (billingRoute && req.method === "POST") {
       try {
         const body = await readBody(req);
+        locale = toLocale(body.locale);
         const origin = req.headers.origin ?? "";
         const context = { supabase, stripe: stripeClient(), appOrigin: ALLOWED_ORIGINS.has(origin) ? origin : PRODUCTION_APP_ORIGIN };
         const result = req.url === "/billing/checkout" ? await createCheckout(context, body) : await createPortal(context, body);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {
-        sendError(res, err);
+        sendError(res, err, locale);
       }
       return;
     }
@@ -181,6 +188,7 @@ const httpServer = http.createServer(async (req, res) => {
     if (req.url === "/query" && req.method === "POST") {
       try {
         const body = await readBody(req);
+        locale = toLocale(body.locale);
         if (!body.message) {
           res.writeHead(400, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ error: "message is required" }));
@@ -192,11 +200,12 @@ const httpServer = http.createServer(async (req, res) => {
           sessionId: body.session_id,
           messageId: body.message_id,
           history: body.history ?? [],
+          locale,
         });
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(result));
       } catch (err: unknown) {
-        sendError(res, err);
+        sendError(res, err, locale);
       }
       // After the response: the reply never waits on Langfuse.
       void flushTracing().catch((err: unknown) => console.warn("[Langfuse] 送出 trace 失敗:", err));

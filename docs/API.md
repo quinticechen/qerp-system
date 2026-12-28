@@ -412,4 +412,6 @@ Deployed on Google Cloud Run ([SERVICES.md](./SERVICES.md)). Every endpoint exce
 
 `/query` also checks the plan first: a not-yet-activated organization, or one past its monthly Query messages, gets a fixed reply without the agent.
 
+`/query`, the confirm / cancel and feedback endpoints and `/billing/checkout` and `/billing/portal` accept `locale` (`zh-TW` or `en`) in the body: the language of cards, fixed replies and errors. Missing or unknown means `zh-TW`.
+
 AI tools and architecture: [AGENT.md](./AGENT.md) (maintained by the AI Session).

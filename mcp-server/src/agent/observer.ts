@@ -10,6 +10,7 @@ import type { AgentGroup } from "./permissions.js";
 import type { GatewayModel, ModelPolicy } from "./ai-gateway.js";
 import type { Entity } from "./memory.js";
 import type { Draft } from "../tools/types.js";
+import type { Locale } from "../locale/locale.js";
 
 export interface ObservedToolCall {
   toolName: string;
@@ -86,6 +87,8 @@ export interface QueryRun {
   entities?: Entity[];
   /** Collects the writes the model asked for, from successful attempts only. */
   drafts?: Draft[];
+  /** The language of the reply (locale/locale.ts replyLocale); Traditional Chinese when absent. */
+  replyLocale?: Locale;
 }
 
 // Gemini via OpenRouter sometimes prefixes tool names; the gateway repairs such calls.

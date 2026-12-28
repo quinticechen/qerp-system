@@ -8,6 +8,8 @@ import { traceQuery, type QueryTraceHandle } from "./langfuse.js";
 import { EntityCollector, combineObservers, entitiesFromHistory, loadHistory, toModelHistory, type StoredMessage } from "./memory.js";
 import type { GatewayModel } from "./ai-gateway.js";
 import { createActions, addActionCards, type PersistedAction } from "./actions.js";
+import { replyLocale, toLocale } from "../locale/locale.js";
+import { localizeFixed } from "../locale/text.js";
 import type { Draft } from "../tools/types.js";
 import type { ConversationMessage } from "./sub-agents.js";
 
@@ -31,6 +33,8 @@ export interface QueryRequest {
   messageId?: unknown;
   /** Only for callers without a session (stateless); ignored when sessionId is valid. */
   history?: ConversationMessage[];
+  /** The Interface Locale; missing or unknown means Traditional Chinese. */
+  locale?: unknown;
 }
 
 export interface QueryResponse {
@@ -108,20 +112,23 @@ async function answerAndSave(
 ): Promise<QueryResponse> {
   const entities = new EntityCollector();
   const drafts: Draft[] = [];
+  const locale = toLocale(request.locale);
   const meta = { userId: access.userId, organizationId: access.organizationId, sessionId };
 
   // Rate limit (TPM §3.3): answered without the agent; the trace row still counts the request.
   if (await isRateLimited(supabase, access.userId)) {
+    const limited = localizeFixed(RATE_LIMIT_REPLY, locale);
     await trace.save(supabase, meta);
-    lf.end({ output: RATE_LIMIT_REPLY, degraded: false, metadata: { rate_limited: true } });
-    const messageId = sessionId ? await saveReply(supabase, sessionId, RATE_LIMIT_REPLY, { trace_id: trace.id }) : null;
-    return { reply: RATE_LIMIT_REPLY, allowedToolCount: access.allowedTools.length, traceId: trace.id, messageId, actions: [] };
+    lf.end({ output: limited, degraded: false, metadata: { rate_limited: true } });
+    const messageId = sessionId ? await saveReply(supabase, sessionId, limited, { trace_id: trace.id }) : null;
+    return { reply: limited, allowedToolCount: access.allowedTools.length, traceId: trace.id, messageId, actions: [] };
   }
 
   // Plan allowance (PRICING_AND_BILLING.md §3): a pending organization, or one past its monthly
   // Query messages, gets a fixed reply without the agent.
-  const planReply = await quotaReply(supabase, access.organizationId);
-  if (planReply) {
+  const planLimit = await quotaReply(supabase, access.organizationId);
+  if (planLimit) {
+    const planReply = localizeFixed(planLimit, locale);
     await trace.save(supabase, meta);
     lf.end({ output: planReply, degraded: false, metadata: { plan_limited: true } });
     const messageId = sessionId ? await saveReply(supabase, sessionId, planReply, { trace_id: trace.id }) : null;
@@ -130,7 +137,7 @@ async function answerAndSave(
 
   try {
     let agentError: unknown = null;
-    const reply = await answerQuery(
+    const answer = await answerQuery(
       request.message,
       { supabase, userId: access.userId, organizationId: access.organizationId },
       access.allowedTools,
@@ -141,6 +148,7 @@ async function answerAndSave(
         entities: entitiesFromHistory(stored),
         drafts,
         models: options.models,
+        replyLocale: replyLocale(request.message, locale),
       }
     ).catch((err: unknown) => {
       // The agent's own failure: answer politely and keep no half-made drafts. Failures before
@@ -149,8 +157,9 @@ async function answerAndSave(
       drafts.length = 0;
       return AGENT_FAILURE_REPLY;
     });
+    const reply = localizeFixed(answer, locale);
     await trace.save(supabase, agentError ? { ...meta, error: agentError } : meta);
-    const actions = await createActions(supabase, drafts, meta);
+    const actions = await createActions(supabase, drafts, meta, locale);
     lf.end({
       output: reply,
       degraded: trace.degraded,

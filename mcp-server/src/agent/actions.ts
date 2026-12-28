@@ -11,6 +11,8 @@ import { AccessError, authGuard } from "./auth-guard.js";
 import { getTools } from "../tools/index.js";
 import type { ActionSummary, Draft } from "../tools/types.js";
 import type { ToolName } from "./permissions.js";
+import { DEFAULT_LOCALE, type Locale } from "../locale/locale.js";
+import { localizeError, localizeSummary, localizeTitle, OUTCOME_LINES } from "../locale/text.js";
 
 export type ActionStatus = "pending" | "executing" | "confirmed" | "cancelled" | "expired" | "failed";
 
@@ -49,27 +51,29 @@ const STATUS_MESSAGES: Partial<Record<ActionStatus, string>> = {
   failed: "此操作已執行失敗",
 };
 
-/** Stores the drafts as pending actions (no cards yet — see addActionCards). */
+/** Stores the drafts as pending actions, their cards worded in `locale` for good (no cards yet — see addActionCards). */
 export async function createActions(
   supabase: SupabaseClient,
   drafts: Draft[],
-  owner: { userId: string; organizationId: string; sessionId: string | null }
+  owner: { userId: string; organizationId: string; sessionId: string | null },
+  locale: Locale = DEFAULT_LOCALE
 ): Promise<PersistedAction[]> {
   const persisted: PersistedAction[] = [];
   for (const draft of drafts) {
+    const summary = localizeSummary(draft.summary, locale);
     const { data, error } = await supabase.from("query_pending_actions").insert({
       user_id: owner.userId,
       organization_id: owner.organizationId,
       session_id: owner.sessionId,
       tool: draft.tool,
       payload: draft.payload,
-      summary: draft.summary,
+      summary,
     }).select("id").single();
     if (error || !data) {
       console.error("[Actions] 儲存草稿失敗:", error?.message);
       continue;
     }
-    persisted.push({ id: (data as { id: string }).id, summary: draft.summary });
+    persisted.push({ id: (data as { id: string }).id, summary });
   }
   return persisted;
 }
@@ -109,10 +113,10 @@ async function expireIfDue(supabase: SupabaseClient, row: ActionRow): Promise<bo
   return true;
 }
 
-function resultLine(summary: ActionSummary, data: unknown): string {
+function resultLine(title: string, data: unknown, locale: Locale): string {
   // Business APIs return the document number (order, purchase order, receipt, shipment) as `number`.
   const d = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
-  return `✅ ${summary.title}已完成${d.number ? `：編號 ${d.number}` : ""}`;
+  return OUTCOME_LINES[locale].done(title, d.number);
 }
 
 /** Posts the outcome to the conversation, marked so the model's history can tell it from its own replies. */
@@ -125,7 +129,7 @@ async function postToSession(supabase: SupabaseClient, sessionId: string | null,
 }
 
 /** Executes a pending action once. Repeated confirmations return the first outcome. */
-export async function confirmAction(supabase: SupabaseClient, actionId: string): Promise<ActionOutcome> {
+export async function confirmAction(supabase: SupabaseClient, actionId: string, locale: Locale = DEFAULT_LOCALE): Promise<ActionOutcome> {
   const row = await loadAction(supabase, actionId);
   if (row.status !== "pending") return decided(row);
   if (await expireIfDue(supabase, row)) throw new AccessError(STATUS_MESSAGES.expired!, 409);
@@ -142,9 +146,12 @@ export async function confirmAction(supabase: SupabaseClient, actionId: string):
   if (!claimed || (claimed as ActionRow[]).length === 0) return decided(await loadAction(supabase, actionId));
 
   const [tool] = getTools([row.tool]);
-  const result = tool
+  const outcomeOfRun = tool
     ? await tool.run({ supabase, userId: access.userId, organizationId: access.organizationId }, row.payload)
     : ({ ok: false, error: `未知的操作：${row.tool}` } as const);
+
+  const result = outcomeOfRun.ok ? outcomeOfRun : { ok: false as const, error: localizeError(outcomeOfRun.error, locale) };
+  const title = localizeTitle(row.summary.title, locale);
 
   const finished = result.ok
     ? { status: "confirmed" as const, result: result.data, error: null }
@@ -152,12 +159,12 @@ export async function confirmAction(supabase: SupabaseClient, actionId: string):
   const { error: saveError } = await supabase.from("query_pending_actions").update(finished).eq("id", row.id).eq("status", "executing");
   if (saveError) console.error("[Actions] 記錄執行結果失敗:", saveError.message);
 
-  await postToSession(supabase, row.session_id, result.ok ? resultLine(row.summary, result.data) : `⚠️ ${row.summary.title}失敗：${result.error}`, row.id);
+  await postToSession(supabase, row.session_id, result.ok ? resultLine(title, result.data, locale) : OUTCOME_LINES[locale].failed(title, result.error), row.id);
   return { id: row.id, status: finished.status, ...(result.ok ? { result: result.data } : { error: result.error }) };
 }
 
 /** Cancels a pending action. Cancelling twice is fine; anything else already decided is a conflict. */
-export async function cancelAction(supabase: SupabaseClient, actionId: string): Promise<ActionOutcome> {
+export async function cancelAction(supabase: SupabaseClient, actionId: string, locale: Locale = DEFAULT_LOCALE): Promise<ActionOutcome> {
   const row = await loadAction(supabase, actionId);
   if (row.status === "cancelled") return outcome(row);
   if (row.status !== "pending") throw new AccessError(STATUS_MESSAGES[row.status] ?? "此操作已完成，無法取消", 409);
@@ -166,7 +173,7 @@ export async function cancelAction(supabase: SupabaseClient, actionId: string): 
     .update({ status: "cancelled", decided_at: new Date().toISOString() })
     .eq("id", row.id).eq("status", "pending").select(ACTION_COLUMNS);
   const updated = (data as ActionRow[] | null)?.[0];
-  if (!updated) return cancelAction(supabase, actionId);
-  await postToSession(supabase, row.session_id, `已取消：${row.summary.title}`, row.id);
+  if (!updated) return cancelAction(supabase, actionId, locale);
+  await postToSession(supabase, row.session_id, OUTCOME_LINES[locale].cancelled(localizeTitle(row.summary.title, locale)), row.id);
   return outcome(updated);
 }
