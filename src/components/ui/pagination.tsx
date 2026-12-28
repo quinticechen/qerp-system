@@ -1,5 +1,6 @@
 
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -64,7 +65,9 @@ PaginationLink.displayName = "PaginationLink"
 const PaginationPrevious = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const { t } = useTranslation()
+  return (
   <PaginationLink
     aria-label="Go to previous page"
     size="default"
@@ -72,40 +75,47 @@ const PaginationPrevious = ({
     {...props}
   >
     <ChevronLeft className="h-4 w-4" />
-    <span>上一頁</span>
+    <span>{t('table.previousPage')}</span>
   </PaginationLink>
-)
+  )
+}
 PaginationPrevious.displayName = "PaginationPrevious"
 
 const PaginationNext = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const { t } = useTranslation()
+  return (
   <PaginationLink
     aria-label="Go to next page"
     size="default"
     className={cn("gap-1 pr-2.5 text-gray-900 border-gray-300 hover:bg-gray-50", className)}
     {...props}
   >
-    <span>下一頁</span>
+    <span>{t('table.nextPage')}</span>
     <ChevronRight className="h-4 w-4" />
   </PaginationLink>
-)
+  )
+}
 PaginationNext.displayName = "PaginationNext"
 
 const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<"span">) => (
+}: React.ComponentProps<"span">) => {
+  const { t } = useTranslation()
+  return (
   <span
     aria-hidden
     className={cn("flex h-9 w-9 items-center justify-center text-gray-900", className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">更多頁面</span>
+    <span className="sr-only">{t('table.morePages')}</span>
   </span>
-)
+  )
+}
 PaginationEllipsis.displayName = "PaginationEllipsis"
 
 export {

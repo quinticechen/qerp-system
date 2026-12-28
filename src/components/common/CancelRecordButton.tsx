@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Ban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -27,6 +28,7 @@ interface CancelRecordButtonProps {
 
 // The bottom-left edit action of documents (orders, purchase orders, shippings): cancel with a reason
 export const CancelRecordButton = ({ label, subject, description, pending = false, onConfirm }: CancelRecordButtonProps) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
 
@@ -57,15 +59,15 @@ export const CancelRecordButton = ({ label, subject, description, pending = fals
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{`${label} ${subject}？`}</AlertDialogTitle>
+            <AlertDialogTitle>{t('cancelRecord.title', { action: label, subject })}</AlertDialogTitle>
             <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="cancel-record-reason">取消原因</Label>
-            <Textarea id="cancel-record-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="選填" />
+            <Label htmlFor="cancel-record-reason">{t('cancelRecord.reason')}</Label>
+            <Textarea id="cancel-record-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('cancelRecord.optional')} />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>返回</AlertDialogCancel>
+            <AlertDialogCancel>{t('cancelRecord.back')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700"
               onClick={(e) => {
@@ -74,7 +76,7 @@ export const CancelRecordButton = ({ label, subject, description, pending = fals
               }}
               disabled={pending}
             >
-              {pending ? '取消中...' : '確認取消'}
+              {pending ? t('cancelRecord.pending') : t('cancelRecord.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

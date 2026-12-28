@@ -32,7 +32,7 @@ This folder holds documents about *what to build, why, and how it was decided*: 
 | [QUERY_AGENT_EVAL_COVERAGE.md](./QUERY_AGENT_EVAL_COVERAGE.md) | Query Agent eval: case coverage per tool, role and situation; reply rubric (符合／部分符合／不符合) for the judge and human labels | AI Session / TPM | Draft for TPM review (2026-10-30) |
 | [HOME_PAGE.md](./HOME_PAGE.md) | Public Home page for QERP, free-trial requests, SEO | User request | In progress (2026-11-16; migration awaiting the user) |
 | [ORGANIZATION_INFO.md](./ORGANIZATION_INFO.md) | Organization information on 組織設定: address, phone, fax, 統一編號, bank account, logo in the header; `update_organization_info`, Storage bucket `organization-logos` | User request | In progress (2026-12-21; migration awaiting the user) |
-| [MULTI_LANGUAGE.md](./MULTI_LANGUAGE.md) | Multi-language interface (`zh-TW`, `en`): organization default, personal preference, translated errors, Query AI and system emails | User request | Planned (2026-12-28) |
+| [MULTI_LANGUAGE.md](./MULTI_LANGUAGE.md) | Multi-language interface (`zh-TW`, `en`): organization default, personal preference, translated errors, Query AI and system emails | User request | In progress: phase 1 built (2026-12-28; migration applied, PR in review) |
 | [PRICING_AND_BILLING.md](./PRICING_AND_BILLING.md) | Pricing page, plans and limits, Stripe subscriptions, activation of new organizations | User request | In progress (2026-11-16; migration, Stripe and secrets awaiting the user) |
 | [QUERY_AGENT_EVAL_UTTERANCES.md](./QUERY_AGENT_EVAL_UTTERANCES.md) | Real-utterance collection sheet (filled in by the TPM, turned into eval cases) | TPM | Filled in and turned into cases (2026-10-14) |
 

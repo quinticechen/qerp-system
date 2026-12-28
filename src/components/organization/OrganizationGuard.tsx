@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 
@@ -8,6 +9,7 @@ interface OrganizationGuardProps {
 }
 
 export const OrganizationGuard: React.FC<OrganizationGuardProps> = ({ children }) => {
+  const { t } = useTranslation();
   const { hasNoOrganizations, loading, currentOrganization } = useOrganizationContext();
 
   if (loading) {
@@ -15,7 +17,7 @@ export const OrganizationGuard: React.FC<OrganizationGuardProps> = ({ children }
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600">載入組織資料中...</p>
+          <p className="text-slate-600">{t('organizationGuard.loading')}</p>
         </div>
       </div>
     );
@@ -32,7 +34,7 @@ export const OrganizationGuard: React.FC<OrganizationGuardProps> = ({ children }
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-600">設定組織環境中...</p>
+          <p className="text-slate-600">{t('organizationGuard.preparing')}</p>
         </div>
       </div>
     );

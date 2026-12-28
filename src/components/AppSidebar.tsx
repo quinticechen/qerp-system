@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { usePermissions } from '@/hooks/usePermissions';
 import { ROUTE_PERMISSIONS } from '@/lib/routePermissions';
@@ -30,23 +31,24 @@ import {
 } from 'lucide-react';
 
 export function AppSidebar() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { hasPermission, loading } = usePermissions();
 
   const menuItems = [
-    { id: 'dashboard', label: '儀表板', icon: BarChart3, path: '/dashboard' },
-    { id: 'product', label: '產品管理', icon: Package, path: '/product' },
-    { id: 'order', label: '訂單管理', icon: ShoppingCart, path: '/order' },
-    { id: 'purchase', label: '採購管理', icon: ClipboardList, path: '/purchase' },
-    { id: 'shelf', label: '貨架管理', icon: LayoutGrid, path: '/shelf' },
-    { id: 'inventory', label: '庫存管理', icon: Warehouse, path: '/inventory' },
-    { id: 'shipping', label: '出貨管理', icon: Truck, path: '/shipping' },
-    { id: 'factory', label: '工廠管理', icon: Factory, path: '/factory' },
-    { id: 'customer', label: '客戶管理', icon: Users, path: '/customer' },
-    { id: 'user', label: '用戶管理', icon: User, path: '/user' },
-    { id: 'permission', label: '權限管理', icon: Shield, path: '/permission' },
-    { id: 'system', label: '組織設定', icon: Settings, path: '/system' }
+    { id: 'dashboard', label: t('nav.dashboard'), icon: BarChart3, path: '/dashboard' },
+    { id: 'product', label: t('nav.product'), icon: Package, path: '/product' },
+    { id: 'order', label: t('nav.order'), icon: ShoppingCart, path: '/order' },
+    { id: 'purchase', label: t('nav.purchase'), icon: ClipboardList, path: '/purchase' },
+    { id: 'shelf', label: t('nav.shelf'), icon: LayoutGrid, path: '/shelf' },
+    { id: 'inventory', label: t('nav.inventory'), icon: Warehouse, path: '/inventory' },
+    { id: 'shipping', label: t('nav.shipping'), icon: Truck, path: '/shipping' },
+    { id: 'factory', label: t('nav.factory'), icon: Factory, path: '/factory' },
+    { id: 'customer', label: t('nav.customer'), icon: Users, path: '/customer' },
+    { id: 'user', label: t('nav.user'), icon: User, path: '/user' },
+    { id: 'permission', label: t('nav.permission'), icon: Shield, path: '/permission' },
+    { id: 'system', label: t('nav.system'), icon: Settings, path: '/system' }
   ];
 
   // Only list pages the member can open; protected pages appear once permissions have loaded
@@ -58,11 +60,11 @@ export function AppSidebar() {
   return (
     <Sidebar className="border-r border-slate-200 dark:border-slate-700">
       <SidebarHeader className="p-4 border-b border-slate-200 dark:border-slate-700">
-        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200">管理系統</h2>
+        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200">{t('nav.title')}</h2>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-slate-600 dark:text-slate-400 font-medium">主要功能</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-slate-600 dark:text-slate-400 font-medium">{t('nav.group')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {visibleItems.map((item) => (

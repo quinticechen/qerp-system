@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Fingerprint } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -9,14 +10,15 @@ interface RecordIdButtonProps {
 
 // Shown in the top-right corner of an audit entry when the entry is hovered or focused; copies the record ID
 export const RecordIdButton = ({ recordId }: RecordIdButtonProps) => {
-  const label = `記錄 ID：${recordId}`;
+  const { t } = useTranslation();
+  const label = t('history.recordId', { id: recordId });
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(recordId);
-      toast.success('已複製記錄 ID');
+      toast.success(t('history.copied'));
     } catch {
-      toast.error('無法複製記錄 ID');
+      toast.error(t('history.copyError'));
     }
   };
 

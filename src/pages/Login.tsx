@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { safeNextPath } from '@/lib/safeNextPath';
 import { Button } from '@/components/ui/button';
@@ -13,8 +14,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog';
 import { SEO } from '@/components/SEO';
+import { MIN_PASSWORD_LENGTH } from '@/lib/authService';
 
 const Login = () => {
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -46,8 +49,8 @@ const Login = () => {
     e.preventDefault();
     if (!email || !password) {
       toast({
-        title: "登入失敗",
-        description: "請輸入電子郵件和密碼",
+        title: t('login.failed'),
+        description: t('login.missingFields'),
         variant: "destructive",
       });
       return;
@@ -68,20 +71,20 @@ const Login = () => {
         if (error.message.includes('Invalid login credentials')) {
           setShowUserNotFoundAlert(true);
           toast({
-            title: "找不到用戶",
-            description: "查不到此用戶帳號，請檢查電子郵件或先註冊",
+            title: t('login.notFoundTitle'),
+            description: t('login.notFound'),
             variant: "destructive",
           });
         } else if (error.message.includes('Email not confirmed')) {
           toast({
-            title: "請確認電子郵件",
-            description: "請先確認您的電子郵件，檢查收件箱中的驗證信",
+            title: t('login.unconfirmedTitle'),
+            description: t('login.unconfirmed'),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "登入失敗",
-            description: "登入失敗，請檢查您的電子郵件和密碼",
+            title: t('login.failed'),
+            description: t('login.failedHint'),
             variant: "destructive",
           });
         }
@@ -89,14 +92,14 @@ const Login = () => {
       }
 
       toast({
-        title: "登入成功",
-        description: "歡迎使用紡織業 ERP 系統",
+        title: t('login.success'),
+        description: t('login.successHint'),
       });
 
       navigate(nextPath);
     } catch (error: any) {
       toast({
-        title: "登入失敗",
+        title: t('login.failed'),
         description: error.message,
         variant: "destructive",
       });
@@ -109,8 +112,8 @@ const Login = () => {
     e.preventDefault();
     if (!email || !password || !fullName) {
       toast({
-        title: "註冊失敗",
-        description: "請填寫所有必填欄位",
+        title: t('signup.failed'),
+        description: t('signup.missingFields'),
         variant: "destructive",
       });
       return;
@@ -118,17 +121,17 @@ const Login = () => {
 
     if (password !== confirmPassword) {
       toast({
-        title: "註冊失敗",
-        description: "密碼確認不符",
+        title: t('signup.failed'),
+        description: t('signup.mismatch'),
         variant: "destructive",
       });
       return;
     }
 
-    if (password.length < 6) {
+    if (password.length < MIN_PASSWORD_LENGTH) {
       toast({
-        title: "註冊失敗",
-        description: "密碼至少需要 6 個字元",
+        title: t('signup.failed'),
+        description: t('signup.tooShort', { min: MIN_PASSWORD_LENGTH }),
         variant: "destructive",
       });
       return;
@@ -151,8 +154,8 @@ const Login = () => {
       if (error) {
         if (error.message.includes('User already registered')) {
           toast({
-            title: "註冊失敗",
-            description: "此電子郵件已被註冊，請直接登入或使用其他電子郵件",
+            title: t('signup.failed'),
+            description: t('signup.alreadyRegistered'),
             variant: "destructive",
           });
         } else {
@@ -163,8 +166,8 @@ const Login = () => {
 
       // 註冊成功
       toast({
-        title: "註冊成功！",
-        description: "請檢查您的電子郵件收件箱，點擊驗證連結完成帳戶啟用",
+        title: t('signup.success'),
+        description: t('signup.successHint'),
         duration: 5000,
       });
 
@@ -177,8 +180,8 @@ const Login = () => {
     } catch (error: any) {
       console.error('Signup error:', error);
       toast({
-        title: "註冊失敗",
-        description: "註冊過程中發生錯誤，請稍後再試或聯繫系統管理員",
+        title: t('signup.failed'),
+        description: t('signup.failedHint'),
         variant: "destructive",
       });
     } finally {
@@ -199,8 +202,8 @@ const Login = () => {
       if (error) throw error;
     } catch (error: any) {
       toast({
-        title: "Google 登入失敗",
-        description: error.message || "Google 登入過程中發生錯誤",
+        title: t('login.googleFailed'),
+        description: error.message || t('login.googleFailedHint'),
         variant: "destructive",
       });
       setIsLoading(false);
@@ -209,7 +212,7 @@ const Login = () => {
 
     return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 relative overflow-hidden">
-      <SEO title="登入" description="登入 QERP 紡織業 ERP，管理訂單、採購、入庫、庫存與出貨。" />
+      <SEO title={t('login.seoTitle')} description={t('login.seoDescription')} />
       {/* 背景裝飾 - 保持不變 */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 via-indigo-600/5 to-purple-600/5"></div>
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -230,9 +233,9 @@ const Login = () => {
           </div>
           <div className="space-y-3">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 via-blue-800 to-indigo-800 bg-clip-text text-transparent">
-              紡織業 ERP
+              {t('login.brand')}
             </h1>
-            <p className="text-slate-600 text-lg font-medium">現代化企業資源管理系統</p>
+            <p className="text-slate-600 text-lg font-medium">{t('login.tagline')}</p>
           </div>
         </div>
 
@@ -243,10 +246,10 @@ const Login = () => {
               <div className="p-2 bg-blue-100 rounded-full">
                 <User size={20} className="text-blue-600" />
               </div>
-              歡迎使用系統
+              {t('login.welcome')}
             </CardTitle>
             <CardDescription className="text-slate-600 text-base">
-              請登入或註冊以存取系統
+              {t('login.intro')}
             </CardDescription>
           </CardHeader>
 
@@ -255,11 +258,11 @@ const Login = () => {
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="login" className="flex items-center gap-2">
                   <LogIn size={16} />
-                  登入
+                  {t('login.tab')}
                 </TabsTrigger>
                 <TabsTrigger value="signup" className="flex items-center gap-2">
                   <UserPlus size={16} />
-                  註冊
+                  {t('signup.tab')}
                 </TabsTrigger>
               </TabsList>
 
@@ -269,7 +272,7 @@ const Login = () => {
                   <Alert className="border-amber-200 bg-amber-50">
                     <AlertCircle className="h-4 w-4 text-amber-600" />
                     <AlertDescription className="text-amber-800">
-                      查不到用戶，請先註冊帳號或檢查您的電子郵件地址
+                      {t('login.notFoundAlert')}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -289,7 +292,7 @@ const Login = () => {
                       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                     </svg>
-                    <span>使用 Google 登入</span>
+                    <span>{t('login.google')}</span>
                   </div>
                 </Button>
 
@@ -299,19 +302,19 @@ const Login = () => {
                     <span className="w-full border-t border-slate-200" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">或使用電子郵件和密碼</span>
+                    <span className="bg-white px-2 text-slate-500">{t('login.divider')}</span>
                   </div>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-sm font-semibold text-slate-700">
-                      電子郵件
+                      {t('fields.email')}
                     </Label>
                     <Input
                       id="email"
                       type="email"
-                      placeholder="請輸入您的電子郵件"
+                      placeholder={t('fields.emailPlaceholder')}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 transition-all duration-200"
@@ -321,13 +324,13 @@ const Login = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="password" className="text-sm font-semibold text-slate-700">
-                      密碼
+                      {t('fields.password')}
                     </Label>
                     <div className="relative">
                       <Input
                         id="password"
                         type={showPassword ? "text" : "password"}
-                        placeholder="請輸入您的密碼"
+                        placeholder={t('fields.passwordPlaceholder')}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 pr-12 transition-all duration-200"
@@ -352,12 +355,12 @@ const Login = () => {
                       {isLoading ? (
                         <div className="flex items-center justify-center space-x-3">
                           <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                          <span>登入中...</span>
+                          <span>{t('login.submitting')}</span>
                         </div>
                       ) : (
                         <div className="flex items-center justify-center space-x-2">
                           <LogIn size={20} />
-                          <span>登入系統</span>
+                          <span>{t('login.submit')}</span>
                         </div>
                       )}
                     </Button>
@@ -382,7 +385,7 @@ const Login = () => {
                       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                     </svg>
-                    <span>使用 Google 註冊</span>
+                    <span>{t('signup.google')}</span>
                   </div>
                 </Button>
 
@@ -392,19 +395,19 @@ const Login = () => {
                     <span className="w-full border-t border-slate-200" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-slate-500">或使用電子郵件和密碼</span>
+                    <span className="bg-white px-2 text-slate-500">{t('login.divider')}</span>
                   </div>
                 </div>
 
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="fullName" className="text-sm font-semibold text-slate-700">
-                      姓名
+                      {t('signup.fullName')}
                     </Label>
                     <Input
                       id="fullName"
                       type="text"
-                      placeholder="請輸入您的姓名"
+                      placeholder={t('signup.fullNamePlaceholder')}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 transition-all duration-200"
@@ -414,12 +417,12 @@ const Login = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-email" className="text-sm font-semibold text-slate-700">
-                      電子郵件
+                      {t('fields.email')}
                     </Label>
                     <Input
                       id="signup-email"
                       type="email"
-                      placeholder="請輸入您的電子郵件"
+                      placeholder={t('fields.emailPlaceholder')}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 transition-all duration-200"
@@ -429,18 +432,18 @@ const Login = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-password" className="text-sm font-semibold text-slate-700">
-                      密碼
+                      {t('fields.password')}
                     </Label>
                     <div className="relative">
                       <Input
                         id="signup-password"
                         type={showPassword ? "text" : "password"}
-                        placeholder="請輸入密碼（至少 6 個字元）"
+                        placeholder={t('signup.passwordPlaceholder', { min: MIN_PASSWORD_LENGTH })}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 pr-12 transition-all duration-200"
                         required
-                        minLength={6}
+                        minLength={MIN_PASSWORD_LENGTH}
                       />
                       <button
                         type="button"
@@ -454,18 +457,18 @@ const Login = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="confirm-password" className="text-sm font-semibold text-slate-700">
-                      確認密碼
+                      {t('signup.confirmPassword')}
                     </Label>
                     <div className="relative">
                       <Input
                         id="confirm-password"
                         type={showConfirmPassword ? "text" : "password"}
-                        placeholder="請再次輸入密碼"
+                        placeholder={t('signup.confirmPasswordPlaceholder')}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         className="h-12 text-base bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl px-4 pr-12 transition-all duration-200"
                         required
-                        minLength={6}
+                        minLength={MIN_PASSWORD_LENGTH}
                       />
                       <button
                         type="button"
@@ -486,12 +489,12 @@ const Login = () => {
                       {isLoading ? (
                         <div className="flex items-center justify-center space-x-3">
                           <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                          <span>註冊中...</span>
+                          <span>{t('signup.submitting')}</span>
                         </div>
                       ) : (
                         <div className="flex items-center justify-center space-x-2">
                           <UserPlus size={20} />
-                          <span>建立帳戶</span>
+                          <span>{t('signup.submit')}</span>
                         </div>
                       )}
                     </Button>
@@ -507,7 +510,7 @@ const Login = () => {
                 onClick={() => setForgotPasswordOpen(true)}
                 className="text-blue-600 hover:text-blue-700 text-sm font-semibold transition-colors duration-200 hover:underline decoration-2 underline-offset-4"
               >
-                忘記密碼？點此重設
+                {t('login.forgot')}
               </button>
             </div>
             <ForgotPasswordDialog
@@ -521,7 +524,7 @@ const Login = () => {
         {/* 底部資訊 - 保持不變 */}
         <div className="text-center space-y-4">
           <p className="text-slate-500 text-sm font-medium">
-            © 2026 QERP 系統. QWIZ AI LLC 版權所有.
+            {t('login.copyright')}
           </p>
         </div>
       </div>

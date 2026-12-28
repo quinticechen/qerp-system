@@ -9,6 +9,8 @@ export interface Organization {
   description?: string;
   // Logo in the organization-logos bucket; null shows the default icon
   logo_path?: string | null;
+  // Default Locale of its members (CONTEXT.md)
+  default_locale: string;
   owner_id: string;
   is_active: boolean;
   created_at: string;
@@ -46,7 +48,9 @@ export const useOrganization = () => {
 
     console.log('useOrganization: User found, fetching organizations');
     fetchUserOrganizations();
-  }, [user, authLoading]);
+    // Only when another user signs in: a refreshed token or changed user settings must not bring back
+    // the full-page loading state, which would discard what is being typed
+  }, [user?.id, authLoading]);
 
   // silent: refresh in place without the full-page loading state (e.g. after renaming the organization)
   const fetchUserOrganizations = async ({ silent = false }: { silent?: boolean } = {}) => {
@@ -69,6 +73,7 @@ export const useOrganization = () => {
             name,
             description,
             logo_path,
+            default_locale,
             owner_id,
             is_active,
             created_at,

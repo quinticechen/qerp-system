@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "title": "個人設定",
+    "description": "檢視帳號資訊、選擇介面語言並變更登入密碼。",
+    "email": "電子郵件：",
+    "fullName": "姓名：",
+    "changePassword": "變更密碼",
+    "setPassword": "設定密碼",
+    "thirdPartyHint": "您目前使用第三方帳號登入，設定密碼後也可以使用電子郵件與密碼登入。",
+    "currentPassword": "目前密碼",
+    "submitPassword": "更新密碼",
+    "missingCurrentPassword": "請輸入目前密碼",
+    "wrongCurrentPassword": "目前密碼不正確",
+    "passwordUpdated": "密碼已更新"
+  },
+  "preferredLocale": {
+    "label": "介面語言",
+    "followOrganization": "跟隨組織預設（{{language}}）",
+    "followWithoutOrganization": "跟隨組織預設",
+    "hint": "只影響您看到的介面，選擇後立即套用。",
+    "saveError": "無法儲存語言設定，請稍後再試"
+  },
+  "defaultLocale": {
+    "label": "預設語言",
+    "hint": "沒有自行選擇語言的成員會使用此語言"
+  }
+}

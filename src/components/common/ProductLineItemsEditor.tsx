@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductOption, productLabel } from '@/hooks/useProductOptions';
 import { NumberInput } from '@/components/common/NumberInput';
+import { useFormat } from '@/hooks/useFormat';
 
 // Form state shared by order and purchase lines; numbers stay strings while the user types
 export interface ProductLineItem {
@@ -45,6 +47,9 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
   totalLabel,
   showRolls = false,
 }: ProductLineItemsEditorProps<T>) => {
+  const { t } = useTranslation();
+  const { formatNumber } = useFormat();
+
   const updateItem = (key: string, changes: Partial<T>) =>
     onChange(items.map((item) => (item.key === key ? { ...item, ...changes } : item)));
 
@@ -55,11 +60,11 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[36%]">產品</TableHead>
+            <TableHead className="w-[36%]">{t('productLines.product')}</TableHead>
             <TableHead>{quantityLabel}</TableHead>
-            {showRolls && <TableHead>卷數</TableHead>}
-            <TableHead>單價</TableHead>
-            <TableHead className="text-right">小計</TableHead>
+            {showRolls && <TableHead>{t('productLines.rolls')}</TableHead>}
+            <TableHead>{t('productLines.unitPrice')}</TableHead>
+            <TableHead className="text-right">{t('productLines.subtotal')}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
@@ -78,8 +83,8 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
                     onValueChange={(value) => updateItem(item.key, { product_id: value } as Partial<T>)}
                     disabled={isLocked}
                   >
-                    <SelectTrigger aria-label={`第 ${position} 項產品`}>
-                      <SelectValue placeholder="選擇產品" />
+                    <SelectTrigger aria-label={t('productLines.cell', { position, field: t('productLines.product') })}>
+                      <SelectValue placeholder={t('productLines.selectProduct')} />
                     </SelectTrigger>
                     <SelectContent>
                       {products.map((product) => (
@@ -101,7 +106,7 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
                 </TableCell>
                 <TableCell>
                   <NumberInput
-                    aria-label={`第 ${position} 項${quantityLabel}`}
+                    aria-label={t('productLines.cell', { position, field: quantityLabel })}
                     value={item.quantity}
                     onValueChange={(value) => updateItem(item.key, { quantity: value } as Partial<T>)}
                   />
@@ -110,7 +115,7 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
                   <TableCell>
                     <NumberInput
                       decimals={0}
-                      aria-label={`第 ${position} 項卷數`}
+                      aria-label={t('productLines.cell', { position, field: t('productLines.rolls') })}
                       value={item.rolls ?? ''}
                       onValueChange={(value) => updateItem(item.key, { rolls: value } as Partial<T>)}
                     />
@@ -118,19 +123,19 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
                 )}
                 <TableCell>
                   <NumberInput
-                    aria-label={`第 ${position} 項單價`}
+                    aria-label={t('productLines.cell', { position, field: t('productLines.unitPrice') })}
                     value={item.unit_price}
                     onValueChange={(value) => updateItem(item.key, { unit_price: value } as Partial<T>)}
                   />
                 </TableCell>
-                <TableCell className="text-right text-gray-900">${subtotal.toLocaleString()}</TableCell>
+                <TableCell className="text-right text-gray-900">${formatNumber(subtotal)}</TableCell>
                 <TableCell>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label={`刪除第 ${position} 項`}
-                    title={isLocked ? `${lock.reasons.join('、')}，不可刪除` : undefined}
+                    aria-label={t('productLines.remove', { position })}
+                    title={isLocked ? t('productLines.locked', { reasons: lock.reasons.join(t('productLines.reasonSeparator')) }) : undefined}
                     disabled={isLocked}
                     onClick={() => onChange(items.filter((other) => other.key !== item.key))}
                   >
@@ -144,11 +149,11 @@ export const ProductLineItemsEditor = <T extends ProductLineItem>({
       </Table>
 
       <div className="flex items-center justify-between">
-        <Button type="button" variant="outline" onClick={() => onChange([...items, createItem()])} size="icon" aria-label="新增產品" title="新增產品">
+        <Button type="button" variant="outline" onClick={() => onChange([...items, createItem()])} size="icon" aria-label={t('productLines.add')} title={t('productLines.add')}>
           <Plus className="h-4 w-4" />
         </Button>
         <span className="text-sm font-medium text-gray-900">
-          {totalLabel}：${total.toLocaleString()}
+          {t('productLines.total', { label: totalLabel, amount: formatNumber(total) })}
         </span>
       </div>
     </div>

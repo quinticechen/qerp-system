@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Building2, ImageUp, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DetailField } from '@/components/common/DetailField';
 import { FormField } from '@/components/common/FormField';
+import { DEFAULT_LOCALE, LOCALE_NAMES, SUPPORTED_LOCALES, toLocale, type Locale } from '@/i18n/locales';
+import { MULTI_LANGUAGE_ENABLED } from '@/lib/appEnvironment';
 import { apiErrorMessage } from '@/lib/api/client';
 import { useOrganizationInfo, useUpdateOrganizationInfo, type LogoEdit } from '@/hooks/useOrganizationInfo';
 import { LOGO_ACCEPT, LOGO_HINT, validateLogoFile } from '@/lib/organizationLogo';
@@ -28,12 +32,14 @@ const FORM_ID = 'organization-info-form';
 
 /** 組織資訊 on 組織設定: view first; 編輯 switches to a form with 取消 and 更新, like RecordDialog. */
 export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationInfoCardProps) {
+  const { t } = useTranslation('settings');
   const { data: info, isLoading, error: loadError } = useOrganizationInfo(organizationId);
   const update = useUpdateOrganizationInfo(organizationId);
   const [form, setForm] = useState<OrganizationInfoForm | null>(null);
   const [errors, setErrors] = useState<Partial<Record<OrganizationInfoKey, string>>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [logo, setLogo] = useState<LogoEdit>({ kind: 'keep' });
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +60,7 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
   const startEdit = () => {
     if (!info) return;
     setForm(toOrganizationInfoForm(info));
+    setLocale(toLocale(info.default_locale) ?? DEFAULT_LOCALE);
     setErrors({});
     setSaveError(null);
     setLogo({ kind: 'keep' });
@@ -100,6 +107,7 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
     if (Object.keys(nextErrors).length > 0) return;
 
     const changes = organizationInfoChanges(info, form);
+    if (MULTI_LANGUAGE_ENABLED && locale !== info.default_locale) changes.default_locale = locale;
     if (Object.keys(changes).length === 0 && logo.kind === 'keep') {
       cancelEdit();
       return;
@@ -142,6 +150,11 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                   {info[field.key]}
                 </DetailField>
               ))}
+              {MULTI_LANGUAGE_ENABLED && (
+                <DetailField label={t('defaultLocale.label')}>
+                  {LOCALE_NAMES[toLocale(info.default_locale) ?? DEFAULT_LOCALE]}
+                </DetailField>
+              )}
             </dl>
             {canEdit && (
               <div className="flex justify-end border-t pt-4">
@@ -220,6 +233,22 @@ export function OrganizationInfoCard({ organizationId, canEdit }: OrganizationIn
                   </FormField>
                 );
               })}
+              {MULTI_LANGUAGE_ENABLED && (
+                <FormField label={t('defaultLocale.label')} htmlFor="organization-default-locale" hint={t('defaultLocale.hint')}>
+                  <Select value={locale} onValueChange={(value) => setLocale(toLocale(value) ?? DEFAULT_LOCALE)}>
+                    <SelectTrigger id="organization-default-locale">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SUPPORTED_LOCALES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {LOCALE_NAMES[option]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              )}
             </div>
             {saveError && (
               <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">

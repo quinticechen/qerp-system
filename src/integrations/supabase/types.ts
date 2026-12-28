@@ -499,6 +499,7 @@ export type Database = {
           address: string | null
           bank_account: string | null
           created_at: string
+          default_locale: string
           description: string | null
           fax: string | null
           id: string
@@ -514,6 +515,7 @@ export type Database = {
           address?: string | null
           bank_account?: string | null
           created_at?: string
+          default_locale?: string
           description?: string | null
           fax?: string | null
           id?: string
@@ -529,6 +531,7 @@ export type Database = {
           address?: string | null
           bank_account?: string | null
           created_at?: string
+          default_locale?: string
           description?: string | null
           fax?: string | null
           id?: string

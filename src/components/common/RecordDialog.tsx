@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -65,12 +66,19 @@ export const RecordDialog = ({
   error,
   children,
 }: RecordDialogProps) => {
+  const { t } = useTranslation();
+
   const handleOpenChange = (next: boolean) => {
     if (!next && mode === 'edit') onCancelEdit?.();
     onOpenChange(next);
   };
 
-  const label = submitLabel ?? (mode === 'create' ? '建立' : '更新');
+  const idleLabel = submitLabel ?? (mode === 'create' ? t('actions.create') : t('actions.update'));
+  const busyLabel = submitLabel
+    ? t('actions.submitting', { label: submitLabel })
+    : mode === 'create'
+      ? t('actions.creating')
+      : t('actions.updating');
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -94,7 +102,7 @@ export const RecordDialog = ({
         {mode === 'view' ? (
           onEdit && (
             <div className="flex justify-end border-t pt-4">
-              <Button size="icon" onClick={onEdit} aria-label="編輯" title="編輯">
+              <Button size="icon" onClick={onEdit} aria-label={t('actions.edit')} title={t('actions.edit')}>
                 <Pencil className="h-4 w-4" />
               </Button>
             </div>
@@ -109,7 +117,7 @@ export const RecordDialog = ({
                 onClick={() => (mode === 'edit' ? onCancelEdit?.() : onOpenChange(false))}
                 disabled={submitting}
               >
-                取消
+                {t('actions.cancel')}
               </Button>
               <Button
                 type={formId ? 'submit' : 'button'}
@@ -117,7 +125,7 @@ export const RecordDialog = ({
                 onClick={formId ? undefined : onSubmit}
                 disabled={submitting || submitDisabled}
               >
-                {submitting ? `${label}中...` : label}
+                {submitting ? busyLabel : idleLabel}
               </Button>
             </div>
           </div>

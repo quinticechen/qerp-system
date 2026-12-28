@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,10 +42,11 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
   onLoadMore,
   onSort,
   onFilter,
-  searchPlaceholder = '搜尋...',
-  emptyMessage = '暫無資料',
+  searchPlaceholder,
+  emptyMessage,
   onRowClick
 }) => {
+  const { t } = useTranslation();
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [sortColumn, setSortColumn] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -132,7 +134,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
       <div className="flex flex-col md:flex-row gap-4 items-start md:items-end">
         <form onSubmit={handleSearchSubmit} className="flex-1">
           <Input
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t('table.search')}
             value={localSearchTerm}
             onChange={(e) => setLocalSearchTerm(e.target.value)}
             className="w-full"
@@ -150,7 +152,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
                 <SelectValue placeholder={column.title} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">所有{column.title}</SelectItem>
+                <SelectItem value="all">{t('table.all', { column: column.title })}</SelectItem>
                 {column.filterOptions?.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -220,14 +222,14 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
             onClick={onLoadMore}
             disabled={loading}
           >
-            {loading ? '載入中...' : '載入更多'}
+            {loading ? t('loading') : t('table.loadMore')}
           </Button>
         </div>
       )}
 
       {processedData.length === 0 && !loading && (
         <div className="text-center py-8 text-gray-500">
-          {emptyMessage}
+          {emptyMessage ?? t('table.empty')}
         </div>
       )}
     </div>

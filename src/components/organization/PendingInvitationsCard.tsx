@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
+import { useFormat } from '@/hooks/useFormat';
 import { useAcceptInvitation, usePendingInvitations } from '@/hooks/useInvitations';
 
 interface PendingInvitationsCardProps {
@@ -14,6 +16,8 @@ interface PendingInvitationsCardProps {
 }
 
 export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ showEmptyState = false }) => {
+  const { t } = useTranslation('auth');
+  const { formatDate } = useFormat();
   const navigate = useNavigate();
   const { refreshOrganizations } = useOrganizationContext();
   const { data: invitations, isLoading } = usePendingInvitations();
@@ -25,11 +29,11 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
         // fetchUserOrganizations picks the saved organization as the current one
         localStorage.setItem('currentOrganizationId', organizationId);
         await refreshOrganizations();
-        toast.success(`已加入「${organizationName}」`);
+        toast.success(t('invitations.accepted', { name: organizationName }));
         navigate('/dashboard', { replace: true });
       },
       onError: (error: Error) => {
-        toast.error(`接受邀請失敗: ${error.message}`);
+        toast.error(t('invitations.acceptError', { message: error.message }));
       },
     });
   };
@@ -39,7 +43,7 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
     if (!showEmptyState) return null;
     return (
       <Card>
-        <CardContent className="py-8 text-center text-gray-600">目前沒有待接受的組織邀請</CardContent>
+        <CardContent className="py-8 text-center text-gray-600">{t('invitations.empty')}</CardContent>
       </Card>
     );
   }
@@ -49,9 +53,9 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-gray-900">
           <Mail className="h-5 w-5 text-blue-600" />
-          您有 {invitations.length} 個組織邀請
+          {t('invitations.pending', { count: invitations.length })}
         </CardTitle>
-        <CardDescription className="text-gray-700">接受邀請後即可進入該組織並取得指派的角色權限</CardDescription>
+        <CardDescription className="text-gray-700">{t('invitations.hint')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {invitations.map((invitation) => (
@@ -63,12 +67,12 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
               <div className="font-medium text-gray-900">{invitation.organizationName}</div>
               <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
                 {invitation.roleDisplayName && <Badge variant="outline">{invitation.roleDisplayName}</Badge>}
-                <span>邀請時間：{new Date(invitation.invitedAt).toLocaleDateString('zh-TW')}</span>
+                <span>{t('invitations.invitedAt', { date: formatDate(invitation.invitedAt) })}</span>
               </div>
             </div>
             {invitation.isExpired ? (
               <Badge variant="outline" className="bg-red-100 text-red-800 border-red-200">
-                已過期，請聯絡管理員重新發送
+                {t('invitations.expired')}
               </Badge>
             ) : (
               <Button
@@ -76,7 +80,7 @@ export const PendingInvitationsCard: React.FC<PendingInvitationsCardProps> = ({ 
                 disabled={acceptInvitation.isPending}
                 className="bg-blue-600 text-white hover:bg-blue-700"
               >
-                接受邀請
+                {t('invitations.accept')}
               </Button>
             )}
           </div>

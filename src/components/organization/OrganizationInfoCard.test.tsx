@@ -16,6 +16,7 @@ const INFO: OrganizationInfo = {
   tax_id: '12345678',
   bank_account: null,
   logo_path: null,
+  default_locale: 'zh-TW',
 };
 
 const state = vi.hoisted(() => ({
@@ -145,6 +146,32 @@ describe('OrganizationInfoCard', () => {
     await waitFor(() => expect(state.mutateAsync).toHaveBeenCalledWith({
       changes: {},
       logo: { kind: 'replace', file: png },
+      previousLogoPath: null,
+    }));
+  });
+});
+
+describe('OrganizationInfoCard default language', () => {
+  beforeEach(() => {
+    state.mutateAsync.mockReset();
+  });
+
+  it('shows the Default Locale to members who may not edit', () => {
+    render(<OrganizationInfoCard organizationId="org-1" canEdit={false} />);
+    expect(screen.getByText('預設語言')).toBeTruthy();
+    expect(screen.getByText('繁體中文')).toBeTruthy();
+  });
+
+  it('saves only the language when only the language changed', async () => {
+    state.mutateAsync.mockResolvedValue({});
+    render(<OrganizationInfoCard organizationId="org-1" canEdit />);
+    fireEvent.click(screen.getByRole('button', { name: '編輯' }));
+    fireEvent.keyDown(screen.getByRole('combobox', { name: '預設語言' }), { key: 'Enter' });
+    fireEvent.keyDown(await screen.findByRole('option', { name: 'English' }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: '更新' }));
+    await waitFor(() => expect(state.mutateAsync).toHaveBeenCalledWith({
+      changes: { default_locale: 'en' },
+      logo: { kind: 'keep' },
       previousLogoPath: null,
     }));
   });

@@ -16,6 +16,7 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-white text-left text-slate-900">
       <SEO
+        locale="zh-TW"
         title="首頁"
         fullTitle={`${SITE_NAME}｜${SITE_TAGLINE}`}
         description={DEFAULT_DESCRIPTION}

@@ -1,6 +1,6 @@
 # Multi-language Interface
 
-> Requirement document. Status: planned (2026-12-28), nothing built yet. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
+> Requirement document. Status: in progress. Phase 1 built (2026-12-28; migration `20261228070000_organization_default_locale.sql` applied 2026-12-28), phases 2–4 planned. Owner: user request. Terms are defined in [CONTEXT.md](../../CONTEXT.md).
 >
 > Decisions marked **(user)** were accepted by the user on 2026-12-28. Those marked **(proposed)** were added while writing this spec and are confirmed by approving it.
 
@@ -161,6 +161,8 @@ What people type into QERP (names, notes, addresses) is never translated.
 - Phase 1 adds packages and needs an install; the user approves this when starting it. Each migration is shown to the user before it is applied. **(user)**
 - The project rule "all UI text must be in Chinese" becomes "all UI text comes from the translation files, with `zh-TW` as the source" in phase 1. **(user)**
 - Each phase updates the matching current-state documents in the same change.
+
+**Phase 1 notes (2026-12-28).** The customer and factory dialogs share components but are business pages, so they move in phase 2. The role name in an invitation comes from the database in Chinese and is translated together with the roles in phase 2. Changing user settings used to reload the organizations and reset the page; organizations now load only when another user signs in, so input is kept when the language changes.
 
 ### English terms
 

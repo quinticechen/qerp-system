@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, Building2, Plus } from 'lucide-react';
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import { CreateOrganizationDialog } from './CreateOrganizationDialog';
 import { OrganizationLogo } from './OrganizationLogo';
 
 export const OrganizationSwitcher: React.FC = () => {
+  const { t } = useTranslation();
   const { 
     organizations, 
     currentOrganization, 
@@ -28,7 +30,7 @@ export const OrganizationSwitcher: React.FC = () => {
     return (
       <div className="flex items-center space-x-2">
         <Building2 className="h-4 w-4 text-gray-400" />
-        <span className="text-sm text-gray-400">載入中...</span>
+        <span className="text-sm text-gray-400">{t('loading')}</span>
       </div>
     );
   }
@@ -50,8 +52,8 @@ export const OrganizationSwitcher: React.FC = () => {
         
         <DropdownMenuContent align="start" className="w-64">
           <div className="px-2 py-1.5">
-            <p className="text-sm font-medium">切換組織</p>
-            <p className="text-xs text-gray-500">選擇要工作的組織</p>
+            <p className="text-sm font-medium">{t('organizationSwitcher.title')}</p>
+            <p className="text-xs text-gray-500">{t('organizationSwitcher.hint')}</p>
           </div>
           
           <DropdownMenuSeparator />
@@ -83,13 +85,13 @@ export const OrganizationSwitcher: React.FC = () => {
               <div className="flex items-center space-x-1">
                 {currentOrganization.id === userOrg.organization.id && (
                   <Badge variant="secondary" className="text-xs">
-                    目前
+                    {t('organizationSwitcher.current')}
                   </Badge>
                 )}
                 
                 {userOrg.organization.owner_id === userOrg.user_id && (
                   <Badge variant="outline" className="text-xs">
-                    擁有者
+                    {t('organizationSwitcher.owner')}
                   </Badge>
                 )}
               </div>
@@ -103,7 +105,7 @@ export const OrganizationSwitcher: React.FC = () => {
             className="flex items-center space-x-2 px-2 py-2"
           >
             <Plus className="h-4 w-4" />
-            <span className="text-sm">新增組織</span>
+            <span className="text-sm">{t('organizationSwitcher.create')}</span>
           </DropdownMenuItem>
 
         </DropdownMenuContent>

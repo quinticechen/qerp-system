@@ -1,0 +1,110 @@
+{
+  "loading": "Loading...",
+  "actions": {
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "close": "Close",
+    "create": "Create",
+    "creating": "Creating...",
+    "update": "Save",
+    "updating": "Saving...",
+    "submitting": "{{label}}...",
+    "activate": "Activate {{subject}}",
+    "deactivate": "Deactivate {{subject}}"
+  },
+  "header": {
+    "title": "Production Management",
+    "userMenu": "User menu",
+    "signedInAs": "Signed in",
+    "personalSettings": "Personal settings",
+    "signOut": "Sign out"
+  },
+  "nav": {
+    "title": "Management",
+    "group": "Main",
+    "dashboard": "Dashboard",
+    "product": "Products",
+    "order": "Orders",
+    "purchase": "Purchasing",
+    "shelf": "Shelves",
+    "inventory": "Inventory",
+    "shipping": "Shipping",
+    "factory": "Factories",
+    "customer": "Customers",
+    "user": "Users",
+    "permission": "Permissions",
+    "system": "Organization settings"
+  },
+  "organizationSwitcher": {
+    "title": "Switch organization",
+    "hint": "Choose the organization to work in",
+    "current": "Current",
+    "owner": "Owner",
+    "create": "New organization"
+  },
+  "organizationGuard": {
+    "loading": "Loading your organizations...",
+    "preparing": "Preparing your organization..."
+  },
+  "permissionDenied": {
+    "title": "No permission",
+    "description": "You do not have permission to use this feature"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "Sorry, we could not find the page you are looking for",
+    "home": "Back to home",
+    "seoDescription": "Sorry, this page does not exist. Check the address or return to the QERP home page.",
+    "seoKeywords": "404, page not found, textile ERP"
+  },
+  "table": {
+    "search": "Search...",
+    "empty": "No data",
+    "all": "All ({{column}})",
+    "loadMore": "Load more",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "morePages": "More pages"
+  },
+  "combobox": {
+    "placeholder": "Select an option...",
+    "search": "Search...",
+    "empty": "No options found"
+  },
+  "cancelRecord": {
+    "title": "{{action}} {{subject}}?",
+    "reason": "Reason for cancelling",
+    "optional": "Optional",
+    "back": "Go back",
+    "confirm": "Confirm cancellation",
+    "pending": "Cancelling..."
+  },
+  "history": {
+    "title": "Edit history",
+    "description": "Additions, changes and deletions of this record and its related items",
+    "loadError": "Could not load the edit history",
+    "empty": "No edits yet",
+    "system": "System",
+    "recordId": "Record ID: {{id}}",
+    "copied": "Record ID copied",
+    "copyError": "Could not copy the record ID"
+  },
+  "productLines": {
+    "product": "Product",
+    "rolls": "Rolls",
+    "unitPrice": "Unit price",
+    "subtotal": "Subtotal",
+    "total": "{{label}}: ${{amount}}",
+    "empty": "No products",
+    "selectProduct": "Select a product",
+    "add": "Add product",
+    "cell": "Line {{position}}: {{field}}",
+    "remove": "Remove line {{position}}",
+    "locked": "Cannot be removed: {{reasons}}",
+    "reasonSeparator": ", "
+  },
+  "unfinished": {
+    "label": "Not available yet",
+    "description": "Feature not available yet"
+  }
+}
