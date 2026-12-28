@@ -1,6 +1,6 @@
 # Public Home Page and Free-Trial Requests
 
-> Requirement document. Status: in progress (2026-11-16). Owner: user request (neither parallel session; see [SESSION_COORDINATION.md](../SESSION_COORDINATION.md) §6).
+> Requirement document. Status: live since 2026-11; redesigned and available in English (2026-12-28, §2.1). Owner: user request (neither parallel session; see [SESSION_COORDINATION.md](../SESSION_COORDINATION.md) §6).
 
 ## 1. Goal
 
@@ -17,9 +17,20 @@
 | Self sign-up | Kept: the login page's sign-up tab works as before, and the Home page links to 登入 (sign in) |
 | Signed-in visitors | Opening `/` still goes to `/dashboard` (or `/create-organization` without an organization), as before |
 
+### 2.1 Redesign and English version (user, 2026-12-28)
+
+| Question | Decision |
+|----------|----------|
+| Languages | Traditional Chinese keeps its addresses (`/`, `/pricing`); English is at `/en` and `/en/pricing`. The **address** decides the language of a public page, not the Interface Locale. The header has a language switch; visitors are never redirected by browser language |
+| Reference | [B2B landing page examples](https://www.flowtrix.co/blogs/12-b2b-landing-page-design-examples): one benefit in the headline, one repeated call to action, key results near the top, motion that explains the product |
+| Key result | The user reported that processing one order went from "5~6" to 30 minutes. The page says **5–6 hours → 30 minutes, 90% less** (worked out from the shorter 5 hours, so it is not overstated). **The unit (hours) and the source of the figure await the user's confirmation; do not publish before that** |
+| Other numbers | Only what the product guarantees (one order record, no AI change without confirmation). No invented customers, logos or quotes. The Standard plan is marked 推薦 (recommended) instead of 最多人選擇 (most chosen), which had no data behind it |
+| Motion | Short, plays once, CSS and `IntersectionObserver` only (no animation library). With "reduce motion" on, or without `IntersectionObserver`, everything is shown at once |
+| Prices | Stay in TWD in both languages |
+
 ## 3. Page content
 
-Header (logo, section links, 登入, 免費試用) → hero → the order-to-shipping flow in four steps → features → Query AI assistant with a static sample conversation and confirmation card → the four roles → FAQ → closing call to action → footer. All text is in Traditional Chinese.
+Header (logo, section links, language switch, sign in, free trial) → hero with a sample order that moves through its four steps → key result → the problem (three lists become one order) → how it works (the picture follows the step being read; on phones each step has its own) → Query with a sample conversation → features and the four roles → FAQ → closing call to action → footer. The texts are in `src/i18n/resources/<locale>/public.json`; what appears in which order is in `src/components/home/homeContent.ts`.
 
 ## 4. Free-trial requests
 
@@ -31,12 +42,13 @@ Header (logo, section links, 登入, 免費試用) → hero → the order-to-shi
 
 ## 5. SEO
 
-- `index.html` carries the Home page's title, description, canonical URL, Open Graph and Twitter tags, and JSON-LD, for crawlers and link previews that don't run JavaScript. At startup the app removes these static tags, so `react-helmet-async` (`SEO`) is the only source on each page.
+- The build writes one HTML file per public page and language (`index.html`, `pricing.html`, `en.html`, `en/pricing.html`; `vite-plugin-public-pages.ts`, texts from `public.json`) with its own `lang`, title, description, canonical URL, language alternates, Open Graph and Twitter tags, and JSON-LD, for crawlers and link previews that don't run JavaScript. `vercel.json` serves them at their addresses. At startup the app removes these static tags, so `react-helmet-async` (`SEO`) is the only source on each page.
 - The Home page adds JSON-LD `SoftwareApplication`, `Organization`, `WebSite` and `FAQPage` (from the same FAQ the page shows).
+- Each language is canonical to its own address, and both list each other (`hreflang` `zh-TW`, `en`, and `x-default` = Chinese).
 - Canonical URLs always use `https://qerp.qwizai.com` plus the path, so Vercel preview URLs don't compete with production.
-- Share image: `public/og-image.png` (1200×630).
-- `sitemap.xml` lists only the public pages (`/`, `/pricing`, `/login`); `robots.txt` keeps crawlers out of the signed-in app pages.
+- Share images (1200×630): `public/og-image.png` (Chinese) and `public/og-image-en.png` (English).
+- `sitemap.xml` lists only the public pages (`/`, `/en`, `/pricing`, `/en/pricing`, `/login`); `robots.txt` keeps crawlers out of the signed-in app pages.
 
 ## 6. Out of scope
 
-An English version, email or LINE notifications for new requests, and an admin screen for requests in the ERP.
+Email or LINE notifications for new requests, and an admin screen for requests in the ERP.

@@ -54,7 +54,9 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/" element={<Index />} />
-                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/en" element={<Index locale="en" />} />
+                <Route path="/pricing" element={<PricingPage key="zh-TW" />} />
+                <Route path="/en/pricing" element={<PricingPage key="en" locale="en" />} />
               
                 {/* 受保護路由 - 需要登入但不需要組織 */}
                 <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />

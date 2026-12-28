@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, toLocale } from '@/i18n/locales';
+import { publicPath } from '@/lib/publicPages';
 import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -16,7 +18,7 @@ const OPEN_WHILE_PENDING = ['/system'];
  * (docs/requirements/PRICING_AND_BILLING.md §3); until then the ERP pages show how to activate.
  */
 export function OrganizationActivationGate({ children }: { children: ReactNode }) {
-  const { t } = useTranslation('billing');
+  const { t, i18n } = useTranslation('billing');
   const { pathname } = useLocation();
   const { currentOrganization } = useOrganizationContext();
   const { data: entitlement } = useOrganizationEntitlement(currentOrganization?.id);
@@ -34,7 +36,7 @@ export function OrganizationActivationGate({ children }: { children: ReactNode }
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700">
-            <Link to="/pricing">{t('gate.pricing')}</Link>
+            <Link to={publicPath('/pricing', toLocale(i18n.language) ?? DEFAULT_LOCALE)}>{t('gate.pricing')}</Link>
           </Button>
           <Button variant="outline" onClick={() => setTrialOpen(true)}>{t('gate.trial')}</Button>
         </div>

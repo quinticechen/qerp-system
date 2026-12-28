@@ -1,0 +1,356 @@
+{
+  "seo": {
+    "home": {
+      "title": "QERP | Textile ERP with an AI assistant",
+      "description": "QERP is a cloud ERP for textile traders: orders, factory purchasing, roll receiving, stock and shipping in one flow, with Query, an AI assistant you talk to. Try it free.",
+      "keywords": "textile ERP, fabric ERP, fabric inventory software, fabric roll tracking, textile order management, AI assistant, QERP"
+    },
+    "pricing": {
+      "title": "Plans and pricing | QERP",
+      "description": "QERP textile ERP plans and pricing: a free plan we set up with you, and Standard and Pro plans billed monthly, yearly or every two years, active as soon as you pay.",
+      "keywords": "textile ERP pricing, fabric ERP subscription, QERP plans"
+    },
+    "offerFree": "Free trial",
+    "offerPlan": "QERP {{plan}} plan ({{period}})"
+  },
+  "nav": {
+    "flow": "How it works",
+    "query": "AI assistant",
+    "features": "Features",
+    "faq": "FAQ",
+    "pricing": "Pricing",
+    "login": "Sign in",
+    "sections": "Page sections",
+    "footer": "Footer",
+    "home": "QERP home",
+    "tagline": "Textile ERP",
+    "language": "Change language"
+  },
+  "trialButton": "Start free trial",
+  "hero": {
+    "badge": "Cloud ERP for the textile trade",
+    "titleStart": "From order to shipment,",
+    "titleEnd": "in one system",
+    "body": "QERP links every order from the customer to the factory, the warehouse and the truck. Progress and stock update themselves, and when you are busy you just ask Query, the AI assistant.",
+    "signIn": "I have an account"
+  },
+  "sample": {
+    "label": "Sample order progress",
+    "order": "Order {{number}}",
+    "customer": "Harbour Fabrics",
+    "itemOne": "Stretch nylon, Cloud white",
+    "itemTwo": "Cotton-linen, Deep blue",
+    "quantityOne": "500 kg, 20 rolls",
+    "quantityTwo": "300 kg, 12 rolls",
+    "status": {
+      "confirmed": "Confirmed",
+      "ordered": "Ordered from factory",
+      "received": "Partially received",
+      "shipped": "Partially shipped"
+    },
+    "bar": {
+      "purchased": "Ordered from factory",
+      "received": "Received",
+      "shipped": "Shipped"
+    },
+    "caption": "Sample data. Progress comes from purchase, receiving and shipping records"
+  },
+  "results": {
+    "eyebrow": "The result",
+    "title": "An order that took half a day now takes 30 minutes",
+    "timeLabel": "Time to process one order",
+    "before": "Before QERP",
+    "beforeValue": "5–6 hours",
+    "after": "With QERP",
+    "afterValue": "30 minutes",
+    "savedValue": "{{percent}}%",
+    "saved": "less processing time per order",
+    "record": {
+      "value": "1 order",
+      "body": "Purchasing, receiving and shipping all connect to it, with nothing typed twice"
+    },
+    "confirm": {
+      "value": "0 changes",
+      "body": "saved by the AI assistant without your confirmation"
+    }
+  },
+  "problem": {
+    "eyebrow": "Where the time goes",
+    "title": "One order, written down three times",
+    "body": "Sales, purchasing and the warehouse each keep their own list. Telling a customer when the goods ship means asking everyone first.",
+    "notes": {
+      "sales": {
+        "who": "Sales spreadsheet",
+        "text": "Harbour, white, 500 kg, end of month"
+      },
+      "purchasing": {
+        "who": "Purchasing messages",
+        "text": "Factory: 400 now, the rest next week"
+      },
+      "warehouse": {
+        "who": "Warehouse notebook",
+        "text": "White, 16 rolls, shelf A. For Harbour?"
+      }
+    },
+    "merged": {
+      "title": "In QERP, it is one order",
+      "ordered": "Ordered 500 kg",
+      "received": "Received 400 kg, 16 rolls, shelf A",
+      "outstanding": "To receive 100 kg"
+    }
+  },
+  "flow": {
+    "eyebrow": "How it works",
+    "title": "Four steps, each one connected to the last",
+    "steps": {
+      "order": {
+        "title": "Take the order",
+        "body": "Record the customer, fabric, color, weight and price, and choose the factories that will make it."
+      },
+      "purchase": {
+        "title": "Order from the factory",
+        "body": "Create the purchase order from the order. The order is marked as ordered from the factory, and you see what has not arrived."
+      },
+      "receive": {
+        "title": "Receive the rolls",
+        "body": "Record the weight, grade and shelf of every roll. The receiving number is created for you."
+      },
+      "ship": {
+        "title": "Ship",
+        "body": "Pick the rolls to send. Stock goes down and the order's shipping progress updates at once."
+      }
+    },
+    "visual": {
+      "customer": "Customer",
+      "factory": "Factory",
+      "factoryName": "Eastwood Mill",
+      "product": "Product",
+      "quantity": "Quantity",
+      "price": "Unit price",
+      "priceValue": "NT$120 / kg",
+      "purchaseOrder": "Purchase order {{number}}",
+      "toReceive": "To receive",
+      "receiving": "Receiving record {{number}}",
+      "roll": "Roll {{number}}",
+      "gradeA": "Grade A",
+      "gradeB": "Grade B",
+      "shelf": "Shelf {{name}}",
+      "shipment": "Shipment {{number}}",
+      "stockLeft": "Stock left",
+      "picked": "Picked"
+    }
+  },
+  "query": {
+    "eyebrow": "Query, the AI assistant",
+    "title": "Skip the screens. Just ask Query",
+    "body": "Query is on every page. Tell it what you need in your own words, and it looks things up, sums up the answer or prepares the document for you.",
+    "points": {
+      "talk": {
+        "title": "Say it your way",
+        "body": "Check stock and orders, add customers, create purchase orders or arrange shipments, in English or Chinese."
+      },
+      "confirm": {
+        "title": "Nothing is saved until you confirm",
+        "body": "Every addition, change, deactivation or cancellation appears on a card first. It is saved only when you press Confirm."
+      },
+      "open": {
+        "title": "Then it opens the record",
+        "body": "After you confirm, the ERP goes straight to that record so you can check it. Query follows the same permissions as you do."
+      }
+    },
+    "tryLabel": "Try asking",
+    "examples": {
+      "lowStock": "Which products are low on stock?",
+      "canShip": "Do we have enough stock to ship the Harbour Fabrics order?",
+      "newOrder": "Create a new order for Harbour Fabrics"
+    },
+    "chat": {
+      "label": "Sample Query conversation",
+      "role": "Your AI assistant",
+      "request": "Create an order for Harbour Fabrics: 500 kg of stretch nylon in Cloud white at 120",
+      "reply": "Sure. Please check this order:",
+      "cardTitle": "Create order",
+      "pending": "To confirm",
+      "done": "Completed",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "created": "Order {{number}} created"
+    }
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "What a textile business handles every day",
+    "items": {
+      "stock": {
+        "title": "Live stock",
+        "body": "Stock by product, color and grade, with what is still to receive and to ship. Low stock is flagged."
+      },
+      "colors": {
+        "title": "Products and colors",
+        "body": "Keep many colors, color codes and safety stock levels under one product."
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "body": "Orders, stock, customers and pending shipments on one page."
+      },
+      "history": {
+        "title": "Edit history",
+        "body": "See who changed what, and when. Records are deactivated or cancelled, never erased."
+      },
+      "teams": {
+        "title": "Several companies, one account",
+        "body": "Invite your colleagues. One account can belong to several companies and switch between them."
+      },
+      "isolation": {
+        "title": "Separate data",
+        "body": "Each company's data is kept apart, with permissions enforced in the database itself."
+      }
+    },
+    "rolesTitle": "Everyone changes only what they should",
+    "roles": {
+      "owner": {
+        "name": "Owner",
+        "body": "Everything, plus transferring or deleting the organization"
+      },
+      "admin": {
+        "name": "Admin",
+        "body": "All business features, members and organization settings"
+      },
+      "editor": {
+        "name": "Editor",
+        "body": "View, add and edit business data"
+      },
+      "viewer": {
+        "name": "Viewer",
+        "body": "View business data only"
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Before you try it",
+    "items": {
+      "who": {
+        "question": "Who is QERP for?",
+        "answer": "Textile traders and fabric merchants who buy and sell by weight and by roll, especially teams where sales, purchasing and the warehouse share one order."
+      },
+      "start": {
+        "question": "How do I start the free trial?",
+        "answer": "Press \"Start free trial\", choose the free plan and leave your name, phone number and company name. We will call you soon to set up your account. To start right away, choose a paid plan, which is active as soon as you pay."
+      },
+      "language": {
+        "question": "Can I use it in English?",
+        "answer": "Yes. The interface is in English and Traditional Chinese, and each member chooses their own. The AI assistant answers in the language you ask in."
+      },
+      "ai": {
+        "question": "Can Query change my data by itself?",
+        "answer": "No. Before it adds, changes, deactivates or cancels anything, Query shows a card. The change is saved only after you press Confirm, and the record then opens for you to check."
+      },
+      "access": {
+        "question": "Can I limit what my colleagues can do?",
+        "answer": "Yes. Each member is an Owner, Admin, Editor or Viewer, and the role decides what they can see and change. The AI assistant follows the same permissions."
+      },
+      "privacy": {
+        "question": "Can other companies see our data?",
+        "answer": "No. Each organization's data is separate, and the AI assistant only looks at the organization you are working in."
+      },
+      "deleted": {
+        "question": "Can I get deleted records back?",
+        "answer": "Business records are never really deleted. Customers, products and the like are deactivated, documents are cancelled, and the full edit history stays."
+      }
+    }
+  },
+  "closing": {
+    "title": "Start your next order in QERP",
+    "body": "We set up the free plan with you. Paid plans are active as soon as you pay."
+  },
+  "pricing": {
+    "title": "Choose your plan",
+    "body": "Every plan includes the whole ERP. Plans differ in the number of members and AI assistant messages.",
+    "canceled": "The payment was not completed and nothing was charged. You can choose a plan again.",
+    "period": "Billing period",
+    "periods": {
+      "month": "Monthly",
+      "year": "Yearly",
+      "two_years": "Every two years"
+    },
+    "units": {
+      "month": "/ month",
+      "year": "/ year",
+      "two_years": "/ 2 years"
+    },
+    "save": "Save {{percent}}%",
+    "recommended": "Recommended",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "tagline": "For trying it out and small shops"
+      },
+      "standard": {
+        "name": "Standard",
+        "tagline": "For most textile traders"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "For larger teams and volumes"
+      }
+    },
+    "planLabel": "{{plan}} plan",
+    "freeHint": "We contact you and set it up",
+    "monthlyHint": "Renews every month, cancel any time",
+    "equivalent": "About {{monthly}} / month, {{saved}} less than paying monthly",
+    "chooseFree": "Request a free trial",
+    "choose": "Choose {{plan}}",
+    "members": "Up to {{max}} members",
+    "messages": "{{max}} Query AI messages a month",
+    "includes": {
+      "flow": "All order, purchasing, receiving, stock and shipping features",
+      "records": "Products, customers, factories and shelves",
+      "roles": "Four roles and the edit history"
+    },
+    "activatedFree": "Set up after we call you",
+    "activatedPaid": "Active as soon as you pay",
+    "notes": {
+      "currency": "All prices are in New Taiwan dollars (TWD), tax included.",
+      "payment": "Paid plans are paid by credit card and active at once. Change or cancel any time under Organization settings; after cancelling you move to the free plan at the end of the period and keep all your data.",
+      "free": "We activate the free plan after contacting you."
+    }
+  },
+  "trial": {
+    "title": "Try QERP free",
+    "body": "Leave your contact details. We will call to learn what you need and set up your trial account.",
+    "name": "Name",
+    "namePlaceholder": "Alex Chen",
+    "phone": "Phone",
+    "company": "Company name",
+    "email": "Email",
+    "size": "Company size",
+    "sizePlaceholder": "Select",
+    "sizes": {
+      "small": "1–10 people",
+      "medium": "11–50 people",
+      "large": "51–200 people",
+      "huge": "201 people or more"
+    },
+    "note": "Note",
+    "notePlaceholder": "e.g. when to call you, what you want to see first",
+    "website": "Website",
+    "submit": "Send request",
+    "hint": "We will call you to confirm and set up your account.",
+    "errors": {
+      "name": "Enter your name",
+      "nameLength": "The name can have up to 50 characters",
+      "phone": "Enter a valid phone number",
+      "company": "Enter your company name",
+      "companyLength": "The company name can have up to 100 characters",
+      "email": "Enter a valid email",
+      "noteLength": "The note can have up to 1,000 characters",
+      "throttled": "Too many requests. Try again later",
+      "failed": "Your request was not sent. Try again later"
+    },
+    "thanksTitle": "We received your request",
+    "thanksBody": "We will call you as soon as we can and set up your QERP account.",
+    "thanksWait": "Thank you for your patience!",
+    "close": "Close"
+  }
+}

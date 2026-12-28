@@ -133,7 +133,7 @@ Every record a page lists (customers, factories, products, colors, shelves, orde
 
 Every signed-in page is available in `zh-TW` and `en` (`docs/requirements/MULTI_LANGUAGE.md`, with the table of English trade terms); language terms are defined in `CONTEXT.md`.
 
-- **New or changed UI text goes into `src/i18n/resources/<locale>/<area>.json`** for every language, never into a component. Read it with `useTranslation()`; outside React use `i18n.t()` at the moment the text is needed, not in a module constant. `src/i18n/untranslatedText.test.ts` fails on Chinese text in code outside its allowed list (public pages and stored Chinese values).
+- **New or changed UI text goes into `src/i18n/resources/<locale>/<area>.json`** for every language, never into a component. Read it with `useTranslation()`; outside React use `i18n.t()` at the moment the text is needed, not in a module constant. `src/i18n/untranslatedText.test.ts` fails on Chinese text in code outside its allowed list (stored Chinese values).
 - Keys describe meaning, not wording. Use named placeholders (`{{name}}`) for values; never join translated fragments. `src/i18n/i18n.test.ts` fails when a language lacks a text or a placeholder.
 - Dates and numbers: `useFormat()` (`src/hooks/useFormat.ts`), never `toLocaleString('zh-TW')`. Time zone (Taiwan) and currency (TWD) do not follow the language.
 - Database errors: show them with `apiErrorMessage(error)` (`src/lib/api/client.ts`), never `error.message`. A new Chinese message in a migration also goes, word for word with `{{name}}` for its values, into `errors.json`; `src/lib/serverMessages.test.ts` fails when one is missing. Copy both `errors.json` files to `mcp-server/src/locale/errors.<locale>.json`, which must be identical.
@@ -141,7 +141,7 @@ Every signed-in page is available in `zh-TW` and `en` (`docs/requirements/MULTI_
 - Words used in several areas are in `terms.json`; the rest is in the file of its area.
 - What users typed and stored values are data and are not translated. For stored codes, show the label from its helper while rendering: `statusLabel()`, `qualityLabel()`, `roleLabel()`, `productCategoryLabel()`, `planLabel()`. Never save, compare or reset a form to a label.
 - Tests run in `zh-TW` and find elements by their Chinese text.
-- The public pages (home, pricing) stay in Chinese and pass `locale="zh-TW"` to `SEO`.
+- The public pages (home, pricing) take their language from the address (`/`, `/pricing` Chinese; `/en`, `/en/pricing` English), not from the interface. Their texts are in `public.json`; read them with `usePublicPage()`, link between them with its `path()`, and pass `publicPage` to `SEO` (`docs/requirements/HOME_PAGE.md` §2.1).
 
 ## Unfinished Features
 

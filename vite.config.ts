@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { publicPagesPlugin } from "./vite-plugin-public-pages";
 
 // https://vitejs.dev/config/
 // Deployment environment the app shows features for (src/lib/appEnvironment.ts): VITE_APP_ENV wins,
@@ -26,6 +27,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    publicPagesPlugin(),
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),

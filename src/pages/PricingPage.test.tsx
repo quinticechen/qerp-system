@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import i18n from '@/i18n';
 import PricingPage from './PricingPage';
 
 // docs/requirements/PRICING_AND_BILLING.md §2
@@ -20,7 +21,8 @@ function renderPricing(path = '/pricing') {
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={[path]}>
           <Routes>
-            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/pricing" element={<PricingPage key="zh-TW" />} />
+            <Route path="/en/pricing" element={<PricingPage key="en" locale="en" />} />
             <Route path="/checkout" element={<CheckoutProbe />} />
           </Routes>
         </MemoryRouter>
@@ -70,5 +72,26 @@ describe('PricingPage', () => {
   it('says nothing was charged when Stripe checkout was cancelled', () => {
     renderPricing('/pricing?canceled=1');
     expect(screen.getByRole('status').textContent).toContain('沒有收取任何費用');
+  });
+
+  it('is in English at /en/pricing, whatever the interface language', () => {
+    renderPricing('/en/pricing');
+    expect(screen.getByRole('heading', { level: 1, name: 'Choose your plan' })).toBeTruthy();
+    const standard = screen.getByRole('article', { name: 'Standard plan' });
+    expect(within(standard).getByText('NT$14,900')).toBeTruthy();
+    expect(document.body.textContent?.replace('中文', '')).not.toMatch(/[\u4e00-\u9fff]/);
+    fireEvent.click(screen.getByRole('button', { name: 'Request a free trial' }));
+    expect(screen.getByRole('dialog', { name: 'Try QERP free' })).toBeTruthy();
+    expect(screen.getByLabelText('Company name *')).toBeTruthy();
+  });
+
+  it('after a cancelled checkout, continues in the language the member uses', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      renderPricing('/pricing?canceled=1');
+      expect(screen.getByRole('status').textContent).toContain('nothing was charged');
+    } finally {
+      await i18n.changeLanguage('zh-TW');
+    }
   });
 });

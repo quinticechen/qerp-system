@@ -1,0 +1,356 @@
+{
+  "seo": {
+    "home": {
+      "title": "QERP｜紡織業 ERP 與 AI 助理",
+      "description": "QERP 是給紡織業的雲端 ERP：訂單、向工廠採購、布卷入庫、庫存與出貨串成一條流程，並有 AI 助理 Query 用中文對話查詢與建立資料。免費試用。",
+      "keywords": "紡織業 ERP, 紡織 ERP, 布行管理系統, 布料庫存管理, 訂單管理系統, 採購管理, 出貨管理, AI 助理, QERP"
+    },
+    "pricing": {
+      "title": "方案與價格 | QERP",
+      "description": "QERP 紡織業 ERP 方案與價格：免費方案專人開通；標準、專業方案可月繳、年繳或兩年繳，付款後立即開通。",
+      "keywords": "紡織業 ERP 價格, ERP 訂閱, 布行管理系統 價格, QERP 方案"
+    },
+    "offerFree": "免費試用",
+    "offerPlan": "QERP {{plan}}方案（{{period}}）"
+  },
+  "nav": {
+    "flow": "流程",
+    "query": "AI 助理",
+    "features": "功能",
+    "faq": "常見問題",
+    "pricing": "方案與價格",
+    "login": "登入",
+    "sections": "頁面區塊",
+    "footer": "頁尾",
+    "home": "QERP 首頁",
+    "tagline": "紡織業 ERP",
+    "language": "切換語言"
+  },
+  "trialButton": "免費試用",
+  "hero": {
+    "badge": "給紡織業的雲端 ERP",
+    "titleStart": "從接單到出貨",
+    "titleEnd": "一個系統串到底",
+    "body": "QERP 把每一張訂單從接單、向工廠下單、布卷入庫到出貨串在一起，進度與庫存自動更新。忙的時候，直接問 AI 助理 Query。",
+    "signIn": "已有帳號，登入"
+  },
+  "sample": {
+    "label": "訂單進度範例",
+    "order": "訂單 {{number}}",
+    "customer": "永泰布行",
+    "itemOne": "尼龍彈性布・雲朵白",
+    "itemTwo": "棉麻混紡・眠藍",
+    "quantityOne": "500 kg・20 卷",
+    "quantityTwo": "300 kg・12 卷",
+    "status": {
+      "confirmed": "已確認",
+      "ordered": "已向工廠下單",
+      "received": "部分入庫",
+      "shipped": "部分出貨"
+    },
+    "bar": {
+      "purchased": "向工廠採購",
+      "received": "已入庫",
+      "shipped": "已出貨"
+    },
+    "caption": "示範資料。進度依採購、入庫與出貨紀錄自動計算"
+  },
+  "results": {
+    "eyebrow": "實際成效",
+    "title": "一張訂單，從半天縮短到 30 分鐘",
+    "timeLabel": "每張訂單的處理時間",
+    "before": "使用 QERP 前",
+    "beforeValue": "5–6 小時",
+    "after": "使用 QERP 後",
+    "afterValue": "30 分鐘",
+    "savedValue": "{{percent}}%",
+    "saved": "每張訂單減少的處理時間",
+    "record": {
+      "value": "1 張訂單",
+      "body": "採購、入庫、出貨都接在同一張訂單上，不必重複輸入"
+    },
+    "confirm": {
+      "value": "0 筆",
+      "body": "AI 助理未經您確認就寫入的資料"
+    }
+  },
+  "problem": {
+    "eyebrow": "為什麼要花這麼久",
+    "title": "同一張訂單，三個人各記一份",
+    "body": "業務、採購、倉管各有各的表格和訊息。要回答客戶「什麼時候出貨」，得先問過一輪。",
+    "notes": {
+      "sales": {
+        "who": "業務的訂單表",
+        "text": "永泰 白色 500 公斤，月底要"
+      },
+      "purchasing": {
+        "who": "採購的訊息",
+        "text": "工廠說先出 400，剩下的下週"
+      },
+      "warehouse": {
+        "who": "倉管的筆記本",
+        "text": "白 16 卷，A 架，永泰的？"
+      }
+    },
+    "merged": {
+      "title": "在 QERP，是同一張訂單",
+      "ordered": "訂購 500 kg",
+      "received": "已入庫 400 kg・16 卷・A 架",
+      "outstanding": "待入庫 100 kg"
+    }
+  },
+  "flow": {
+    "eyebrow": "一張訂單的流程",
+    "title": "四個步驟，每一步都接得上",
+    "steps": {
+      "order": {
+        "title": "接單",
+        "body": "記下客戶、布料與顏色、公斤數與單價，指定負責生產的工廠。"
+      },
+      "purchase": {
+        "title": "向工廠採購",
+        "body": "依訂單開採購單，訂單自動標示「已向工廠下單」，還沒到的貨一目了然。"
+      },
+      "receive": {
+        "title": "布卷入庫",
+        "body": "逐卷記錄重量、等級與貨架位置，進貨單號自動產生。"
+      },
+      "ship": {
+        "title": "出貨",
+        "body": "挑選要出的布卷，庫存自動扣除，訂單的出貨進度即時更新。"
+      }
+    },
+    "visual": {
+      "customer": "客戶",
+      "factory": "工廠",
+      "factoryName": "東和織廠",
+      "product": "產品",
+      "quantity": "數量",
+      "price": "單價",
+      "priceValue": "NT$120 / 公斤",
+      "purchaseOrder": "採購單 {{number}}",
+      "toReceive": "待入庫",
+      "receiving": "進貨單 {{number}}",
+      "roll": "布卷 {{number}}",
+      "gradeA": "A級",
+      "gradeB": "B級",
+      "shelf": "{{name}} 架",
+      "shipment": "出貨單 {{number}}",
+      "stockLeft": "剩餘庫存",
+      "picked": "已選"
+    }
+  },
+  "query": {
+    "eyebrow": "AI 助理 Query",
+    "title": "不想點一堆畫面？直接問 Query",
+    "body": "每一頁右下角都有 Query。用平常講話的方式交代，它會查資料、整理答案，或幫你把單據草稿準備好。",
+    "points": {
+      "talk": {
+        "title": "用說的就好",
+        "body": "查庫存、查訂單、建客戶、開採購單、安排出貨，中文或英文都可以。"
+      },
+      "confirm": {
+        "title": "先確認，才寫入",
+        "body": "任何新增、修改、停用或取消，都先出現確認卡片，按下「確認」才會存檔。"
+      },
+      "open": {
+        "title": "存好就幫你打開",
+        "body": "確認後，ERP 直接切到那筆資料，讓你馬上檢查；權限與畫面操作完全相同。"
+      }
+    },
+    "tryLabel": "試試這樣問",
+    "examples": {
+      "lowStock": "目前有哪些庫存低於門檻？",
+      "canShip": "永泰布行的訂單，現在的庫存夠不夠出貨？",
+      "newOrder": "幫永泰布行建立新的訂單"
+    },
+    "chat": {
+      "label": "Query 對話範例",
+      "role": "你的 AI 助理",
+      "request": "幫永泰布行建立訂單：尼龍彈性布雲朵白 500 公斤，單價 120",
+      "reply": "好的，請確認這張訂單：",
+      "cardTitle": "建立訂單",
+      "pending": "待確認",
+      "done": "已完成",
+      "confirm": "確認",
+      "cancel": "取消",
+      "created": "訂單 {{number}} 已建立"
+    }
+  },
+  "features": {
+    "eyebrow": "功能",
+    "title": "紡織業每天要管的事，都在這裡",
+    "items": {
+      "stock": {
+        "title": "即時庫存",
+        "body": "每個產品、顏色與等級的庫存，加上待入庫、待出貨；低於安全庫存會提醒。"
+      },
+      "colors": {
+        "title": "產品與顏色",
+        "body": "一個產品管理多個顏色、色號與安全庫存。"
+      },
+      "dashboard": {
+        "title": "儀表板",
+        "body": "訂單、庫存、客戶與待出貨，一頁看完。"
+      },
+      "history": {
+        "title": "編輯紀錄",
+        "body": "誰在什麼時候改了什麼，都查得到；資料只停用、作廢，不會真的刪除。"
+      },
+      "teams": {
+        "title": "多組織、多成員",
+        "body": "邀請同事加入；一個帳號可以屬於多家公司，隨時切換。"
+      },
+      "isolation": {
+        "title": "資料隔離",
+        "body": "每家公司的資料彼此完全隔離，權限在資料庫層把關。"
+      }
+    },
+    "rolesTitle": "每個人只改得到該管的",
+    "roles": {
+      "owner": {
+        "name": "擁有者",
+        "body": "所有功能，並可轉移擁有權或刪除組織"
+      },
+      "admin": {
+        "name": "管理員",
+        "body": "所有業務功能，加上成員管理與組織設定"
+      },
+      "editor": {
+        "name": "編輯者",
+        "body": "查看、新增與修改業務資料"
+      },
+      "viewer": {
+        "name": "訪客",
+        "body": "只能查看業務資料"
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "常見問題",
+    "title": "試用前，你可能想知道",
+    "items": {
+      "who": {
+        "question": "QERP 適合什麼樣的公司？",
+        "answer": "以公斤、以卷買賣布料的紡織貿易商與布行，特別是業務、採購、倉管由不同人負責同一張訂單的團隊。"
+      },
+      "start": {
+        "question": "免費試用要怎麼開始？",
+        "answer": "按「免費試用」到方案頁，選擇免費方案並留下姓名、電話與公司名稱，我們會盡快致電，為您開通帳號。想馬上開始，也可以選擇付費方案，付款完成後立即開通。"
+      },
+      "language": {
+        "question": "可以用英文操作嗎？",
+        "answer": "可以。介面有繁體中文與英文，每位成員可以選自己的語言；AI 助理也會用您提問的語言回答。"
+      },
+      "ai": {
+        "question": "AI 助理 Query 會不會自己改掉我的資料？",
+        "answer": "不會。新增、修改、停用或取消前，Query 都會先顯示確認卡片，您按下「確認」後才會寫入，並直接打開那筆資料讓您檢查。"
+      },
+      "access": {
+        "question": "同事可以只看到他該看的資料嗎？",
+        "answer": "可以。每位成員是擁有者、管理員、編輯者或訪客其中一種角色，看得到、改得到的範圍依角色而定，AI 助理也遵守同樣的權限。"
+      },
+      "privacy": {
+        "question": "其他公司看得到我們的資料嗎？",
+        "answer": "看不到。每個組織的資料彼此隔離，AI 助理也只會查詢您目前所在的組織。"
+      },
+      "deleted": {
+        "question": "資料刪掉了還找得回來嗎？",
+        "answer": "業務資料不會真的刪除：主檔是停用、單據是作廢，並保留完整的編輯紀錄。"
+      }
+    }
+  },
+  "closing": {
+    "title": "讓下一張訂單，從 QERP 開始",
+    "body": "免費方案由專人為您開通；付費方案付款後立即開通。"
+  },
+  "pricing": {
+    "title": "選擇適合的方案",
+    "body": "所有方案都包含完整的 ERP 功能，依成員人數與 AI 助理用量分級。",
+    "canceled": "付款未完成，沒有收取任何費用。可以重新選擇方案。",
+    "period": "付款週期",
+    "periods": {
+      "month": "月繳",
+      "year": "年繳",
+      "two_years": "兩年繳"
+    },
+    "units": {
+      "month": "/ 月",
+      "year": "/ 年",
+      "two_years": "/ 2 年"
+    },
+    "save": "省 {{percent}}%",
+    "recommended": "推薦",
+    "plans": {
+      "free": {
+        "name": "免費",
+        "tagline": "先試用、小型布行"
+      },
+      "standard": {
+        "name": "標準",
+        "tagline": "一般紡織貿易商"
+      },
+      "pro": {
+        "name": "專業",
+        "tagline": "多人分工、量大"
+      }
+    },
+    "planLabel": "{{plan}}方案",
+    "freeHint": "專人聯繫，為您開通",
+    "monthlyHint": "每月自動續訂，可隨時取消",
+    "equivalent": "約 {{monthly}} / 月，比月繳省 {{saved}}",
+    "chooseFree": "申請免費試用",
+    "choose": "選擇{{plan}}方案",
+    "members": "最多 {{max}} 位成員",
+    "messages": "Query AI 助理每月 {{max}} 則",
+    "includes": {
+      "flow": "訂單、採購、入庫、庫存、出貨全部功能",
+      "records": "產品、客戶、工廠、貨架主檔",
+      "roles": "四種角色權限與編輯紀錄"
+    },
+    "activatedFree": "我們致電確認後手動開通",
+    "activatedPaid": "付款完成後立即開通",
+    "notes": {
+      "currency": "價格皆為新台幣，含稅。",
+      "payment": "付費方案以信用卡付款，付款完成後組織立即開通；可隨時在「組織設定」變更方案或取消，取消後於期滿時改為免費方案，資料完整保留。",
+      "free": "免費方案由專人與您聯繫後開通。"
+    }
+  },
+  "trial": {
+    "title": "免費試用 QERP",
+    "body": "留下聯絡方式，我們會致電了解您的需求，並為您開通試用帳號。",
+    "name": "姓名",
+    "namePlaceholder": "王小明",
+    "phone": "電話",
+    "company": "公司名稱",
+    "email": "Email",
+    "size": "公司人數",
+    "sizePlaceholder": "請選擇",
+    "sizes": {
+      "small": "1–10 人",
+      "medium": "11–50 人",
+      "large": "51–200 人",
+      "huge": "201 人以上"
+    },
+    "note": "備註",
+    "notePlaceholder": "例如：方便聯絡的時段、想先了解的功能",
+    "website": "網站",
+    "submit": "建立",
+    "hint": "送出後，我們會致電與您確認並開通帳號。",
+    "errors": {
+      "name": "請輸入姓名",
+      "nameLength": "姓名最多 50 字",
+      "phone": "請輸入正確的電話號碼",
+      "company": "請輸入公司名稱",
+      "companyLength": "公司名稱最多 100 字",
+      "email": "Email 格式不正確",
+      "noteLength": "備註最多 1000 字",
+      "throttled": "申請太頻繁，請稍後再試",
+      "failed": "送出失敗，請稍後再試"
+    },
+    "thanksTitle": "已收到您的試用申請",
+    "thanksBody": "我們會盡快致電給您，並為您開通 QERP 帳號。",
+    "thanksWait": "感謝您的耐心等候！",
+    "close": "關閉"
+  }
+}

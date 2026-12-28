@@ -7,6 +7,8 @@ export const DEFAULT_LOCALE: Locale = 'zh-TW';
 
 // Each language in its own words, so people find theirs in an interface they cannot read
 export const LOCALE_NAMES: Record<Locale, string> = { 'zh-TW': '繁體中文', en: 'English' };
+// For the language switch on the public pages
+export const LOCALE_SHORT_NAMES: Record<Locale, string> = { 'zh-TW': '中文', en: 'EN' };
 
 export const toLocale = (value: unknown): Locale | null => SUPPORTED_LOCALES.find((locale) => locale === value) ?? null;
 

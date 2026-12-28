@@ -3,10 +3,6 @@ import { expect, it } from 'vitest';
 
 // UI text belongs in src/i18n/resources. Comments may contain Chinese; strings and JSX text may not, except here:
 const ALLOWED = [
-  // Public pages stay in Chinese
-  /^\.\.\/components\/(home|pricing)\//,
-  /^\.\.\/pages\/(HomePage|PricingPage)\.tsx$/,
-  /^\.\.\/(components\/SEO\.tsx|lib\/siteMeta\.ts|lib\/billingPlans\.ts|hooks\/useTrialRequest\.ts)$/,
   // Values stored in Chinese or recognised in what the database returns, and each language's own name
   /^\.\.\/(lib\/api\/products|hooks\/useQueryChat)\.ts$/,
   /^\.\/locales\.ts$/,

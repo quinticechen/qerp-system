@@ -4,13 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { HomePage } from '@/components/home/HomePage';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
 import { hasStoredSession } from '@/lib/storedSession';
 
 /**
- * `/`: signed-out visitors (and crawlers) see the public Home page; signed-in members go to
+ * `/` and `/en`: signed-out visitors (and crawlers) see the public Home page; signed-in members go to
  * /dashboard, or /create-organization when they have no organization yet.
  */
-const Index = () => {
+const Index = ({ locale = DEFAULT_LOCALE }: { locale?: Locale }) => {
   const { t } = useTranslation(['dashboard', 'terms', 'common']);
   const { user, loading: authLoading } = useAuth();
   const { hasNoOrganizations, loading: orgLoading } = useOrganizationContext();
@@ -23,7 +24,7 @@ const Index = () => {
   }, [user, hasNoOrganizations, authLoading, orgLoading, navigate]);
 
   const signedOut = authLoading ? !mayBeSignedIn : !user;
-  if (signedOut) return <HomePage />;
+  if (signedOut) return <HomePage key={locale} locale={locale} />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">

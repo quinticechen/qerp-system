@@ -13,11 +13,12 @@ export interface TrialRequestInput {
   note?: string;
 }
 
-/** Raised by the database rate limit (private.trial_requests_throttle). */
-const THROTTLED_MESSAGE = '申請太頻繁，請稍後再試';
-
-/** Error shown to the visitor when a request can't be saved. */
-export class TrialRequestError extends Error {}
+/** Why a request can't be saved; the form shows the text for it (public:trial.errors). */
+export class TrialRequestError extends Error {
+  constructor(readonly reason: 'throttled' | 'failed') {
+    super(reason);
+  }
+}
 
 const emptyToNull = (value: string | undefined): string | null => {
   const trimmed = value?.trim();
@@ -35,8 +36,8 @@ export const submitTrialRequest = async (input: TrialRequestInput): Promise<void
     note: emptyToNull(input.note),
   });
   if (!error) return;
-  if (error.code === 'PT429' || error.message === THROTTLED_MESSAGE) throw new TrialRequestError(THROTTLED_MESSAGE);
-  throw new TrialRequestError('送出失敗，請稍後再試');
+  // PT429: the database rate limit (private.trial_requests_throttle)
+  throw new TrialRequestError(error.code === 'PT429' ? 'throttled' : 'failed');
 };
 
 /** Saves a free-trial request from the public Home page (table trial_requests, insert-only). */
