@@ -9,8 +9,8 @@ import { authGuard, AccessError } from "./agent/auth-guard.js";
 import { getTools } from "./tools/index.js";
 import { registerMcpTools } from "./tools/adapters.js";
 import { flushTracing, PRODUCTION_SAMPLE_RATE, shutdownTracing, startTracing } from "./agent/langfuse.js";
-import { StripeClient } from "./billing/stripe-client.js";
-import { verifyStripeSignature } from "./billing/signature.js";
+import { stripeForUser, stripeForWebhook } from "./billing/stripe-mode.js";
+import { isAllowedOrigin, isPreviewOrigin, PRODUCTION_APP_ORIGIN } from "./origins.js";
 import { handleStripeEvent, type StripeEvent } from "./billing/webhook.js";
 import { supabaseSubscriptionStore } from "./billing/admin-store.js";
 import { DEFAULT_LOCALE, toLocale, type Locale } from "./locale/locale.js";
@@ -29,19 +29,10 @@ startTracing({
   mask: true,
 });
 
-// Origins allowed to call this server from a browser
-const ALLOWED_ORIGINS = new Set([
-  "http://localhost:8080",
-  "http://localhost:5174",
-  "http://localhost:3000",
-  "https://qerp.qwizai.com",
-]);
-
 function setCorsHeaders(req: http.IncomingMessage, res: http.ServerResponse) {
   const origin = req.headers.origin ?? "";
-  const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "";
-  if (allowed) {
-    res.setHeader("Access-Control-Allow-Origin", allowed);
+  if (isAllowedOrigin(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -63,14 +54,6 @@ async function readRawBody(req: http.IncomingMessage): Promise<string> {
 async function readBody(req: http.IncomingMessage): Promise<any> {
   const raw = await readRawBody(req);
   return raw ? JSON.parse(raw) : {};
-}
-
-const PRODUCTION_APP_ORIGIN = "https://qerp.qwizai.com";
-
-function stripeClient(): StripeClient {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-  return new StripeClient(key, undefined, process.env.STRIPE_PORTAL_CONFIGURATION);
 }
 
 function sendError(res: http.ServerResponse, err: unknown, locale: Locale = DEFAULT_LOCALE) {
@@ -100,16 +83,16 @@ const httpServer = http.createServer(async (req, res) => {
   // ── POST /billing/webhook — Stripe events; authenticated by signature, not a user JWT ──
   if (req.method === "POST" && req.url === "/billing/webhook") {
     const raw = await readRawBody(req);
-    const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
     const signature = req.headers["stripe-signature"];
-    if (!verifyStripeSignature(raw, Array.isArray(signature) ? signature[0] : signature, secret)) {
+    const stripe = stripeForWebhook(process.env, raw, Array.isArray(signature) ? signature[0] : signature);
+    if (!stripe) {
       res.writeHead(400, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Invalid signature" }));
       return;
     }
     try {
       const event = JSON.parse(raw) as StripeEvent;
-      const outcome = await handleStripeEvent(event, supabaseSubscriptionStore, stripeClient());
+      const outcome = await handleStripeEvent(event, supabaseSubscriptionStore, stripe);
       console.log(`[billing] ${event.type} ${event.id}: ${outcome}`);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ received: true, outcome }));
@@ -174,7 +157,11 @@ const httpServer = http.createServer(async (req, res) => {
         const body = await readBody(req);
         locale = toLocale(body.locale);
         const origin = req.headers.origin ?? "";
-        const context = { supabase, stripe: stripeClient(), appOrigin: ALLOWED_ORIGINS.has(origin) ? origin : PRODUCTION_APP_ORIGIN };
+        const context = {
+          supabase,
+          stripeFor: (email: string | undefined) => stripeForUser(process.env, email, isPreviewOrigin(origin)),
+          appOrigin: isAllowedOrigin(origin) ? origin : PRODUCTION_APP_ORIGIN,
+        };
         const result = req.url === "/billing/checkout" ? await createCheckout(context, body) : await createPortal(context, body);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(result));

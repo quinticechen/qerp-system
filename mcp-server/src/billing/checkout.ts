@@ -13,7 +13,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 interface BillingContext {
   supabase: SupabaseClient;
-  stripe: Pick<StripeClient, "findPrice" | "createCheckoutSession" | "createPortalSession">;
+  /** Live or test mode, by the signed-in account (stripe-mode.ts). */
+  stripeFor: (email: string | undefined) => Pick<StripeClient, "findPrice" | "createCheckoutSession" | "createPortalSession">;
   /** Where the browser returns to: the calling app's origin when it's allowed, else production. */
   appOrigin: string;
 }
@@ -45,10 +46,11 @@ export async function createCheckout(context: BillingContext, body: { organizati
   const { organizationId, userEmail, subscription } = await requireBillingAdmin(context.supabase, body.organization_id);
   if (subscription?.stripe_subscription_id) throw new AccessError("這個組織已有付費訂閱，請到「方案與帳單」變更", 409);
 
-  const price = await context.stripe.findPrice(priceLookupKey(plan, period));
+  const stripe = context.stripeFor(userEmail);
+  const price = await stripe.findPrice(priceLookupKey(plan, period));
   if (!price) throw new Error(`Stripe price ${priceLookupKey(plan, period)} not found`);
 
-  const session = await context.stripe.createCheckoutSession({
+  const session = await stripe.createCheckoutSession({
     mode: "subscription",
     line_items: [{ price: price.id, quantity: 1 }],
     client_reference_id: organizationId,
@@ -64,7 +66,7 @@ export async function createCheckout(context: BillingContext, body: { organizati
 }
 
 export async function createPortal(context: BillingContext, body: { organization_id?: unknown }): Promise<{ url: string }> {
-  const { subscription } = await requireBillingAdmin(context.supabase, body.organization_id);
+  const { userEmail, subscription } = await requireBillingAdmin(context.supabase, body.organization_id);
   if (!subscription?.stripe_customer_id) throw new AccessError("這個組織還沒有付款紀錄", 404);
-  return context.stripe.createPortalSession(subscription.stripe_customer_id, `${context.appOrigin}/system`);
+  return context.stripeFor(userEmail).createPortalSession(subscription.stripe_customer_id, `${context.appOrigin}/system`);
 }

@@ -81,6 +81,22 @@ The Stripe account (QWIZ AI LLC, US, charges in TWD and pays out in USD) is shar
 
 The account also has another app's webhook (a Supabase function) subscribed to `checkout.session.completed` and `customer.subscription.*`, so it receives QERP's events too, and QERP's webhook receives that app's. QERP ignores events without one of its organizations; whether the other app ignores QERP's is up to that app.
 
+### Test mode for the Previews (2026-12-28; Cloud Run env vars awaiting the user)
+
+Vercel Previews use the production Query server and database, so the server picks the Stripe mode (`mcp-server/src/billing/stripe-mode.ts`):
+
+| Signed-in account | Production | Preview |
+|-------------------|------------|---------|
+| Listed in `STRIPE_TEST_EMAILS` | Test mode | Test mode |
+| Any other | Live mode | Refused: 「測試環境只有測試帳號可以付款」 (only test accounts can pay in the test environment) |
+
+The account decides, not the origin: an origin can be forged, and a test card must not activate a real customer's organization. A test account can't make a live payment, and its organizations hold test-mode customer ids.
+
+Setup:
+
+1. Stripe **test mode**: the two products with the six prices and lookup keys in §2, saved Billing portal settings, and a webhook endpoint to the same `/billing/webhook` URL with the three events in step 2.
+2. Cloud Run env vars: `STRIPE_TEST_SECRET_KEY` (`sk_test_…`), `STRIPE_TEST_WEBHOOK_SECRET`, `STRIPE_TEST_EMAILS` (comma-separated).
+
 Local testing uses test mode: `mcp-server/.env` holds the `sk_test_` key and the `whsec_` printed by `stripe listen --events checkout.session.completed,customer.subscription.updated,customer.subscription.deleted --forward-to localhost:3100/billing/webhook`.
 
 ## 6. Not covered yet

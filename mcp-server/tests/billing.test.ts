@@ -13,6 +13,8 @@ import { encodeParams, StripeClient, type FetchLike, type StripeSubscription } f
 import { parseLookupKey, priceLookupKey } from "../src/billing/plans.js";
 import { handleStripeEvent, subscriptionPatch, type SubscriptionRow, type SubscriptionStore } from "../src/billing/webhook.js";
 import { createCheckout, createPortal } from "../src/billing/checkout.js";
+import { stripeForUser, stripeForWebhook } from "../src/billing/stripe-mode.js";
+import { isAllowedOrigin, isPreviewOrigin } from "../src/origins.js";
 import { NOT_ACTIVATED_REPLY, QUOTA_REACHED_REPLY, quotaReply } from "../src/billing/quota.js";
 
 const ORG = "0e000000-0000-4000-8000-000000000001";
@@ -149,7 +151,7 @@ test("checkout starts a Stripe subscription for the organization and returns to 
     createPortalSession: async () => ({ url: "" }),
   };
   const result = await createCheckout(
-    { supabase: fakeUserClient({ allowed: true, subscription: { plan: "free", status: "pending", stripe_customer_id: null, stripe_subscription_id: null } }), stripe, appOrigin: "http://localhost:8080" },
+    { supabase: fakeUserClient({ allowed: true, subscription: { plan: "free", status: "pending", stripe_customer_id: null, stripe_subscription_id: null } }), stripeFor: () => stripe, appOrigin: "http://localhost:8080" },
     { organization_id: ORG, plan: "pro", period: "two_years" },
   );
   assert.equal(result.url, "https://checkout.stripe.com/c/cs_1");
@@ -164,7 +166,7 @@ test("checkout starts a Stripe subscription for the organization and returns to 
 
 test("only owners and admins can pay, a paid organization can't check out twice, and plans are validated", async () => {
   const stripe = { findPrice: async () => ({ id: "p", lookup_key: "k" }), createCheckoutSession: async () => ({ id: "", url: "" }), createPortalSession: async () => ({ url: "" }) };
-  const base = { stripe, appOrigin: "https://qerp.qwizai.com" };
+  const base = { stripeFor: () => stripe, appOrigin: "https://qerp.qwizai.com" };
   await assert.rejects(createCheckout({ ...base, supabase: fakeUserClient({ allowed: false }) }, { organization_id: ORG, plan: "standard", period: "month" }), { status: 403 });
   await assert.rejects(
     createCheckout({ ...base, supabase: fakeUserClient({ allowed: true, subscription: { plan: "standard", status: "active", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1" } }) }, { organization_id: ORG, plan: "pro", period: "month" }),
@@ -180,4 +182,37 @@ test("Query's monthly allowance: pending and used-up organizations get a fixed r
   assert.equal(await quotaReply(fakeUserClient({ allowed: true, entitlement: entitlement("active", 100) }), ORG), null, "the 100th question is allowed");
   assert.equal(await quotaReply(fakeUserClient({ allowed: true, entitlement: entitlement("active", 101) }), ORG), QUOTA_REACHED_REPLY);
   assert.equal(await quotaReply(fakeUserClient({ allowed: true, entitlementError: { code: "PGRST202", message: "missing" } }), ORG), null);
+});
+
+test("the project's Vercel Previews may call the server; look-alike origins may not", () => {
+  const preview = "https://weave-flow-erp-system-git-vp-3c65a6-quintices-projects-70aef97b.vercel.app";
+  assert.equal(isAllowedOrigin(preview), true);
+  assert.equal(isPreviewOrigin("https://qerp.qwizai.com"), false);
+  assert.equal(isAllowedOrigin("https://qerp.qwizai.com"), true);
+  for (const origin of ["", "https://evil.vercel.app", `${preview}.evil.com`, preview.replace("https", "http"), "https://weave-flow-erp-system-x-other-team.vercel.app"]) {
+    assert.equal(isAllowedOrigin(origin), false, origin);
+  }
+});
+
+const STRIPE_ENV = {
+  STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_live",
+  STRIPE_TEST_SECRET_KEY: "sk_test_x", STRIPE_TEST_WEBHOOK_SECRET: "whsec_test", STRIPE_TEST_EMAILS: "tester@example.com, Second@example.com",
+};
+const keyOf = (client: StripeClient | null) => (client as unknown as { secretKey: string } | null)?.secretKey;
+
+test("test accounts pay in Stripe test mode, others live, and a Preview never takes a real payment", () => {
+  assert.equal(keyOf(stripeForUser(STRIPE_ENV, "tester@example.com", true)), "sk_test_x");
+  assert.equal(keyOf(stripeForUser(STRIPE_ENV, "second@example.com", false)), "sk_test_x", "also on production");
+  assert.equal(keyOf(stripeForUser(STRIPE_ENV, "customer@example.com", false)), "sk_live_x");
+  assert.throws(() => stripeForUser(STRIPE_ENV, "customer@example.com", true), { status: 403 });
+  assert.throws(() => stripeForUser({ STRIPE_SECRET_KEY: "sk_live_x" }, undefined, true), { status: 403 }, "nothing configured");
+  assert.throws(() => stripeForUser({ ...STRIPE_ENV, STRIPE_TEST_SECRET_KEY: "sk_live_x" }, "tester@example.com", true), /not a test key/);
+});
+
+test("a webhook is handled in the mode whose secret signed it", () => {
+  const now = Math.floor(Date.now() / 1000);
+  assert.equal(keyOf(stripeForWebhook(STRIPE_ENV, "{}", sign("{}", now, "whsec_live"))), "sk_live_x");
+  assert.equal(keyOf(stripeForWebhook(STRIPE_ENV, "{}", sign("{}", now, "whsec_test"))), "sk_test_x");
+  assert.equal(stripeForWebhook(STRIPE_ENV, "{}", sign("{}", now, "whsec_other")), null);
+  assert.equal(stripeForWebhook({ STRIPE_WEBHOOK_SECRET: "whsec_live" }, "{}", sign("{}", now, "")), null, "test secret not set");
 });

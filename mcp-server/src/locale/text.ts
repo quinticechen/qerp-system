@@ -56,6 +56,7 @@ const FIXED: Record<string, string> = {
   "只有擁有者或管理員可以管理方案": "Only an owner or admin can manage the plan",
   "這個組織已有付費訂閱，請到「方案與帳單」變更": "This organization already has a paid subscription. Change it under plan and billing",
   "這個組織還沒有付款紀錄": "This organization has no payments yet",
+  "測試環境只有測試帳號可以付款": "Only test accounts can pay in the test environment",
 };
 
 /** "產品「{{name}}」已停用" → the sentence as a pattern, and its translation. */

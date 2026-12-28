@@ -406,7 +406,7 @@ Deployed on Google Cloud Run ([SERVICES.md](./SERVICES.md)). Every endpoint exce
 | `POST /query/actions/:id/confirm` | The user confirms a write the AI proposed; membership and permission are re-checked at confirmation before it runs |
 | `POST /query/messages/:id/feedback` | Thumbs up or down on one of your own AI replies: body `{ "value": "up" \| "down" \| null }` (null undoes); returns `{ feedback }`. Stored in `query_messages.metadata.feedback` (`set_query_message_feedback()`) and sent to Langfuse ([AGENT.md](./AGENT.md)). 404 for replies that aren't yours |
 | `/mcp` | Model Context Protocol endpoint, with `X-Organization-Id` in the header |
-| `POST /billing/checkout` | Body `{ organization_id, plan: "standard" \| "pro", period: "month" \| "year" \| "two_years" }`; owner or admin (`canEditSystemSettings`) only. Returns `{ url }` of a Stripe Checkout page. 409 when the organization already has a paid subscription |
+| `POST /billing/checkout` | Body `{ organization_id, plan: "standard" \| "pro", period: "month" \| "year" \| "two_years" }`; owner or admin (`canEditSystemSettings`) only. Returns `{ url }` of a Stripe Checkout page. 409 when the organization already has a paid subscription. Test accounts pay in Stripe test mode; on a Vercel Preview other accounts get 403 (also for `/billing/portal`) |
 | `POST /billing/portal` | Body `{ organization_id }`; owner or admin only. Returns `{ url }` of Stripe's billing portal. 404 when the organization has never paid |
 | `POST /billing/webhook` | Stripe events, **no JWT**: authenticated by the `Stripe-Signature` header. Activates, renews, changes or ends the organization's subscription ([requirements/PRICING_AND_BILLING.md](./requirements/PRICING_AND_BILLING.md) §4) |
 
