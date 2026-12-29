@@ -128,6 +128,8 @@
     "organizationMissing": "The organization does not exist",
     "deleteNameMismatch": "The organization name does not match, so nothing was deleted",
     "roleMissing": "The role does not exist",
-    "invitationExpired": "The invitation has expired. Ask an administrator of the organization to send it again"
+    "invitationExpired": "The invitation has expired. Ask an administrator of the organization to send it again",
+    "demoProfileLocked": "The demo account's profile can't be changed",
+    "demoOrganizationOnly": "The demo account can only use the demo organization"
   }
 }

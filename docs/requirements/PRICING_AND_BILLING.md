@@ -35,7 +35,7 @@ The same numbers live in three places that must agree: `src/lib/billingPlans.ts`
 - `status`: `pending` (not activated: one seat, no Query), `active`, `past_due` (Stripe failed to collect and is retrying; still usable).
 - **Activation screen**: while pending, every ERP page except Organization Settings (`/system`) shows 「尚未開通」 (not activated yet) with links to the pricing page and the free-trial form (`OrganizationActivationGate` in `Layout`). This is a screen, not a database boundary.
 - **Seats**: a trigger on `user_organizations` refuses adding or reactivating a member beyond the plan (`55000`, HINT `plan_member_limit`, 「已達目前方案的成員上限（N 人），請升級方案」 (member limit reached, upgrade the plan); while pending 「組織尚未開通，開通後才能邀請成員」 (not activated, can't invite yet)).
-- **Query**: before the agent runs, `/query` reads `get_organization_entitlement()`; a pending organization, or one past its monthly messages (counted in Asia/Taipei months, all members' questions), gets a fixed reply. If the lookup fails, Query keeps answering.
+- **Query**: before the agent runs, `/query` reads `get_organization_entitlement()`; a pending organization, or one past its monthly messages (counted in Asia/Taipei months, all members; the larger of saved questions and `query_traces` rows, so deleting a chat gives nothing back), gets a fixed reply. If the lookup fails, Query keeps answering.
 - **Downgrade**: when a paid subscription ends the organization becomes `free / active`. Members above the free limit keep their access, but no one new can be added until the count is under the limit.
 
 ### Manual activation (free plan)

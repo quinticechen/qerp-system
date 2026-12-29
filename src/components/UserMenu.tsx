@@ -25,7 +25,8 @@ export const UserMenu = () => {
   const { requestOpen, onCloseAutoFocus } = useOpenAfterMenuClose(() => setProfileOpen(true));
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // Only this browser: several people can use one account at the same time (the Demo Account)
+    await supabase.auth.signOut({ scope: 'local' });
     navigate('/login');
   };
 

@@ -36,5 +36,6 @@ This folder holds documents about *what to build, why, and how it was decided*: 
 | [MULTI_LANGUAGE.md](./MULTI_LANGUAGE.md) | Multi-language interface (`zh-TW`, `en`): organization default, personal preference, translated errors, Query AI and system emails | User request | Done (2026-12-28) |
 | [SIDEBAR_NAVIGATION.md](./SIDEBAR_NAVIGATION.md) | Header merged into a collapsible left sidebar: organization switcher on top, account menu at the bottom | User request | Done (2026-12-28) |
 | [PRICING_AND_BILLING.md](./PRICING_AND_BILLING.md) | Pricing page, plans and limits, Stripe subscriptions, activation of new organizations | User request | In progress (2026-11-16; migration, Stripe and secrets awaiting the user) |
+| [DEMO_ACCOUNT.md](./DEMO_ACCOUNT.md) | Shared Demo Account for companies to try QERP: English sample data, what it can't do, reset | User request | In progress (2026-12-29; migration and account awaiting the user) |
 | [QUERY_AGENT_EVAL_UTTERANCES.md](./QUERY_AGENT_EVAL_UTTERANCES.md) | Real-utterance collection sheet (filled in by the TPM, turned into eval cases) | TPM | Filled in and turned into cases (2026-10-14) |
 
