@@ -33,6 +33,26 @@ export interface EnhancedTableProps {
   onRowClick?: (row: any) => void;
 }
 
+// A column key can point into a joined record, such as 'customers.name'
+const columnValue = (row: unknown, key: string): unknown =>
+  key.split('.').reduce<unknown>((value, part) => (value as Record<string, unknown> | null | undefined)?.[part], row);
+
+const sortValue = (row: unknown, key: string): string | number => {
+  const value = columnValue(row, key);
+  if (typeof value === 'number') return value;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (value instanceof Date) return value.getTime();
+  return value?.toString().toLowerCase() ?? '';
+};
+
+// Search what the table shows: the column's value, and its translated label when it has one
+const matchesSearch = (row: unknown, columns: TableColumn[], term: string) =>
+  columns.some((column) => {
+    const value = columnValue(row, column.key)?.toString();
+    const label = column.filterOptions?.find((option) => option.value === value)?.label;
+    return [value, label].some((text) => text?.toLowerCase().includes(term));
+  });
+
 export const EnhancedTable: React.FC<EnhancedTableProps> = ({
   columns,
   data,
@@ -61,7 +81,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
     Object.entries(filters).forEach(([column, value]) => {
       if (value && value !== 'all') {
         result = result.filter(row => {
-          const cellValue = row[column];
+          const cellValue = columnValue(row, column);
           if (typeof cellValue === 'boolean') {
             return cellValue.toString() === value;
           }
@@ -76,31 +96,16 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
     });
 
     // 應用搜尋
-    if (localSearchTerm) {
-      result = result.filter(row => 
-        Object.values(row).some(value => 
-          value?.toString().toLowerCase().includes(localSearchTerm.toLowerCase())
-        )
-      );
+    const term = localSearchTerm.trim().toLowerCase();
+    if (term) {
+      result = result.filter(row => matchesSearch(row, columns, term));
     }
 
     // 應用排序
     if (sortColumn) {
       result.sort((a, b) => {
-        let aValue = a[sortColumn];
-        let bValue = b[sortColumn];
-
-        // 處理特殊資料類型
-        if (typeof aValue === 'boolean') {
-          aValue = aValue ? 1 : 0;
-          bValue = bValue ? 1 : 0;
-        } else if (aValue instanceof Date) {
-          aValue = aValue.getTime();
-          bValue = bValue.getTime();
-        } else if (typeof aValue === 'string') {
-          aValue = aValue.toLowerCase();
-          bValue = bValue.toLowerCase();
-        }
+        const aValue = sortValue(a, sortColumn);
+        const bValue = sortValue(b, sortColumn);
 
         if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
         if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
@@ -109,7 +114,7 @@ export const EnhancedTable: React.FC<EnhancedTableProps> = ({
     }
 
     return result;
-  }, [data, filters, localSearchTerm, sortColumn, sortDirection]);
+  }, [data, columns, filters, localSearchTerm, sortColumn, sortDirection]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
