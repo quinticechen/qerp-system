@@ -2,350 +2,112 @@
 -- 結果為 "ALL TESTS PASSED" 代表通過；"FAIL: ..." 或其他錯誤代表未通過。
 -- 最後一定會丟出例外，整批 SQL 會回滾，不會留下任何變更。
 
--- ===== migration: 20261229120000_demo_account.sql
--- Demo Account: one shared sign-in that companies use to try QERP (docs/requirements/DEMO_ACCOUNT.md).
--- Its password is public, so everything a visitor could do to lock others out, leave the demo organization or
--- spend without limit is refused here, in the database.
+-- ===== migration: 20261229150000_profile_privacy.sql
+-- A person's profile is shared with an organization only after they accept its invitation.
+--
+-- Anyone can create an organization and invite any email address. The profile policies used to accept every
+-- membership row, pending invitations included, so inviting someone was enough to read and overwrite their name and
+-- phone. complete_user_invitation could also overwrite them for any user id.
+-- Rules: docs/PERMISSIONS.md §4
 
--- ── Which accounts are demo accounts ────────────────────────────────────────
-create table private.demo_accounts (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  organization_id uuid not null references public.organizations(id) on delete cascade
-);
-comment on table private.demo_accounts is
-  'Shared demo sign-ins and the only organization each may belong to. Written by hand in the SQL Editor.';
-alter table private.demo_accounts enable row level security;
-revoke all on private.demo_accounts from public, anon, authenticated;
+-- Reading needs an accepted membership; deactivated members stay visible so they can be enabled again
+alter policy "Org members with canViewUsers can view member profiles" on public.profiles
+  using (exists (
+    select 1 from public.user_organizations uo
+    where uo.user_id = profiles.id
+      and uo.accepted_at is not null
+      and private.user_has_organization_permission(auth.uid(), uo.organization_id, 'canViewUsers')
+  ));
 
--- ── Sign-in details can't be changed ────────────────────────────────────────
--- Applies to the app and the Auth server; the SQL Editor (session user postgres) can still change them.
-create or replace function private.protect_demo_sign_in()
-returns trigger
+-- Editing needs a current member
+alter policy "Org members with canEditUsers can update member profiles" on public.profiles
+  using (exists (
+    select 1 from public.user_organizations uo
+    where uo.user_id = profiles.id
+      and uo.accepted_at is not null
+      and uo.is_active
+      and private.user_has_organization_permission(auth.uid(), uo.organization_id, 'canEditUsers')
+  ))
+  with check (exists (
+    select 1 from public.user_organizations uo
+    where uo.user_id = profiles.id
+      and uo.accepted_at is not null
+      and uo.is_active
+      and private.user_has_organization_permission(auth.uid(), uo.organization_id, 'canEditUsers')
+  ));
+
+-- Only for the account the inviter has just signed up. handle_new_user already stored its name and phone, so the
+-- profile is no longer written; _full_name and _phone stay in the signature for existing callers.
+create or replace function private.complete_user_invitation(
+  _user_id uuid,
+  _organization_id uuid,
+  _role text,
+  _full_name text default null,
+  _phone text default null
+)
+returns void
 language plpgsql
 security definer
-set search_path = ''
-as $$
-begin
-  if session_user not in ('authenticator', 'supabase_auth_admin')
-     or not exists (select 1 from private.demo_accounts d where d.user_id = old.id) then
-    return new;
-  end if;
-
-  if new.encrypted_password is distinct from old.encrypted_password
-     or new.email is distinct from old.email
-     or coalesce(new.email_change, '') <> coalesce(old.email_change, '')
-     or new.phone is distinct from old.phone
-     or coalesce(new.phone_change, '') <> coalesce(old.phone_change, '') then
-    raise exception 'The demo account sign-in details cannot be changed' using errcode = '42501';
-  end if;
-
-  -- Interface language and other metadata: a visitor's choice must not follow the next visitor
-  new.raw_user_meta_data := old.raw_user_meta_data;
-  return new;
-end $$;
-revoke all on function private.protect_demo_sign_in() from public, anon, authenticated;
-
--- The condition keeps ordinary sign-ins (last_sign_in_at) away from the function
-create trigger protect_demo_sign_in
-  before update on auth.users
-  for each row
-  when (old.encrypted_password is distinct from new.encrypted_password
-     or old.email is distinct from new.email
-     or old.email_change is distinct from new.email_change
-     or old.phone is distinct from new.phone
-     or old.phone_change is distinct from new.phone_change
-     or old.raw_user_meta_data is distinct from new.raw_user_meta_data)
-  execute function private.protect_demo_sign_in();
-
-create or replace function private.refuse_demo_mfa()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if exists (select 1 from private.demo_accounts d where d.user_id = new.user_id) then
-    raise exception 'The demo account cannot add a second factor' using errcode = '42501';
-  end if;
-  return new;
-end $$;
-revoke all on function private.refuse_demo_mfa() from public, anon, authenticated;
-
-create trigger refuse_demo_mfa
-  before insert on auth.mfa_factors
-  for each row execute function private.refuse_demo_mfa();
-
-create or replace function private.protect_demo_profile()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if session_user in ('authenticator', 'supabase_auth_admin')
-     and exists (select 1 from private.demo_accounts d where d.user_id = old.id) then
-    perform public.api_fail('55000', 'demo_account', '展示帳號的個人資料不能修改');
-  end if;
-  return new;
-end $$;
-revoke all on function private.protect_demo_profile() from public, anon, authenticated;
-
-create trigger protect_demo_profile
-  before update on public.profiles
-  for each row execute function private.protect_demo_profile();
-
--- ── Only ever a member of the demo organization ─────────────────────────────
--- Creating an organization adds its owner as a member, so this also refuses creating one, and with it every
--- owner-only action (inviting people, billing, deleting).
-create or replace function private.keep_demo_account_in_its_organization()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if exists (select 1 from private.demo_accounts d
-             where d.user_id = new.user_id and d.organization_id <> new.organization_id) then
-    perform public.api_fail('55000', 'demo_account', '展示帳號只能使用展示組織');
-  end if;
-  return new;
-end $$;
-revoke all on function private.keep_demo_account_in_its_organization() from public, anon, authenticated;
-
-create trigger keep_demo_account_in_its_organization
-  before insert or update on public.user_organizations
-  for each row execute function private.keep_demo_account_in_its_organization();
-
--- ── Query allowance counts answers, not only saved questions ────────────────
--- query_messages are written and deleted by the client, so deleting a chat (or calling /query without saving the
--- question) gave the allowance back. The server writes one query_traces row per request and users can't delete
--- recent ones. Otherwise the same as 20261116171234_billing_subscriptions.sql.
-create or replace function private.get_organization_entitlement(_organization_id uuid)
-returns jsonb
-language plpgsql
-stable security definer
-set search_path to ''
+set search_path to 'public'
 as $function$
-declare
-  v_sub public.organization_subscriptions;
-  v_limits record;
-  v_members integer;
-  v_used integer;
-  v_month_start timestamptz := date_trunc('month', now() at time zone 'Asia/Taipei') at time zone 'Asia/Taipei';
 begin
-  if not (private.user_belongs_to_organization(auth.uid(), _organization_id)
-          or private.is_organization_owner(auth.uid(), _organization_id)) then
-    perform public.api_fail('42501', 'not_member', '你不是這個組織的成員');
+  if not public.user_has_organization_permission(auth.uid(), _organization_id, 'canCreateUsers') then
+    raise exception '權限不足，無法將使用者加入此組織' using errcode = '42501';
   end if;
 
-  select * into v_sub from public.organization_subscriptions where organization_id = _organization_id;
-  select * into v_limits from private.plan_limits(coalesce(v_sub.plan, 'free'), coalesce(v_sub.status, 'pending'));
+  if _role is null or _role not in ('admin', 'editor', 'viewer') then
+    raise exception '指定的角色無效' using errcode = '22023';
+  end if;
 
-  select count(*) into v_members from public.user_organizations
-  where organization_id = _organization_id and is_active;
+  -- Existing accounts are invited by email (add_existing_user_to_organization); an id alone must not reveal an email
+  if not exists (
+    select 1 from auth.users where id = _user_id and created_at > now() - interval '1 hour'
+  ) then
+    raise exception '此帳號不是剛建立的帳號，請改用電子郵件邀請' using errcode = '22023';
+  end if;
 
-  select greatest(
-    (select count(*) from public.query_messages m join public.query_sessions s on s.id = m.session_id
-     where s.organization_id = _organization_id and m.role = 'user' and m.created_at >= v_month_start),
-    (select count(*) from public.query_traces t
-     where t.organization_id = _organization_id and t.created_at >= v_month_start)
-  ) into v_used;
+  insert into public.user_organizations
+    (user_id, organization_id, is_active, accepted_at, role, invited_by, invited_at)
+  values (_user_id, _organization_id, false, null, _role, auth.uid(), now());
 
-  return jsonb_build_object(
-    'plan', coalesce(v_sub.plan, 'free'),
-    'status', coalesce(v_sub.status, 'pending'),
-    'billing_period', v_sub.billing_period,
-    'current_period_end', v_sub.current_period_end,
-    'cancel_at_period_end', coalesce(v_sub.cancel_at_period_end, false),
-    'max_members', v_limits.max_members,
-    'members', v_members,
-    'query_messages_per_month', v_limits.query_messages_per_month,
-    'query_messages_used', v_used
+  insert into public.user_operation_logs (operator_id, target_user_id, operation_type, operation_details)
+  values (
+    auth.uid(), _user_id, 'invite',
+    jsonb_build_object('organization_id', _organization_id, 'role', _role)
   );
-end $function$;
+end;
+$function$;
 
--- ── Sample data ─────────────────────────────────────────────────────────────
--- Empties the demo organization and fills it with English sample data dated around today. Everything is fictional:
--- example.com addresses and phone numbers from the ranges Ofcom reserves for drama.
--- Run it before sending the demo to a company:  select private.reset_demo_organization();
-create or replace function private.reset_demo_organization()
-returns text
-language plpgsql
+-- The member list shows invitees by the email they were invited with, now that their profile is hidden.
+-- A new return column needs the functions to be recreated, with the same grants.
+drop function public.get_organization_member_status(uuid);
+drop function private.get_organization_member_status(uuid);
+
+create function private.get_organization_member_status(_organization_id uuid)
+returns table(user_id uuid, is_pending boolean, invited_at timestamptz, email_confirmed boolean, email text)
+language sql
+stable
 security definer
-set search_path = public
-as $$
-declare
-  v_user uuid;
-  v_org uuid;
-  v_today date := (now() at time zone 'Asia/Taipei')::date;
-  v_claims text := current_setting('request.jwt.claims', true);
-  v_ids jsonb := '{}';   -- sample key → id (customers, factories, shelves, colors, orders, purchase orders, rolls)
-  v_result jsonb;
-  v_items jsonb;
-  v_day date;
-  r jsonb;
-  i jsonb;
-begin
-  select user_id, organization_id into strict v_user, v_org from private.demo_accounts;
+set search_path to 'public', 'auth'
+as $function$
+  select au.id, (uo.accepted_at is null), uo.invited_at, (au.email_confirmed_at is not null), au.email::text
+  from auth.users au
+  join public.user_organizations uo on uo.user_id = au.id
+  where uo.organization_id = _organization_id
+    and public.user_has_organization_permission(auth.uid(), _organization_id, 'canViewUsers');
+$function$;
 
-  delete from query_sessions where organization_id = v_org;
-  delete from query_pending_actions where organization_id = v_org;
-  delete from shippings where organization_id = v_org;
-  delete from inventory_rolls where inventory_id in (select id from inventories where organization_id = v_org);
-  delete from inventories where organization_id = v_org;
-  delete from purchase_orders where organization_id = v_org;
-  delete from orders where organization_id = v_org;
-  delete from products_new where organization_id = v_org;
-  delete from product_groups where organization_id = v_org;
-  delete from warehouses where organization_id = v_org;
-  delete from customers where organization_id = v_org;
-  delete from factories where organization_id = v_org;
+create function public.get_organization_member_status(_organization_id uuid)
+returns table(user_id uuid, is_pending boolean, invited_at timestamptz, email_confirmed boolean, email text)
+language sql
+stable
+set search_path to ''
+as $function$select * from private.get_organization_member_status($1)$function$;
 
-  -- The business APIs check permissions and record who did it: run them as the demo account
-  perform set_config('request.jwt.claims', json_build_object('sub', v_user, 'role', 'authenticated')::text, true);
-
-  for r in select * from jsonb_array_elements('[
-    {"k":"c1","name":"Northgate Apparel","contact":"Emma Clarke","phone":"07700 900101","land":"020 7946 0101","email":"emma@northgate.example.com","address":"12 Mill Lane, Manchester","note":"Prefers deliveries before noon"},
-    {"k":"c2","name":"Willow & Finch Clothing","contact":"James Okafor","phone":"07700 900102","email":"james@willowfinch.example.com","address":"48 Bridge Street, Leeds"},
-    {"k":"c3","name":"Peak Trail Outdoor","contact":"Sofia Rossi","phone":"07700 900103","land":"0114 496 0103","email":"sofia@peaktrail.example.com","address":"7 Summit Way, Sheffield","note":"Needs a test report with every recycled fabric"},
-    {"k":"c4","name":"Little Acorn Kidswear","contact":"Hannah Lee","phone":"07700 900104","email":"hannah@littleacorn.example.com","address":"3 Orchard Close, Bristol"},
-    {"k":"c5","name":"Studio Marlowe","contact":"Oliver Grant","phone":"07700 900105","land":"020 7946 0105","email":"oliver@marlowe.example.com","address":"91 Canal Road, London"}
-  ]') loop
-    v_result := create_customer(v_org, r->>'name', r->>'contact', r->>'phone', r->>'land', null, r->>'email', r->>'address', r->>'note');
-    v_ids := v_ids || jsonb_build_object(r->>'k', v_result->>'id');
-  end loop;
-
-  for r in select * from jsonb_array_elements('[
-    {"k":"f1","name":"Riverside Knitting Mill","contact":"Daniel Wu","phone":"07700 900201","email":"daniel@riverside.example.com","address":"Unit 4, Riverside Industrial Park","note":"Knits; usual lead time 14 days"},
-    {"k":"f2","name":"Highland Weaving Co.","contact":"Fiona Murray","phone":"07700 900202","email":"fiona@highland.example.com","address":"22 Loom Street","note":"Woven fabrics; usual lead time 21 days"},
-    {"k":"f3","name":"EcoSpin Textiles","contact":"Ravi Patel","phone":"07700 900203","email":"ravi@ecospin.example.com","address":"9 Greenfield Road","note":"Recycled yarns and fabrics"}
-  ]') loop
-    v_result := create_factory(v_org, r->>'name', r->>'contact', r->>'phone', null, null, r->>'email', r->>'address', r->>'note');
-    v_ids := v_ids || jsonb_build_object(r->>'k', v_result->>'id');
-  end loop;
-
-  for r in select * from jsonb_array_elements('[
-    {"k":"w1","name":"Main Warehouse A","location":"Ground floor, aisles 1-6"},
-    {"k":"w2","name":"Main Warehouse B","location":"First floor, aisles 7-12"},
-    {"k":"w3","name":"Sample Room","location":"Next to the office"}
-  ]') loop
-    v_result := create_shelf(v_org, r->>'name', r->>'location');
-    v_ids := v_ids || jsonb_build_object(r->>'k', v_result->>'id');
-  end loop;
-
-  -- Categories are stored values (Chinese), shown in the interface language
-  for r in select * from jsonb_array_elements('[
-    {"name":"Organic Cotton Jersey","category":"布料","colors":[
-      {"k":"p1","color":"Off White","color_code":"OC-01","color_hex":"#F5F1E6","stock_threshold":200},
-      {"k":"p2","color":"Navy","color_code":"OC-02","color_hex":"#1F2A44","stock_threshold":80},
-      {"k":"p3","color":"Sage Green","color_code":"OC-03","color_hex":"#9CAF88","stock_threshold":100}]},
-    {"name":"Linen Blend","category":"布料","colors":[
-      {"k":"p4","color":"Natural","color_code":"LB-01","color_hex":"#D8C9A8","stock_threshold":100},
-      {"k":"p5","color":"Terracotta","color_code":"LB-02","color_hex":"#C66B3D","stock_threshold":80}]},
-    {"name":"Recycled Polyester Fleece","category":"布料","colors":[
-      {"k":"p6","color":"Charcoal","color_code":"RF-01","color_hex":"#3C4043","stock_threshold":40},
-      {"k":"p7","color":"Forest Green","color_code":"RF-02","color_hex":"#2E5339","stock_threshold":150}]},
-    {"name":"Cotton Twill","category":"布料","colors":[
-      {"k":"p8","color":"Khaki","color_code":"CT-01","color_hex":"#B5A27A","stock_threshold":40},
-      {"k":"p9","color":"Black","color_code":"CT-02","color_hex":"#1B1B1B","stock_threshold":120}]},
-    {"name":"Recycled Cotton Yarn 30s","category":"紗線","colors":[
-      {"k":"p10","color":"Undyed","color_code":"YN-01","color_hex":"#EDE6D6"}]}
-  ]') loop
-    v_result := create_product(v_org, r->>'name', (select jsonb_agg(c - 'k') from jsonb_array_elements(r->'colors') c), r->>'category');
-    for i in select * from jsonb_array_elements(r->'colors') loop
-      v_ids := v_ids || jsonb_build_object(i->>'k', (
-        select id from products_new where group_id = (v_result->>'id')::uuid and color_code = i->>'color_code'));
-    end loop;
-  end loop;
-
-  -- "ago" is days before today. One document of each kind a day at most, so every number ends in 0001.
-  for r in select * from jsonb_array_elements('[
-    {"k":"o1","c":"c1","f":["f1"],"ago":42,"note":"Spring basics, first drop","items":[["p1",300,260],["p2",200,275]]},
-    {"k":"o2","c":"c3","f":["f3"],"ago":36,"note":"Fleece for the winter range","items":[["p6",250,320]]},
-    {"k":"o3","c":"c2","f":["f2"],"ago":28,"items":[["p4",180,410],["p5",120,425]]},
-    {"k":"o4","c":"c5","f":["f2"],"ago":20,"note":"Trouser programme","items":[["p8",220,295],["p9",160,300]]},
-    {"k":"o5","c":"c4","f":["f1"],"ago":13,"note":"Babywear, needs soft finish","items":[["p3",150,280],["p1",120,265]]},
-    {"k":"o6","c":"c3","f":["f3"],"ago":8,"items":[["p7",300,325]]},
-    {"k":"o7","c":"c1","f":[],"ago":4,"note":"Repeat of the navy jersey","items":[["p2",180,275]]},
-    {"k":"o8","c":"c2","f":[],"ago":1,"note":"Waiting for the customer to confirm colours","items":[["p5",90,425],["p10",60,190]]}
-  ]') loop
-    select jsonb_agg(jsonb_build_object('product_id', v_ids->>(x->>0), 'quantity', x->1, 'unit_price', x->2, 'total_rolls', ceil((x->>1)::numeric / 50)))
-      into v_items from jsonb_array_elements(r->'items') x;
-    v_result := create_order(v_org, (v_ids->>(r->>'c'))::uuid, v_items,
-      array(select (v_ids->>f)::uuid from jsonb_array_elements_text(r->'f') f), r->>'note');
-    v_day := v_today - (r->>'ago')::int;
-    update orders set order_number = 'B' || to_char(v_day, 'YYYYMMDD') || '0001', created_at = v_day + time '02:30'
-      where id = (v_result->>'id')::uuid;
-    v_ids := v_ids || jsonb_build_object(r->>'k', v_result->>'id');
-  end loop;
-
-  -- "due" is the expected arrival, days from today: s4 is late, s5 and s6 are on the way
-  for r in select * from jsonb_array_elements('[
-    {"k":"s1","f":"f1","o":["o1"],"ago":40,"due":-25,"items":[["p1",350,150],["p2",300,158]]},
-    {"k":"s2","f":"f3","o":["o2"],"ago":34,"due":-18,"items":[["p6",300,190]]},
-    {"k":"s3","f":"f2","o":["o3"],"ago":26,"due":-8,"items":[["p4",250,240],["p5",150,248]]},
-    {"k":"s4","f":"f2","o":["o4"],"ago":19,"due":-2,"note":"Mill reported a loom breakdown","items":[["p8",250,170],["p9",200,172]]},
-    {"k":"s5","f":"f1","o":["o5"],"ago":12,"due":4,"items":[["p3",180,162],["p1",120,150]]},
-    {"k":"s6","f":"f3","o":["o6"],"ago":7,"due":11,"items":[["p7",320,192]]}
-  ]') loop
-    select jsonb_agg(jsonb_build_object('product_id', v_ids->>(x->>0), 'ordered_quantity', x->1, 'unit_price', x->2, 'ordered_rolls', ceil((x->>1)::numeric / 50)))
-      into v_items from jsonb_array_elements(r->'items') x;
-    v_day := v_today - (r->>'ago')::int;
-    v_result := create_purchase_order(v_org, (v_ids->>(r->>'f'))::uuid, v_items,
-      array(select (v_ids->>o)::uuid from jsonb_array_elements_text(r->'o') o), v_today + (r->>'due')::int, r->>'note', v_day);
-    update purchase_orders set po_number = 'P' || to_char(v_day, 'YYYYMMDD') || '0001', created_at = v_day + time '03:00'
-      where id = (v_result->>'id')::uuid;
-    v_ids := v_ids || jsonb_build_object(r->>'k', v_result->>'id');
-  end loop;
-
-  -- Rolls: [color, number of rolls, kg each, shelf, position, grade]. Roll numbers are unique across organizations: HL-.
-  for r in select * from jsonb_array_elements('[
-    {"s":"s1","ago":25,"rolls":[["p1",7,50,"w1","A-01","A"],["p2",5,50,"w1","A-02","A"],["p2",1,50,"w1","A-02","B"]]},
-    {"s":"s2","ago":17,"note":"Test report filed","rolls":[["p6",6,50,"w2","C-01","A"]]},
-    {"s":"s3","ago":7,"rolls":[["p4",5,50,"w1","B-01","A"],["p5",2,50,"w1","B-02","A"],["p5",1,50,"w3","S-01","C"]]},
-    {"s":"s4","ago":3,"note":"First part only; the rest is delayed","rolls":[["p8",3,50,"w2","D-01","A"]]}
-  ]') loop
-    select jsonb_agg(jsonb_build_object('product_id', v_ids->>(x->>0), 'quantity', x->2, 'warehouse_id', v_ids->>(x->>3),
-        'shelf', x->4, 'quality', x->5, 'roll_number', upper('HL-' || (r->>'s') || '-' || (x->>0) || (x->>5) || '-' || n)))
-      into v_items from jsonb_array_elements(r->'rolls') x, generate_series(1, (x->>1)::int) n;
-    v_day := v_today - (r->>'ago')::int;
-    v_result := receive_inventory(v_org, (v_ids->>(r->>'s'))::uuid, v_items, v_day, r->>'note');
-    update inventories set receipt_number = 'I' || to_char(v_day, 'YYYYMMDD') || '0001', created_at = v_day + time '04:00'
-      where id = (v_result->>'id')::uuid;
-  end loop;
-
-  -- Shipped rolls: [roll number without its last part, how many rolls, kg from each]
-  for r in select * from jsonb_array_elements('[
-    {"o":"o1","ago":22,"items":[["HL-S1-P1A",6,50],["HL-S1-P2A",4,50]]},
-    {"o":"o2","ago":15,"items":[["HL-S2-P6A",5,50]]},
-    {"o":"o3","ago":5,"note":"Terracotta to follow","items":[["HL-S3-P4A",3,50]]},
-    {"o":"o4","ago":2,"items":[["HL-S4-P8A",2,50]]}
-  ]') loop
-    select jsonb_agg(jsonb_build_object('shipped_quantity', x->2, 'inventory_roll_id', (
-        select ir.id from inventory_rolls ir join inventories b on b.id = ir.inventory_id
-        where b.organization_id = v_org and ir.roll_number = (x->>0) || '-' || n)))
-      into v_items from jsonb_array_elements(r->'items') x, generate_series(1, (x->>1)::int) n;
-    v_day := v_today - (r->>'ago')::int;
-    v_result := create_shipping(v_org, (v_ids->>(r->>'o'))::uuid, v_items, v_day, r->>'note');
-    update shippings set shipping_number = 'O' || to_char(v_day, 'YYYYMMDD') || '0001', created_at = v_day + time '06:00'
-      where id = (v_result->>'id')::uuid;
-  end loop;
-
-  perform update_order(v_org, (v_ids->>'o1')::uuid, '{"status":"completed","payment_status":"paid"}');
-  perform update_order(v_org, (v_ids->>'o2')::uuid, '{"status":"completed","payment_status":"partial_paid"}');
-  perform update_order(v_org, (v_ids->>'o3')::uuid, '{"payment_status":"partial_paid"}');
-  perform update_order(v_org, (v_ids->>'o7')::uuid, '{"status":"confirmed"}');
-
-  -- What earlier visitors did, and the building of the sample data itself
-  delete from record_audit_logs where organization_id = v_org;
-  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
-
-  return format('%s customers, %s orders, %s purchase orders, %s rolls',
-    (select count(*) from customers where organization_id = v_org), (select count(*) from orders where organization_id = v_org),
-    (select count(*) from purchase_orders where organization_id = v_org),
-    (select count(*) from inventory_rolls ir join inventories b on b.id = ir.inventory_id where b.organization_id = v_org));
-end $$;
-revoke all on function private.reset_demo_organization() from public, anon, authenticated;
+revoke all on function private.get_organization_member_status(uuid) from public, anon;
+revoke all on function public.get_organization_member_status(uuid) from public, anon;
+grant execute on function private.get_organization_member_status(uuid) to authenticated, service_role;
+grant execute on function public.get_organization_member_status(uuid) to authenticated, service_role;
 
 -- ===== _helpers.sql
 -- SQL 測試共用工具。
@@ -525,93 +287,403 @@ begin
   return v_result;
 end $$;
 
--- ===== test: demo_account.test.sql
--- Tests for the Demo Account (migration 20261229120000_demo_account.sql). Load _helpers.sql first.
--- protect_demo_sign_in and protect_demo_profile act on API and Auth server connections only (session_user), which this
--- script can't imitate: check them by signing in as the demo account (docs/requirements/DEMO_ACCOUNT.md §4).
+-- ===== test: profile_privacy.test.sql
+-- 個人資料只在接受邀請後才與組織共享（supabase/migrations/20261229150000_profile_privacy.sql）。先載入 _helpers.sql 再執行本檔。
 
 do $$
 declare
-  other jsonb := pg_temp.seed_fixture();
-  v_other_org uuid := (other->>'org_id')::uuid;
-  v_owner uuid := gen_random_uuid();
-  v_demo uuid := gen_random_uuid();
-  v_org uuid;
-  v_session uuid;
-  v_count int;
-  v_table text;
-  v_ent jsonb;
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_viewer uuid := pg_temp.add_member(v_org, 'viewer');
+  v_person uuid := gen_random_uuid();
+  v_email text := 'sql-test-person-' || gen_random_uuid() || '@example.test';
+  v_read text := format('select to_jsonb(count(*)) from public.profiles where id = %L', v_person);
+  v_write text := format('with changed as (update public.profiles set full_name = ''Changed'', phone = ''000'' where id = %L returning 1) select to_jsonb(count(*)) from changed', v_person);
 begin
-  delete from private.demo_accounts;
-  insert into auth.users (id, aud, role, email) values
-    (v_owner, 'authenticated', 'authenticated', 'sql-test-' || v_owner || '@example.test'),
-    (v_demo, 'authenticated', 'authenticated', 'sql-test-' || v_demo || '@example.test');
-  insert into public.organizations (name, owner_id) values ('SQL demo test', v_owner) returning id into v_org;
-  update public.organization_subscriptions set status = 'active', activated_by = 'manual' where organization_id = v_org;
-  insert into private.demo_accounts values (v_demo, v_org);
-  insert into public.user_organizations (user_id, organization_id, role, is_active, accepted_at) values (v_demo, v_org, 'editor', true, now());
-  -- The live demo may already use the fixed roll numbers
-  update public.inventory_rolls set roll_number = 'moved-' || id where roll_number like 'HL-%';
+  insert into auth.users (id, aud, role, email, created_at, raw_user_meta_data)
+  values (v_person, 'authenticated', 'authenticated', v_email, now() - interval '30 days',
+    jsonb_build_object('full_name', 'Private Person', 'phone', '0911222333'));
 
-  -- Sample data, twice: resetting removes what visitors added
-  perform private.reset_demo_organization();
-  perform pg_temp.call_as(v_demo, format('select public.create_customer(%L, ''Visitor Ltd'', ''Visitor'', ''07700 900999'')', v_org));
-  perform pg_temp.check((select count(*) from public.customers where organization_id = v_org) = 6, 'the demo account can create data');
-  perform private.reset_demo_organization();
-  perform pg_temp.check((select count(*) from public.customers where organization_id = v_org) = 5, 'reset removes visitor data');
-  perform pg_temp.check((select count(*) from public.orders where organization_id = v_org) = 8, 'eight sample orders');
-  perform pg_temp.check((select count(*) from public.orders where organization_id = v_org and shipping_status = 'shipped') = 2, 'two sample orders are shipped');
-  perform pg_temp.check((select count(*) from public.product_catalog where organization_id = v_org and is_low_stock) = 4, 'four colors are low on stock');
-  perform pg_temp.check((select count(*) from public.customers where organization_id = v_other_org) = 1, 'reset leaves other organizations alone');
+  -- Invited by email, not accepted
+  perform pg_temp.check(pg_temp.call_as(v_owner, format('select to_jsonb(public.add_existing_user_to_organization(%L, %L, %L))', v_email, v_org, 'viewer')) is not null,
+    'an existing account can still be invited');
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_read)::int = 0, 'an invitee''s profile is hidden from the inviter');
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_write)::int = 0, 'an invitee''s profile can''t be changed by the inviter');
+  perform pg_temp.check(pg_temp.call_as(v_owner, format('select to_jsonb(s) from public.get_organization_member_status(%L) s where s.user_id = %L', v_org, v_person))
+      @> jsonb_build_object('is_pending', true, 'email', v_email), 'the member list still gets the invited email');
+  perform pg_temp.check_raises_as(v_owner, format('select public.set_member_active(%L, %L, true)', v_org, v_person),
+    '此成員尚未接受邀請', 'the inviter can''t activate the membership for the invitee');
 
-  -- Sees nothing of any other organization
-  perform set_config('request.jwt.claims', json_build_object('sub', v_demo, 'role', 'authenticated')::text, true);
-  execute 'set local role authenticated';
-  foreach v_table in array array['customers', 'factories', 'orders', 'purchase_orders', 'inventories', 'shippings', 'warehouses',
-    'products_new', 'product_groups', 'organization_subscriptions', 'record_audit_logs', 'user_organizations'] loop
-    execute format('select count(*) from public.%I where organization_id <> %L', v_table, v_org) into v_count;
-    perform pg_temp.check(v_count = 0, 'the demo account sees no other organization in ' || v_table);
+  -- Accepted
+  perform pg_temp.act_as(v_person);
+  perform public.accept_organization_invitation(v_org);
+  execute 'reset role';
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_read)::int = 1, 'an accepted member''s profile is visible');
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_write)::int = 1, 'an accepted member''s profile can be edited');
+  perform pg_temp.check(pg_temp.call_as(v_viewer, v_write)::int = 0, 'a viewer can''t edit it');
+
+  -- Deactivated: still listed, no longer editable
+  perform pg_temp.act_as(v_owner);
+  perform public.set_member_active(v_org, v_person, false);
+  execute 'reset role';
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_read)::int = 1, 'a deactivated member stays visible');
+  perform pg_temp.check(pg_temp.call_as(v_owner, v_write)::int = 0, 'a deactivated member''s profile can''t be edited');
+  perform pg_temp.check(pg_temp.call_as(v_person, v_write)::int = 1, 'people can always edit their own profile');
+end $$;
+
+-- complete_user_invitation: only for a new account, and never writes the profile
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_old uuid := gen_random_uuid();
+  v_new uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, aud, role, email, created_at, raw_user_meta_data) values
+    (v_old, 'authenticated', 'authenticated', 'sql-test-' || v_old || '@example.test', now() - interval '2 hours', '{"full_name":"Old"}'),
+    (v_new, 'authenticated', 'authenticated', 'sql-test-' || v_new || '@example.test', now(), '{"full_name":"New"}');
+
+  perform pg_temp.check_raises_as(v_owner, format('select public.complete_user_invitation(%L, %L, %L, %L)', v_old, v_org, 'viewer', 'Changed'),
+    '此帳號不是剛建立的帳號', 'an existing account can''t be added by its id');
+  perform pg_temp.act_as(v_owner);
+  perform public.complete_user_invitation(v_new, v_org, 'viewer', 'Changed', '000');
+  execute 'reset role';
+  perform pg_temp.check((select full_name = 'New' and phone is null from public.profiles where id = v_new), 'the new account''s profile is left as signed up');
+  perform pg_temp.check(exists (select 1 from public.user_organizations where user_id = v_new and organization_id = v_org and accepted_at is null and not is_active),
+    'the new account gets a pending membership');
+  perform pg_temp.check(not has_function_privilege('anon', 'public.get_organization_member_status(uuid)', 'EXECUTE'), 'the member list stays closed to visitors');
+end $$;
+
+
+-- ===== test: signup_profile_phone.test.sql
+-- 註冊時寫入電話（supabase/migrations/20261009163659_signup_profile_phone.sql）。先載入 _helpers.sql 再執行本檔。
+
+-- An invited sign-up keeps its phone on the profile; completing the invitation leaves no extra profile edit
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_admin uuid := pg_temp.add_member(v_org, 'admin');
+  v_user uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, aud, role, email, created_at, raw_user_meta_data)
+  values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test', now(),
+    jsonb_build_object('full_name', '王小美', 'phone', '0912345678'));
+
+  perform pg_temp.check((select full_name = '王小美' and phone = '0912345678' from public.profiles where id = v_user),
+    'the profile is created with the name and phone from sign-up');
+
+  perform pg_temp.act_as(v_admin);
+  perform public.complete_user_invitation(v_user, v_org, 'editor', '王小美', '0912345678');
+  execute 'reset role';
+
+  perform pg_temp.check(not exists (select 1 from public.record_audit_logs where table_name = 'profiles' and record_id = v_user and action = 'UPDATE'),
+    'completing the invitation adds no profile edit to the history');
+  perform pg_temp.check(exists (select 1 from public.record_audit_logs where table_name = 'user_organizations' and parent_id = v_user and action = 'INSERT'),
+    'the membership is in the user''s history');
+  perform pg_temp.check(not has_function_privilege('authenticated', 'public.handle_new_user()', 'EXECUTE'),
+    'the trigger function stays closed to clients');
+end $$;
+
+-- A sign-up without a phone leaves it empty
+do $$
+declare
+  v_user uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, aud, role, email, raw_user_meta_data)
+  values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test', jsonb_build_object('phone', ' '));
+  perform pg_temp.check((select phone is null from public.profiles where id = v_user), 'a blank phone is stored as empty');
+end $$;
+
+
+-- ===== test: rbac_r1_roles.test.sql
+-- RBAC R1 固定角色測試（docs/requirements/MULTI_TENANT_RBAC.md §4）。先載入 _helpers.sql 再執行本檔。
+
+-- Every role holds exactly the permissions of docs/requirements/MULTI_TENANT_RBAC.md §4.3; removed keys are granted to nobody
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_admin uuid := pg_temp.add_member(v_org, 'admin');
+  v_editor uuid := pg_temp.add_member(v_org, 'editor');
+  v_viewer uuid := pg_temp.add_member(v_org, 'viewer');
+  v_view text[] := array[
+    'canViewProducts', 'canViewCustomers', 'canViewFactories', 'canViewShelves',
+    'canViewOrders', 'canViewPurchases', 'canViewInventory', 'canViewShipping'];
+  v_write text[] := array[
+    'canCreateProducts', 'canEditProducts', 'canCreateCustomers', 'canEditCustomers',
+    'canCreateFactories', 'canEditFactories', 'canCreateShelves', 'canEditShelves',
+    'canCreateOrders', 'canEditOrders', 'canCreatePurchases', 'canEditPurchases',
+    'canCreateInventory', 'canEditInventory', 'canCreateShipping', 'canEditShipping'];
+  v_member_view text[] := array['canViewUsers', 'canViewPermissions', 'canViewSystemSettings'];
+  v_admin_only text[] := array['canCreateUsers', 'canEditUsers', 'canEditSystemSettings'];
+  v_removed text[] := array[
+    'canDeleteProducts', 'canEditPermissions', 'canManageOrganization', 'canManageUsers',
+    'canManageRoles', 'canViewAll', 'canEditAll', 'canDeleteAll'];
+  v_all text[];
+  v_key text;
+  v_user uuid;
+  v_label text;
+  v_expected text[];
+begin
+  v_all := v_view || v_write || v_member_view || v_admin_only || v_removed;
+
+  perform pg_temp.check(
+    (select array_agg(distinct permission_key order by permission_key) from public.role_permissions)
+      = (select array_agg(k order by k) from unnest(v_view || v_write || v_member_view || v_admin_only) k),
+    'the catalog holds exactly the 30 permission keys');
+
+  for v_user, v_label, v_expected in
+    select * from (values
+      (v_owner, 'owner', v_view || v_write || v_member_view || v_admin_only),
+      (v_admin, 'admin', v_view || v_write || v_member_view || v_admin_only),
+      (v_editor, 'editor', v_view || v_write || v_member_view),
+      (v_viewer, 'viewer', v_view)
+    ) as t(u, l, e)
+  loop
+    foreach v_key in array v_all loop
+      perform pg_temp.check(
+        public.user_has_organization_permission(v_user, v_org, v_key) = (v_key = any(v_expected)),
+        format('%s %s %s', v_label, case when v_key = any(v_expected) then 'has' else 'lacks' end, v_key));
+    end loop;
   end loop;
-  select count(*) into v_count from public.organizations;
-  perform pg_temp.check(v_count = 1, 'one visible organization');
-  select count(*) into v_count from public.profiles where id not in (v_demo, v_owner);
-  perform pg_temp.check(v_count = 0, 'no other profiles');
+end $$;
+
+-- Pending, disabled and other organizations' members have no permissions
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  other jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_pending uuid := gen_random_uuid();
+  v_disabled uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'admin');
+begin
+  insert into auth.users (id, aud, role, email)
+  values (v_pending, 'authenticated', 'authenticated', 'sql-test-' || v_pending || '@example.test');
+  insert into public.user_organizations (user_id, organization_id, is_active, accepted_at, role)
+  values (v_pending, v_org, false, null, 'admin');
+  update public.user_organizations set is_active = false where user_id = v_disabled and organization_id = v_org;
+
+  perform pg_temp.check(not public.user_has_organization_permission(v_pending, v_org, 'canViewOrders'), 'a pending invitee has no permissions');
+  perform pg_temp.check(not public.user_has_organization_permission(v_disabled, v_org, 'canViewOrders'), 'a disabled member has no permissions');
+  perform pg_temp.check(not public.user_has_organization_permission((other->>'user_id')::uuid, v_org, 'canViewOrders'),
+    'another organization''s owner has no permissions here');
+end $$;
+
+-- set_member_role: admins change other members' roles; nobody changes their own role or the owner's
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  other jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_admin uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'admin');
+  v_member uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'viewer');
+  v_editor uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'editor');
+begin
+  perform pg_temp.act_as(v_admin);
+  perform public.set_member_role(v_org, v_member, 'editor');
+  execute 'reset role';
+  perform pg_temp.check((select role from public.user_organizations where user_id = v_member and organization_id = v_org) = 'editor',
+    'an admin can make a viewer an editor');
+  perform pg_temp.check(public.user_has_organization_permission(v_member, v_org, 'canCreateOrders'), 'the new editor can create orders');
+
+  perform pg_temp.act_as(v_admin);
+  perform public.set_member_role(v_org, v_member, 'admin');
+  execute 'reset role';
+  perform pg_temp.check(public.user_has_organization_permission(v_member, v_org, 'canEditUsers'), 'an admin can promote a member to admin');
+
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_role(%L, %L, %L)', v_org, v_admin, 'viewer'),
+    '不能修改自己的角色', 'nobody can change their own role');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_role(%L, %L, %L)', v_org, v_owner, 'viewer'),
+    '不能修改擁有者的角色', 'an admin cannot change the owner''s role');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_role(%L, %L, %L)', v_org, v_member, 'owner'),
+    '擁有者只能經由轉移擁有權產生', 'nobody can be made owner through a role change');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_role(%L, %L, %L)', v_org, v_member, 'sales'),
+    '角色不存在', 'only the three roles can be assigned');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_role(%L, %L, %L)', v_org, (other->>'user_id')::uuid, 'viewer'),
+    '此使用者不是組織成員', 'a non-member cannot be given a role');
+  perform pg_temp.check_raises_as(v_editor, format('select public.set_member_role(%L, %L, %L)', v_org, v_member, 'viewer'),
+    '權限不足', 'an editor cannot change roles');
+  perform pg_temp.check_raises_as((other->>'user_id')::uuid, format('select public.set_member_role(%L, %L, %L)', v_org, v_member, 'viewer'),
+    '權限不足', 'an outsider cannot change roles');
+end $$;
+
+-- set_member_active: admins disable and re-enable members who joined; not themselves, the owner or invitees
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_admin uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'admin');
+  v_editor uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'editor');
+  v_pending uuid := gen_random_uuid();
+begin
+  insert into auth.users (id, aud, role, email)
+  values (v_pending, 'authenticated', 'authenticated', 'sql-test-' || v_pending || '@example.test');
+  insert into public.user_organizations (user_id, organization_id, is_active, accepted_at, role)
+  values (v_pending, v_org, false, null, 'viewer');
+
+  perform pg_temp.act_as(v_admin);
+  perform public.set_member_active(v_org, v_editor, false);
+  execute 'reset role';
+  perform pg_temp.check(not public.user_has_organization_permission(v_editor, v_org, 'canViewOrders'), 'a disabled editor loses access');
+
+  perform pg_temp.act_as(v_admin);
+  perform public.set_member_active(v_org, v_editor, true);
+  execute 'reset role';
+  perform pg_temp.check(public.user_has_organization_permission(v_editor, v_org, 'canCreateOrders'), 're-enabling restores access');
+
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_active(%L, %L, false)', v_org, v_admin),
+    '不能停用或啟用自己', 'nobody can disable themselves');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_active(%L, %L, false)', v_org, v_owner),
+    '不能停用擁有者', 'the owner cannot be disabled');
+  perform pg_temp.check_raises_as(v_admin, format('select public.set_member_active(%L, %L, true)', v_org, v_pending),
+    '此成員尚未接受邀請', 'an invitation cannot be activated without being accepted');
+  perform pg_temp.check_raises_as(v_editor, format('select public.set_member_active(%L, %L, false)', v_org, v_admin),
+    '權限不足', 'an editor cannot disable members');
+end $$;
+
+-- Clients cannot change who a member is, their role or status directly; resending an invitation still works
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_admin uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'admin');
+  v_editor uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'editor');
+  v_newcomer uuid := gen_random_uuid();
+  v_changed int;
+begin
+  insert into auth.users (id, aud, role, email)
+  values (v_newcomer, 'authenticated', 'authenticated', 'sql-test-' || v_newcomer || '@example.test');
+
+  perform pg_temp.check_raises_as(v_admin,
+    format('update public.user_organizations set role = %L where user_id = %L and organization_id = %L', 'viewer', v_editor, v_org),
+    '成員的角色與狀態只能經由系統功能修改', 'an admin cannot change a role by updating the row');
+  perform pg_temp.check_raises_as(v_owner,
+    format('update public.user_organizations set is_active = false where user_id = %L and organization_id = %L', v_editor, v_org),
+    '成員的角色與狀態只能經由系統功能修改', 'the owner cannot change a status by updating the row');
+  perform pg_temp.check_raises_as(v_owner,
+    format('insert into public.user_organizations (user_id, organization_id, role) values (%L, %L, %L)', v_newcomer, v_org, 'admin'),
+    '成員只能經由邀請加入組織', 'the owner cannot add a member by inserting a row');
+
+  -- An editor has no update rights on memberships at all: its own row stays as it was
+  perform pg_temp.act_as(v_editor);
+  update public.user_organizations set invited_at = now() where user_id = v_editor and organization_id = v_org;
+  get diagnostics v_changed = row_count;
+  execute 'reset role';
+  perform pg_temp.check(v_changed = 0, 'an editor cannot update memberships, updated ' || v_changed);
+
+  perform pg_temp.act_as(v_admin);
+  update public.user_organizations set invited_at = now() where user_id = v_editor and organization_id = v_org;
+  get diagnostics v_changed = row_count;
+  execute 'reset role';
+  perform pg_temp.check(v_changed = 1, 'an admin can still refresh invited_at when resending an invitation');
+end $$;
+
+-- Inviting an existing account: the invitee gets the invited role only after accepting
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_admin uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'admin');
+  v_editor uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'editor');
+  v_invitee uuid := gen_random_uuid();
+  v_email text;
+  v_returned uuid;
+  v_invitation_role text;
+begin
+  insert into auth.users (id, aud, role, email)
+  values (v_invitee, 'authenticated', 'authenticated', 'sql-test-' || v_invitee || '@example.test')
+  returning email into v_email;
+
+  perform pg_temp.act_as(v_admin);
+  v_returned := public.add_existing_user_to_organization(v_email, v_org, 'editor');
+  execute 'reset role';
+  perform pg_temp.check(v_returned = v_invitee, 'the invitation returns the existing account');
+  perform pg_temp.check(not public.user_has_organization_permission(v_invitee, v_org, 'canViewOrders'), 'an invitee has no access before accepting');
+
+  perform pg_temp.act_as(v_invitee);
+  select role_display_name into v_invitation_role from public.get_my_pending_invitations() where organization_id = v_org;
+  perform public.accept_organization_invitation(v_org);
+  execute 'reset role';
+  perform pg_temp.check(v_invitation_role = '編輯者', 'the invitation shows the invited role, got ' || coalesce(v_invitation_role, 'none'));
+  perform pg_temp.check(public.user_has_organization_permission(v_invitee, v_org, 'canCreateOrders'), 'the accepted invitee is an editor');
+  perform pg_temp.check(not public.user_has_organization_permission(v_invitee, v_org, 'canEditUsers'), 'the accepted invitee is not an admin');
+
+  perform pg_temp.check_raises_as(v_admin, format('select public.add_existing_user_to_organization(%L, %L, %L)', v_email, v_org, 'owner'),
+    '指定的角色無效', 'nobody can be invited as owner');
+  perform pg_temp.check_raises_as(v_editor, format('select public.add_existing_user_to_organization(%L, %L, %L)', v_email, v_org, 'viewer'),
+    '權限不足', 'an editor cannot invite');
+  perform pg_temp.check_raises_as(v_editor,
+    format('select public.complete_user_invitation(%L, %L, %L)', gen_random_uuid(), v_org, 'viewer'),
+    '權限不足', 'an editor cannot complete a sign-up invitation');
+end $$;
+
+-- Transferring ownership: the new owner has every permission, the previous owner stays an admin
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_org uuid := (fx->>'org_id')::uuid;
+  v_owner uuid := (fx->>'user_id')::uuid;
+  v_editor uuid := pg_temp.add_member((fx->>'org_id')::uuid, 'editor');
+begin
+  perform pg_temp.check_raises_as(v_editor, format('select public.transfer_organization_ownership(%L, %L)', v_org, v_editor),
+    '只有組織擁有者可以轉移所有權', 'only the owner can transfer ownership');
+
+  perform pg_temp.act_as(v_owner);
+  perform public.transfer_organization_ownership(v_org, v_editor);
   execute 'reset role';
 
-  -- Can't leave the demo organization or act as its administrator
-  perform pg_temp.check_api_error_as(v_demo, format('insert into public.organizations (name, owner_id) values (''mine'', %L)', v_demo),
-    '55000', 'demo_account', 'the demo account cannot create an organization');
-  begin
-    insert into public.user_organizations (user_id, organization_id, role, is_active) values (v_demo, v_other_org, 'viewer', false);
-    raise exception 'FAIL: the demo account was invited elsewhere';
-  exception when sqlstate 'PGRST' then null;
-  end;
-  perform pg_temp.check_api_error_as(v_demo, format('select public.update_organization_info(%L, ''{"name":"x"}'')', v_org), '42501', 'forbidden', 'no organization settings');
-  perform pg_temp.check_raises_as(v_demo, format('select public.add_existing_user_to_organization(''a@b.test'', %L, ''viewer'')', v_org), '權限不足', 'no invitations');
-  perform pg_temp.check_raises_as(v_demo, format('select public.set_member_role(%L, %L, ''admin'')', v_org, v_demo), '', 'no role change');
-  perform pg_temp.check_raises_as(v_demo, format('select public.delete_organization(%L, ''SQL demo test'')', v_org), '', 'no deleting the organization');
-  perform pg_temp.check_raises_as(v_demo, format('select public.transfer_organization_ownership(%L, %L)', v_org, v_demo), '', 'no ownership transfer');
-  perform pg_temp.check_raises_as(v_demo, 'select private.reset_demo_organization()', 'permission denied', 'clients cannot reset');
-  perform pg_temp.check_raises_as(v_demo, 'select * from private.demo_accounts', 'permission denied', 'clients cannot read the list');
-  begin
-    insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), v_demo, 'totp', 'unverified', now(), now());
-    raise exception 'FAIL: a second factor was added';
-  exception when insufficient_privilege then null;
-  end;
+  perform pg_temp.check((select owner_id from public.organizations where id = v_org) = v_editor, 'the editor is the new owner');
+  perform pg_temp.check(public.user_has_organization_permission(v_editor, v_org, 'canEditSystemSettings'), 'the new owner has every permission');
+  perform pg_temp.check((select role from public.user_organizations where user_id = v_owner and organization_id = v_org) = 'admin',
+    'the previous owner is now an admin');
+  perform pg_temp.check(public.user_has_organization_permission(v_owner, v_org, 'canEditUsers'), 'the previous owner keeps admin permissions');
+  perform pg_temp.check_raises_as(v_owner, format('select public.transfer_organization_ownership(%L, %L)', v_org, v_owner),
+    '只有組織擁有者可以轉移所有權', 'the previous owner can no longer transfer ownership');
+end $$;
 
-  -- Deleting chats doesn't give Query messages back
-  insert into public.query_sessions (user_id, organization_id) values (v_demo, v_org) returning id into v_session;
-  insert into public.query_messages (session_id, role, content) values (v_session, 'user', 'hi');
-  insert into public.query_traces (user_id, organization_id, session_id, status, latency_ms) values (v_demo, v_org, v_session, 'ok', 1), (v_demo, v_org, null, 'ok', 1);
-  v_ent := pg_temp.call_as(v_demo, format('select public.get_organization_entitlement(%L)', v_org));
-  perform pg_temp.check((v_ent->>'query_messages_used')::int = 2 and (v_ent->>'query_messages_per_month')::int = 100, 'answers count, got ' || v_ent::text);
-  perform set_config('request.jwt.claims', json_build_object('sub', v_demo, 'role', 'authenticated')::text, true);
-  execute 'set local role authenticated';
-  delete from public.query_sessions where id = v_session;
-  delete from public.query_traces where organization_id = v_org;
+-- Creating an organization makes the creator an admin member; no per-organization role rows are created
+do $$
+declare
+  v_user uuid := gen_random_uuid();
+  v_org uuid;
+begin
+  insert into auth.users (id, aud, role, email)
+  values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test');
+
+  perform pg_temp.act_as(v_user);
+  insert into public.organizations (name, owner_id) values ('新組織', v_user) returning id into v_org;
   execute 'reset role';
-  v_ent := pg_temp.call_as(v_demo, format('select public.get_organization_entitlement(%L)', v_org));
-  perform pg_temp.check((v_ent->>'query_messages_used')::int = 2, 'deleting the chat changes nothing, got ' || v_ent::text);
+
+  perform pg_temp.check((select role from public.user_organizations where user_id = v_user and organization_id = v_org and is_active) = 'admin',
+    'the creator is an active admin member');
+  perform pg_temp.check(to_regclass('public.organization_roles') is null, 'the legacy role table is gone');
+end $$;
+
+-- Signed-in users can read the role catalog; anonymous callers can neither read it nor call the permission functions
+do $$
+declare
+  fx jsonb := pg_temp.seed_fixture();
+  v_rows int;
+begin
+  perform pg_temp.act_as((fx->>'user_id')::uuid);
+  select count(*) into v_rows from public.role_permissions;
+  execute 'reset role';
+  perform pg_temp.check(v_rows > 0, 'a signed-in user can read the role catalog');
+
+  perform pg_temp.check(not has_table_privilege('anon', 'public.role_permissions', 'SELECT'), 'anon cannot read the role catalog');
+  perform pg_temp.check(not has_function_privilege('anon', 'public.user_has_organization_permission(uuid, uuid, text)', 'EXECUTE'),
+    'anon cannot call user_has_organization_permission');
+  perform pg_temp.check(not has_function_privilege('anon', 'public.is_organization_owner(uuid, uuid)', 'EXECUTE'),
+    'anon cannot call is_organization_owner');
+  perform pg_temp.check(not has_function_privilege('anon', 'public.set_member_role(uuid, uuid, text)', 'EXECUTE'),
+    'anon cannot call set_member_role');
 end $$;
 
 

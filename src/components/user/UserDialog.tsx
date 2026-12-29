@@ -65,6 +65,9 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
 
   // Nobody can change their own role or the owner's (enforced again by set_member_role)
   const canChangeRole = !user.is_owner && user.id !== currentUser?.id;
+  // Others' name and phone belong to them until they join, and again once deactivated (enforced by RLS on profiles)
+  const canEditProfile = user.id === currentUser?.id || user.is_active;
+  const profileHint = canEditProfile ? undefined : t('dialog.profileLocked');
   const description = user.is_owner
     ? t('dialog.ownerDescription')
     : roleDescription(user.role);
@@ -79,8 +82,10 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
   const handleSave = async () => {
     setSaving(true);
     try {
-      const { error: profileError } = await supabase.from('profiles').update({ full_name: fullName, phone }).eq('id', user.id);
-      if (profileError) throw profileError;
+      if (canEditProfile) {
+        const { error: profileError } = await supabase.from('profiles').update({ full_name: fullName, phone }).eq('id', user.id);
+        if (profileError) throw profileError;
+      }
 
       // 角色有變更時才更新，由資料庫檢查權限
       if (canChangeRole && role && role !== user.role) {
@@ -96,7 +101,7 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
         operator_id: currentUser?.id,
         target_user_id: user.id,
         operation_type: 'update',
-        operation_details: { full_name: fullName, phone, role },
+        operation_details: canEditProfile ? { full_name: fullName, phone, role } : { role },
       });
 
       await queryClient.invalidateQueries({ queryKey: ['organization_users'] });
@@ -140,11 +145,11 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
       {editing ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <DetailField label={t('email')}>{user.email}</DetailField>
-          <FormField label={t('name')} htmlFor="user-full-name">
-            <Input id="user-full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('namePlaceholder')} />
+          <FormField label={t('name')} htmlFor="user-full-name" hint={profileHint}>
+            <Input id="user-full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={canEditProfile ? t('namePlaceholder') : undefined} disabled={!canEditProfile} />
           </FormField>
-          <FormField label={t('phone')} htmlFor="user-phone">
-            <Input id="user-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
+          <FormField label={t('phone')} htmlFor="user-phone" hint={profileHint}>
+            <Input id="user-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={canEditProfile ? t('phonePlaceholder') : undefined} disabled={!canEditProfile} />
           </FormField>
           <FormField
             label={t('role')}
@@ -197,7 +202,7 @@ export const UserDialog = ({ user, open, onOpenChange, canEdit, onToggleActive }
           </DetailSection>
 
           <DetailSection title={t('dialog.timestamps')} fields>
-            <DetailField label={t('terms:createdAt')}>{formatDateTime(user.created_at)}</DetailField>
+            <DetailField label={t('terms:createdAt')}>{user.created_at ? formatDateTime(user.created_at) : null}</DetailField>
             <DetailField label={t('dialog.updatedAt')}>{user.updated_at ? formatDateTime(user.updated_at) : null}</DetailField>
           </DetailSection>
         </>

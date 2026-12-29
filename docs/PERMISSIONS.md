@@ -48,5 +48,6 @@ The single check function is `user_has_organization_permission(user, organizatio
 
 - Admins can assign admin, editor and viewer; they cannot change their own role or the owner's. An owner can only come from a transfer.
 - AI query logs (`query_traces`) are visible only to their own user.
+- A person's profile (name, phone) is shared with an organization only after they accept its invitation. Invitees show by the invited email alone; name and phone can be edited only while the member is active. People always see and edit their own.
 - The Demo Account is an editor of the demo organization only: it can't join or create another one, or change its sign-in details or profile ([requirements/DEMO_ACCOUNT.md](./requirements/DEMO_ACCOUNT.md)).
 - Anonymous requests can neither read nor write any business data.

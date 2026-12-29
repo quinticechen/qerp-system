@@ -82,35 +82,36 @@ export const UserList = () => {
       }
 
       // Combine the data
-      const processedData = profiles?.map((profile): OrganizationMember => {
-        const userOrg = userOrgs.find(uo => uo.user_id === profile.id);
-        const status = memberStatus?.find(ms => ms.user_id === profile.id);
-        const isPending = status?.is_pending ?? userOrg?.accepted_at == null;
+      // Invitees have no readable profile until they accept, so they show by email only
+      const processedData = userOrgs.map((userOrg): OrganizationMember => {
+        const profile = profiles?.find(p => p.id === userOrg.user_id);
+        const status = memberStatus?.find(ms => ms.user_id === userOrg.user_id);
+        const isPending = status?.is_pending ?? userOrg.accepted_at == null;
         const invitedAt = status?.invited_at;
         const isExpired = isPending && !!invitedAt
           && (Date.now() - new Date(invitedAt).getTime() > INVITATION_EXPIRY_MS);
 
-        const isOwner = profile.id === organization?.owner_id;
-        const memberRole = isMemberRole(userOrg?.role) ? userOrg.role : 'viewer';
+        const isOwner = userOrg.user_id === organization?.owner_id;
+        const memberRole = isMemberRole(userOrg.role) ? userOrg.role : 'viewer';
 
         return {
-          id: profile.id,
-          email: profile.email,
-          full_name: profile.full_name,
-          phone: profile.phone,
+          id: userOrg.user_id,
+          email: profile?.email ?? status?.email ?? '',
+          full_name: profile?.full_name ?? null,
+          phone: profile?.phone ?? null,
           // Membership status is per organization; profiles.is_active is per person
-          is_active: userOrg?.is_active ?? false,
+          is_active: userOrg.is_active ?? false,
           is_owner: isOwner,
           is_pending: isPending,
           is_expired: isExpired,
           invited_at: invitedAt,
-          created_at: profile.created_at,
-          joined_at: isPending ? null : userOrg?.joined_at,
+          created_at: profile?.created_at ?? null,
+          joined_at: isPending ? null : userOrg.joined_at,
           email_confirmed: status?.email_confirmed ?? true,
           // Invitees already hold the role they were invited with; it takes effect once they accept
           role: isOwner ? 'owner' : memberRole,
         };
-      }) || [];
+      });
 
       console.log('Fetched organization users:', processedData);
       return processedData;

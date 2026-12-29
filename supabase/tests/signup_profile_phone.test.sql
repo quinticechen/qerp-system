@@ -8,8 +8,8 @@ declare
   v_admin uuid := pg_temp.add_member(v_org, 'admin');
   v_user uuid := gen_random_uuid();
 begin
-  insert into auth.users (id, aud, role, email, raw_user_meta_data)
-  values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test',
+  insert into auth.users (id, aud, role, email, created_at, raw_user_meta_data)
+  values (v_user, 'authenticated', 'authenticated', 'sql-test-' || v_user || '@example.test', now(),
     jsonb_build_object('full_name', '王小美', 'phone', '0912345678'));
 
   perform pg_temp.check((select full_name = '王小美' and phone = '0912345678' from public.profiles where id = v_user),

@@ -355,10 +355,10 @@ These functions predate the business APIs, and their errors use plain SQLSTATEs 
 | `set_member_role(_organization_id, _user_id, _role)` | `canEditUsers` | Role is `admin` / `editor` / `viewer`; can't change yourself or the owner |
 | `set_member_active(_organization_id, _user_id, _is_active)` | `canEditUsers` | Deactivate or activate a member; can't deactivate yourself or the owner |
 | `add_existing_user_to_organization(_email, _organization_id, _role)` | `canCreateUsers` | Invite a user who has already signed up |
-| `complete_user_invitation(_user_id, _organization_id, _role, _full_name, _phone)` | `canCreateUsers` | Complete a new user's invitation |
+| `complete_user_invitation(_user_id, _organization_id, _role, _full_name, _phone)` | `canCreateUsers` | Complete the invitation of an account created within the last hour; adds the pending membership and leaves the profile as signed up |
 | `get_my_pending_invitations()` | Signed-in user | Invitations you received and haven't accepted |
 | `accept_organization_invitation(_organization_id)` | Invitee | Accept an invitation |
-| `get_organization_member_status(_organization_id)` | Organization members | Members' sign-in and invitation status (user management page) |
+| `get_organization_member_status(_organization_id)` | Organization members | Members' email, sign-in and invitation status (user management page) |
 | `transfer_organization_ownership(_organization_id, _new_owner_id, _fallback_role_name)` | Owner | Transfer ownership; the previous owner becomes an admin |
 | `delete_organization(_organization_id, _confirm_name)` | Owner | Requires typing the organization name to confirm; refused while the Stripe subscription still renews (`55000`, `subscription_renews`) |
 | `user_has_organization_permission(_user_id, _organization_id, _permission)` | Only answers about yourself or your own organizations | The single source of permission checks; RLS, business APIs and the AI all use it |

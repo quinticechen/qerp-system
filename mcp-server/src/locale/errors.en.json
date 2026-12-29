@@ -124,6 +124,7 @@
     "changeStatusForbidden": "You do not have permission to change a member’s status",
     "userNotMember": "This user is not a member of the organization",
     "userAlreadyMember": "This user is already a member of the organization",
+    "accountNotNew": "This account wasn't just created. Invite the person by email instead",
     "invitationPending": "This member has not accepted the invitation yet",
     "organizationMissing": "The organization does not exist",
     "deleteNameMismatch": "The organization name does not match, so nothing was deleted",

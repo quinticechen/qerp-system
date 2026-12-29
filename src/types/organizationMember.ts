@@ -13,7 +13,8 @@ export interface OrganizationMember {
   is_pending: boolean;
   is_expired: boolean;
   invited_at?: string;
-  created_at: string;
+  // Empty for invitees, whose profile isn't shared yet
+  created_at: string | null;
   updated_at?: string;
   joined_at: string | null;
   email_confirmed: boolean;
