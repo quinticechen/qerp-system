@@ -95,6 +95,12 @@ Shippings shippings (O) ── shipped rolls shipping_items ─┘
 
 | `organization_subscriptions` plans and subscriptions | — | One row per organization (created by a trigger on `organizations`): `plan` (`free` / `standard` / `pro`), `status` (`pending` not activated / `active` / `past_due`), `billing_period` (`month` / `year` / `two_years`), Stripe customer and subscription ids, `current_period_end`, `cancel_at_period_end`, `activated_by` (`manual` / `stripe`). Members can read their organization's row; only the Stripe webhook (service role) and the team write it. Limits come from `private.plan_limits()`; the `enforce_member_limit` trigger on `user_organizations` caps active members; the `refuse_deleting_subscribed_organization` trigger on `organizations` refuses deactivating one whose Stripe subscription still renews (migration `20261228150000`); `get_organization_entitlement(org)` returns plan, limits and this month's usage ([requirements/PRICING_AND_BILLING.md](./requirements/PRICING_AND_BILLING.md)) |
 
+### 3.7 Private schema
+
+| Table | Purpose |
+|-------|---------|
+| `private.demo_accounts` | The shared Demo Account and the only organization it may belong to; not readable by clients ([requirements/DEMO_ACCOUNT.md](./requirements/DEMO_ACCOUNT.md)) |
+
 ## 4. Deprecated and unused
 
 ### 4.1 Columns
