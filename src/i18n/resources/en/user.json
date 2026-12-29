@@ -34,6 +34,7 @@
     "details": "User details",
     "subject": "user",
     "ownerLocked": "The owner's role only changes by transferring ownership",
+    "profileLocked": "Only active members' details can be edited",
     "selfLocked": "You cannot change your own role",
     "basicInfo": "Basic information",
     "rolePermissions": "Role permissions",

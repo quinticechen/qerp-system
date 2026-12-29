@@ -1774,6 +1774,7 @@ export type Database = {
       get_organization_member_status: {
         Args: { _organization_id: string }
         Returns: {
+          email: string
           email_confirmed: boolean
           invited_at: string
           is_pending: boolean

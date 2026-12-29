@@ -124,6 +124,7 @@
     "changeStatusForbidden": "權限不足，無法變更成員狀態",
     "userNotMember": "此使用者不是組織成員",
     "userAlreadyMember": "此使用者已是組織成員",
+    "accountNotNew": "此帳號不是剛建立的帳號，請改用電子郵件邀請",
     "invitationPending": "此成員尚未接受邀請",
     "organizationMissing": "組織不存在",
     "deleteNameMismatch": "組織名稱確認不符，已取消刪除",

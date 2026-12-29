@@ -34,6 +34,7 @@
     "details": "使用者詳情",
     "subject": "使用者",
     "ownerLocked": "擁有者的角色只能經由轉移擁有權變更",
+    "profileLocked": "只能編輯啟用中成員的資料",
     "selfLocked": "不能修改自己的角色",
     "basicInfo": "基本資料",
     "rolePermissions": "角色權限",
