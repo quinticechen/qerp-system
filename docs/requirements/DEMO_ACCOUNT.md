@@ -1,6 +1,6 @@
 # Demo Account
 
-> Requirement document (user request, 2026-12-29). One shared sign-in that companies the user applies to can use to try QERP.
+> Requirement document (user request, 2026-12-29). Status: done, live since 2026-12-29. One shared sign-in that companies the user applies to can use to try QERP.
 
 ## 1. Decisions
 
